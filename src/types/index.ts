@@ -49,6 +49,9 @@ export interface RestaurantTable {
 
 export type OrderStatus = 'pending' | 'preparing' | 'ready' | 'completed' | 'cancelled' | 'served';
 
+export type PaymentMethod = 'cod' | 'upi' | 'debit_card' | 'credit_card' | 'net_banking';
+export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'cod_pending';
+
 export interface OrderItem {
   id: string;
   menuItemId: string;
@@ -74,6 +77,10 @@ export interface Order {
   createdAt: string;
   updatedAt: string;
   estimatedMinutes?: number;
+  paymentMethod?: PaymentMethod;
+  paymentStatus?: PaymentStatus;
+  paymentDetail?: string;
+  isDemoPayment?: boolean;
 }
 
 export interface CartItem {

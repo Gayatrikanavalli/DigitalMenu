@@ -11,6 +11,19 @@ class Order(models.Model):
         ('completed', 'Completed'),
         ('cancelled', 'Cancelled'),
     )
+    PAYMENT_METHOD_CHOICES = (
+        ('cod', 'Cash on Delivery'),
+        ('upi', 'UPI (Demo)'),
+        ('debit_card', 'Debit Card (Demo)'),
+        ('credit_card', 'Credit Card (Demo)'),
+        ('net_banking', 'Net Banking (Demo)'),
+    )
+    PAYMENT_STATUS_CHOICES = (
+        ('pending', 'Pending'),
+        ('paid', 'Paid'),
+        ('failed', 'Failed'),
+        ('cod_pending', 'COD Pending'),
+    )
 
     order_number = models.CharField(max_length=50, unique=True)
     table = models.ForeignKey(RestaurantTable, on_delete=models.PROTECT, related_name='orders')
@@ -22,6 +35,10 @@ class Order(models.Model):
     tax = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal('0.00'))
     total = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal('0.00'))
     estimated_minutes = models.PositiveIntegerField(default=20)
+    payment_method = models.CharField(max_length=20, choices=PAYMENT_METHOD_CHOICES, default='cod')
+    payment_status = models.CharField(max_length=20, choices=PAYMENT_STATUS_CHOICES, default='cod_pending')
+    payment_detail = models.CharField(max_length=120, blank=True, default='')
+    is_demo_payment = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

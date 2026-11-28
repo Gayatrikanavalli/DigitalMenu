@@ -195,7 +195,7 @@ All models are defined with appropriate decimal precision, constraints, and fore
 #### Step 1: Start PostgreSQL 15
 ```sql
 CREATE DATABASE bhojan_db;
-CREATE USER bhojan_user WITH PASSWORD 'bhojan_secure_password_2026';
+CREATE USER bhojan_user WITH PASSWORD 'your_db_password';
 GRANT ALL PRIVILEGES ON DATABASE bhojan_db TO bhojan_user;
 ```
 

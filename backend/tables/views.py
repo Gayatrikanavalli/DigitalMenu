@@ -1,4 +1,5 @@
 from rest_framework import viewsets, status, permissions
+from rest_framework.exceptions import ValidationError
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from django.conf import settings
@@ -14,11 +15,12 @@ from accounts.permissions import IsManagerOrReadOnly
 def _get_frontend_url():
     """Return the public frontend URL used in table QR codes.
     Uses the FRONTEND_PUBLIC_URL environment variable (then the Django setting).
-    Inside Docker, LAN IP auto-detection returns the container IP (unreachable
-    from phones), so the operator must set FRONTEND_PUBLIC_URL to the laptop's
-    LAN IP (e.g. http://192.168.1.5:3000) for QR codes to work from mobile devices."""
-    base = os.environ.get('FRONTEND_PUBLIC_URL') or getattr(settings, 'FRONTEND_PUBLIC_URL', 'http://localhost:3000')
-    return base
+    If it is not configured, return None so callers can report a clear error
+    instead of generating a QR code with localhost or a private LAN IP.
+    """
+    base = os.environ.get('FRONTEND_PUBLIC_URL') or getattr(settings, 'FRONTEND_PUBLIC_URL', '')
+    base = (base or '').strip().rstrip('/')
+    return base or None
 
 
 class TableViewSet(viewsets.ModelViewSet):
@@ -48,11 +50,17 @@ class TableViewSet(viewsets.ModelViewSet):
         table = serializer.save()
         # Preserve existing QR mappings: only generate if missing
         if not table.qr_code_image:
-            self._generate_table_qr(table)
+            try:
+                self._generate_table_qr(table)
+            except ValueError as exc:
+                raise ValidationError({'detail': str(exc)})
 
     def _generate_table_qr(self, table):
         """Generates and saves QR code using Python qrcode library."""
         frontend_url = _get_frontend_url()
+        if not frontend_url:
+            raise ValueError('FRONTEND_PUBLIC_URL is not configured. Set it to the public frontend URL before generating table QR codes.')
+
         qr_target_url = f"{frontend_url}/?table={table.table_number}"
 
         qr = qrcode.QRCode(
@@ -74,9 +82,14 @@ class TableViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=['post', 'get'])
     def generate_qr(self, request, pk=None):
         table = self.get_object()
+        frontend_url = _get_frontend_url()
+        if not frontend_url:
+            return Response(
+                {'detail': 'FRONTEND_PUBLIC_URL is not configured. Set it to the public frontend URL before generating table QR codes.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         # Regenerate only when explicitly requested for this action
         self._generate_table_qr(table)
-        frontend_url = _get_frontend_url()
         qr_target_url = f"{frontend_url}/?table={table.table_number}"
         return Response({
             "table_number": table.table_number,

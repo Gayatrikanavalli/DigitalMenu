@@ -1,194 +1,130 @@
-import React from 'react';
-import {
-  Utensils,
-  MapPin,
-  Clock,
-  Phone,
-  Mail,
-  ShieldCheck,
-  Heart,
-  Instagram,
-  Facebook,
-  Twitter,
-  Send,
-  Youtube,
-} from 'lucide-react';
-import { ActiveView } from '../types';
+﻿import React from 'react';
+import { MapPin, Clock, Phone, Mail, ChevronRight } from 'lucide-react';
+import { Category } from '../types';
 
 interface FooterProps {
-  activeView: ActiveView;
-  isAuthenticated: boolean;
-  onNavigate: (view: ActiveView) => void;
-  onScrollTo: (section: string) => void;
-  onOpenTableModal: () => void;
-  demoMode?: boolean;
+  categories?: Category[];
+  onNavigate: (view: string, category?: string) => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({
-  activeView,
-  isAuthenticated,
-  onNavigate,
-  onScrollTo,
-  onOpenTableModal,
-  demoMode = false,
-}) => {
-  const isCustomer = activeView === 'customer';
+export const Footer: React.FC<FooterProps> = ({ categories = [], onNavigate }) => {
+  const shopCategories = categories.filter((category) => category.slug !== 'all');
 
   return (
-    <footer className="bg-stone-50 text-stone-700 border-t border-stone-200 mt-16 no-print">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          
-          {/* Col 1: Brand */}
+    <footer className="mt-auto border-t border-stone-200 bg-white">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-8">
           <div className="space-y-4">
-            <div className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-lg bg-amber-600 text-white flex items-center justify-center font-bold text-xl font-serif shadow-sm shadow-amber-500/40">
+            <div className="flex items-center gap-2">
+              <div className="w-10 h-10 rounded-lg bg-amber-600 text-white flex items-center justify-center font-bold text-xl shadow-sm shadow-amber-500/40">
                 भ
               </div>
-              <div>
-                <span className="text-2xl font-bold font-serif text-stone-900 tracking-tight">
+              <div className="flex flex-col leading-tight">
+                <span className="text-xl font-bold tracking-tight font-serif text-stone-900">
                   Bhojan<span className="text-amber-600 font-sans font-extrabold">QR</span>
                 </span>
-                <p className="text-[11px] text-amber-600 font-medium tracking-wider uppercase leading-none mt-0.5">
-                  Authentic Indian Dining
-                </p>
+                <span className="text-[10px] font-medium text-stone-500 uppercase tracking-wider mt-0.5">Digital Menu</span>
               </div>
             </div>
             <p className="text-sm text-stone-600 leading-relaxed">
-              Celebrating the royal heritage of slow dum cooking, charcoal tandoor roasts,
-              and time-honored Mughlai recipes — served straight to your table.
+              Enjoy delicious food, freshly prepared with quality ingredients and served straight to your table.
             </p>
-            <div className="flex items-center gap-1.5 pt-2 text-[10px] text-amber-600 font-medium border-t border-stone-200">
-              <ShieldCheck className="w-3 h-3" />
-              <span>Pure Ghee · Halal Certified Meats · Dedicated Veg Kitchen</span>
-            </div>
           </div>
 
-          {/* Col 2: Timings & Address */}
           <div className="space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-stone-500">
-              Hours & Location
-            </h4>
-            <div className="space-y-3 text-sm text-stone-600">
-              <div className="flex items-start gap-2.5">
-                <Clock className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-                <div className="leading-tight">
-                  <div className="text-stone-700 font-medium">Lunch</div>
-                  <div>12:00 PM – 4:00 PM</div>
-                </div>
-              </div>
-              <div className="flex items-start gap-2.5">
-                <Clock className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-                <div className="leading-tight">
-                  <div className="text-stone-700 font-medium">Dinner</div>
-                  <div>7:00 PM – 11:30 PM</div>
-                </div>
-              </div>
-              <div className="flex items-start gap-2.5 mt-1">
-                <MapPin className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-                <div className="leading-tight max-w-xs">
-                  42 Heritage Boulevard, Indiranagar, Bengaluru, KA 560038
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Col 3: Customer Navigation */}
-          <div className="space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-stone-500">
-              Customer Navigation
-            </h4>
+            <h4 className="text-xs font-bold uppercase tracking-wider text-stone-500">Quick Links</h4>
             <ul className="space-y-2.5 text-sm text-stone-600">
               {[
-                { label: 'Home', section: 'home' },
-                { label: 'Digital Menu', section: 'menu' },
-                { label: 'About Us', section: 'about' },
-                { label: 'Contact', section: 'contact' },
+                { label: 'Home', path: '/' },
+                { label: 'Menu', path: '/menu' },
+                { label: 'Offers', path: '/offers' },
+                { label: 'About', path: '/about' },
+                { label: 'Contact', path: '/contact' },
               ].map((item) => (
                 <li key={item.label}>
-                  <button
-                    onClick={() => {
-                      onScrollTo(item.section);
-                    }}
-                    className="w-full text-left hover:text-amber-600 hover:bg-amber-50 px-3 py-1.5 rounded-lg transition-colors text-stone-600"
-                  >
+                  <button type="button" onClick={() => onNavigate(item.path)} className="w-full text-left hover:text-amber-600 transition-colors">
                     {item.label}
                   </button>
                 </li>
               ))}
-              {demoMode && (
-                <li>
-                  <button
-                    onClick={() => onOpenTableModal()}
-                    className="w-full text-left hover:text-amber-600 hover:bg-amber-50 px-3 py-1.5 rounded-lg transition-colors text-stone-600"
-                  >
-                    Table QR Code Scanner
-                  </button>
-                </li>
-              )}
             </ul>
           </div>
 
-          {/* Col 4: Contact */}
           <div className="space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-stone-500">
-              Contact Us
-            </h4>
+            <h4 className="text-xs font-bold uppercase tracking-wider text-stone-500">For Customers</h4>
+            <ul className="space-y-2.5 text-sm text-stone-600">
+              <li>
+                <button type="button" onClick={() => onNavigate('/my-orders')} className="w-full text-left hover:text-amber-600 transition-colors">
+                  My Orders
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => onNavigate('/my-orders')} className="w-full text-left hover:text-amber-600 transition-colors">
+                  Track Order
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => onNavigate('/contact')} className="w-full text-left hover:text-amber-600 transition-colors">
+                  Help & Support
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-stone-500">Get in Touch</h4>
+            <p className="text-sm text-stone-600 leading-relaxed">
+              Questions about an order or your account? We&apos;re here to help.
+            </p>
+            <button type="button" onClick={() => onNavigate('/contact')} className="inline-flex items-center gap-1 text-sm font-semibold text-amber-600 hover:text-amber-700 transition-colors">
+              Contact our team
+              <ChevronRight className="w-4 h-4" />
+            </button>
             <div className="space-y-3 text-sm text-stone-600">
               <div className="flex items-start gap-2.5">
                 <Phone className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
                 <div className="leading-tight">
-                  <div className="text-stone-700 font-medium">Reservations</div>
                   <div>+91 98765 43210</div>
+                  <div>+91 98765 43211</div>
                 </div>
               </div>
               <div className="flex items-start gap-2.5">
                 <Mail className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                <div className="leading-tight">hello@bhojanqr.example</div>
+              </div>
+              <div className="flex items-start gap-2.5">
+                <MapPin className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
                 <div className="leading-tight">
-                  <div className="text-stone-700 font-medium">Email</div>
-                  <div>hello@bhojanqr.example</div>
+                  42 Heritage Boulevard<br />
+                  Indiranagar, Bengaluru, KA 560038
                 </div>
               </div>
               <div className="flex items-start gap-2.5">
-                <Utensils className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                <Clock className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
                 <div className="leading-tight">
-                  <div className="text-stone-700 font-medium">Catering & Events</div>
-                  <div>+91 98765 43211</div>
+                  <div>Lunch: 12:00 PM - 4:00 PM</div>
+                  <div>Dinner: 7:00 PM - 11:30 PM</div>
                 </div>
               </div>
             </div>
-            <div className="flex gap-3 pt-2">
-              {[
-                { name: 'Instagram', href: '#', Icon: Instagram },
-                { name: 'Facebook', href: '#', Icon: Facebook },
-                { name: 'Twitter', href: '#', Icon: Twitter },
-                { name: 'WhatsApp', href: '#', Icon: Send },
-                { name: 'YouTube', href: '#', Icon: Youtube },
-              ].map(({ name, href, Icon: Cmp }) => (
-                <a
-                  key={name}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-9 h-9 rounded-lg bg-stone-100 text-stone-600 flex items-center justify-center hover:bg-amber-600 hover:text-white transition-colors"
-                  aria-label={name}
-                >
-                  <Cmp className="w-4 h-4" />
-                </a>
-              ))}
-            </div>
           </div>
 
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-stone-500">Shop by Category</h4>
+            <ul className="space-y-2.5 text-sm text-stone-600">
+              {shopCategories.map((category) => (
+                <li key={category.id}>
+                  <button type="button" onClick={() => onNavigate('/menu', category.slug)} className="w-full text-left hover:text-amber-600 transition-colors">
+                    {category.name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
-        {/* Bottom Bar */}
-        <div className="mt-12 pt-6 border-t border-stone-200 flex flex-col sm:flex-row items-center justify-between text-xs text-stone-500 gap-3">
-          <div>
-            © {new Date().getFullYear()} BhojanQR. All rights reserved.
-          </div>
-          <div className="flex items-center gap-1">
-            <span>Authentic Indian Dining · Bengaluru</span>
-          </div>
+        <div className="mt-10 pt-6 border-t border-stone-200 text-center text-xs text-stone-500">
+          © 2026 BhojanQR. All rights reserved.
         </div>
       </div>
     </footer>

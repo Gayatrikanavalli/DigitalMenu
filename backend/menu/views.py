@@ -1,4 +1,4 @@
-﻿from rest_framework import viewsets, filters, permissions, status
+from rest_framework import viewsets, filters, permissions, status
 from rest_framework.response import Response
 from django.db.models import Sum, Value, Count, Q
 from django.db.models.functions import Coalesce
@@ -46,7 +46,7 @@ class MenuItemViewSet(viewsets.ModelViewSet):
     ordering_fields = ['price', 'created_at', 'name']
 
     def get_queryset(self):
-        queryset = super().get_queryset()
+        queryset = super().get_queryset().select_related('category')
         queryset = queryset.annotate(order_count=Coalesce(Sum('orderitem__quantity'), Value(0)))
         category_slug = self.request.query_params.get('category')
         if category_slug and category_slug != 'all':

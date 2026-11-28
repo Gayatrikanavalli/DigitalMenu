@@ -15,6 +15,7 @@ const CATEGORY_IMAGES: Record<string, string> = {
   breads: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?q=80&w=400&auto=format&fit=crop',
   desserts: 'https://images.unsplash.com/photo-1551024506-0bccd828d307?q=80&w=400&auto=format&fit=crop',
   beverages: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?q=80&w=400&auto=format&fit=crop',
+  juices: 'https://th.bing.com/th/id/OIP.iG8k8aWy9RFK4MHe7lsDEwHaFj?w=325&h=195&c=7&r=0&o=7&dpr=1.1&pid=1.7&rm=3',
   'south-indian': 'https://images.unsplash.com/photo-1612874742237-652622190843?q=80&w=400&auto=format&fit=crop',
   chinese: 'https://images.unsplash.com/photo-1585032226651-759b368d7246?q=80&w=400&auto=format&fit=crop',
   burgers: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=400&auto=format&fit=crop',
@@ -24,6 +25,7 @@ const CATEGORY_IMAGES: Record<string, string> = {
   pasta: 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?q=80&w=400&auto=format&fit=crop',
   'ice-cream': 'https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?q=80&w=400&auto=format&fit=crop',
   pizza: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?q=80&w=400&auto=format&fit=crop',
+  eggs: 'https://images.unsplash.com/photo-1525351484163-7529414344d8?q=80&w=400&auto=format&fit=crop',
   all: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=400&auto=format&fit=crop',
 };
 

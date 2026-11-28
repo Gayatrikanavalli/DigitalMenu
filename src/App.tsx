@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+﻿import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { 
   MenuItem, 
@@ -9,6 +9,8 @@ import {
   ActiveView, 
   FoodType, 
   OrderStatus,
+  PaymentMethod,
+  PaymentStatus,
   AuthState,
   StaffUser,
   LoginIntended,
@@ -47,6 +49,7 @@ import { FoodAssistant } from './components/FoodAssistant';
 import { Heart, ArrowRight } from 'lucide-react';
 import { MyOrdersPage } from './components/MyOrdersPage';
 import { OffersPage } from './components/OffersPage';
+import { PaymentPage } from './components/PaymentPage';
 import { AboutPage } from './components/AboutPage';
 import { ContactPage } from './components/ContactPage';
 
@@ -79,6 +82,7 @@ export default function App() {
   // Shared data
   const [categories, setCategories] = useState<Category[]>(getCategories());
   const [menuItems, setMenuItems] = useState<MenuItem[]>(getMenuItems());
+  const [menuLoading, setMenuLoading] = useState<boolean>(getMenuItems().length === 0);
   const [tables, setTables] = useState<RestaurantTable[]>(getTables());
   const [orders, setOrders] = useState<Order[]>([]);
   const [activeTableNum, setActiveTableNum] = useState<string>(getActiveTable());
@@ -104,8 +108,10 @@ export default function App() {
       saveMenuItems(items);
       setCategories(cats);
       saveCategories(cats);
+      setMenuLoading(false);
     } catch (err) {
       console.warn('Failed to refresh menu/categories from server', err);
+      setMenuLoading(false);
     }
   };
 
@@ -137,10 +143,16 @@ export default function App() {
     [menuItems, wishlist]
   );
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [pendingCustomer, setPendingCustomer] = useState<{
+    customerName: string;
+    customerPhone: string;
+    specialInstructions: string;
+  } | null>(null);
   const [isCartOpen, setIsCartOpen] = useState<boolean>(false);
   const [isWishlistOpen, setIsWishlistOpen] = useState<boolean>(false);
   const [categoryDrawerOpen, setCategoryDrawerOpen] = useState<boolean>(false);
   const [menuCategory, setMenuCategory] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState<string>('');
 
   // Modals
   const [isTableModalOpen, setIsTableModalOpen] = useState<boolean>(false);
@@ -253,7 +265,7 @@ export default function App() {
       } catch {}
       try {
         const items = await api.menu.list({ include_inactive: true });
-        if (mounted) { setMenuItems(items); saveMenuItems(items); }
+        if (mounted) { setMenuItems(items); saveMenuItems(items); setMenuLoading(false); }
       } catch {}
       try {
         const tbls = await api.tables.list();
@@ -360,6 +372,7 @@ export default function App() {
   const cartTotal = useMemo(() => cart.reduce((s, i) => s + i.menuItem.price * i.quantity, 0), [cart]);
 
   const handleAddToCart = (item: MenuItem) => {
+    if (item.isActive === false || item.isAvailable === false || item.isDeleted) return;
     setCart((prev) => {
       const existing = prev.find((ci) => ci.menuItem.id === item.id);
       if (existing) {
@@ -382,6 +395,24 @@ export default function App() {
 
   const handleClearCart = () => setCart([]);
 
+  useEffect(() => {
+    setCart((prev) => prev.filter((ci) => ci.menuItem.isActive !== false && ci.menuItem.isAvailable !== false && !ci.menuItem.isDeleted));
+  }, [menuItems]);
+
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== 'bhojan_menu_items_v4' || !event.newValue) return;
+      try {
+        const items = JSON.parse(event.newValue);
+        if (Array.isArray(items)) setMenuItems(items);
+      } catch {
+        // Ignore malformed storage payloads.
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
   const handleSelectTable = (tableNum: string) => {
     setActiveTable(tableNum);
     setActiveTableNum(tableNum);
@@ -391,6 +422,10 @@ export default function App() {
     customerName: string;
     customerPhone: string;
     specialInstructions: string;
+    paymentMethod?: PaymentMethod;
+    paymentStatus?: PaymentStatus;
+    paymentDetail?: string;
+    isDemoPayment?: boolean;
   }) => {
     const newOrder = await api.orders.create({
       tableNumber: activeTableNum,
@@ -398,10 +433,24 @@ export default function App() {
       customerPhone: orderData.customerPhone,
       specialInstructions: orderData.specialInstructions,
       cartItems: cart,
+      paymentMethod: orderData.paymentMethod,
+      paymentStatus: orderData.paymentStatus,
+      paymentDetail: orderData.paymentDetail,
+      isDemoPayment: orderData.isDemoPayment,
     });
     setCart([]);
+    setPendingCustomer(null);
     setConfirmedOrder(newOrder);
     return newOrder;
+  };
+
+  const handleProceedToPayment = (orderData: {
+    customerName: string;
+    customerPhone: string;
+    specialInstructions: string;
+  }) => {
+    setPendingCustomer(orderData);
+    navigate('/payment');
   };
 
   const handleTrackOrder = async () => {
@@ -492,6 +541,11 @@ export default function App() {
           onOpenWishlist={() => setIsWishlistOpen(true)}
           onOpenLocation={() => setIsLocationOpen(true)}
           onOpenCategoryDrawer={() => setCategoryDrawerOpen(true)}
+          menuItems={menuItems}
+          categories={categories}
+          menuLoading={menuLoading}
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
         />
       )}
 
@@ -557,6 +611,34 @@ export default function App() {
                   activeTable={activeTableNum}
                   onOpenTableModal={() => setIsTableModalOpen(true)}
                   onOpenCart={() => setIsCartOpen(true)}
+                />
+              ) : path === '/payment' ? (
+                <PaymentPage
+                  cart={cart}
+                  customer={pendingCustomer}
+                  onBack={() => {
+                    setIsCartOpen(true);
+                    navigate('/');
+                  }}
+                  onContinueShopping={() => navigate(ROUTES.menu)}
+                  onViewOrder={() => navigate(ROUTES.orders)}
+                  onPay={async (payment) => {
+                    if (!pendingCustomer) throw new Error('Customer details are missing.');
+                    return handlePlaceOrder({
+                      customerName: pendingCustomer.customerName,
+                      customerPhone: pendingCustomer.customerPhone,
+                      specialInstructions: pendingCustomer.specialInstructions,
+                      paymentMethod: payment.paymentMethod,
+                      paymentStatus: payment.paymentStatus,
+                      paymentDetail: payment.paymentDetail,
+                      isDemoPayment: payment.isDemoPayment,
+                    });
+                  }}
+                  onOrderPlaced={(order) => {
+                    setConfirmedOrder(order);
+                    setPendingCustomer(null);
+                    navigate('/');
+                  }}
                 />
               ) : path === ROUTES.orders ? (
                 <MyOrdersPage menuItems={menuItems} onNavigate={navigate} />
@@ -778,7 +860,7 @@ export default function App() {
           <div className="w-full max-w-md bg-white rounded-2xl border border-stone-200 p-5 max-h-[80vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-bold text-stone-900">Wishlist</h3>
-              <button onClick={() => setIsWishlistOpen(false)} className="text-stone-400 hover:text-stone-700">✕</button>
+              <button onClick={() => setIsWishlistOpen(false)} className="text-stone-400 hover:text-stone-700">âœ•</button>
             </div>
             {wishlistItems.length === 0 ? (
               <p className="text-stone-500 text-sm">No favourites yet.</p>
@@ -807,7 +889,7 @@ export default function App() {
           <div className="w-full max-w-2xl bg-white rounded-2xl border border-stone-200 p-5" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-bold text-stone-900">Restaurant Location</h3>
-              <button onClick={() => setIsLocationOpen(false)} className="text-stone-400 hover:text-stone-700">✕</button>
+              <button onClick={() => setIsLocationOpen(false)} className="text-stone-400 hover:text-stone-700">âœ•</button>
             </div>
             <p className="text-sm text-stone-600 mb-3">42 Heritage Boulevard, Indiranagar, Bengaluru, KA 560038</p>
             <div className="rounded-xl overflow-hidden border border-stone-200">
@@ -835,12 +917,14 @@ export default function App() {
       <CartDrawer
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
+        onNavigate={navigate}
         cartItems={cart}
         onUpdateQuantity={handleUpdateQuantity}
         onClearCart={handleClearCart}
         activeTable={activeTableNum}
         onOpenTableModal={() => setIsTableModalOpen(true)}
         onPlaceOrder={handlePlaceOrder}
+        onProceedToPayment={handleProceedToPayment}
       />
 
       {/* Order Confirmation Modal */}
@@ -867,3 +951,4 @@ export default function App() {
       </AnimatePresence>
   );
 }
+

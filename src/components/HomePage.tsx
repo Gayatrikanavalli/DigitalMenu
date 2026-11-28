@@ -1,4 +1,5 @@
-import React, { useRef, useMemo, useState } from 'react';
+﻿import React, { useRef, useMemo, useState } from 'react';
+import { Footer } from './Footer';
 import { motion } from 'framer-motion';
 import { ArrowRight, Heart, ChevronLeft, ChevronRight, UtensilsCrossed, QrCode } from 'lucide-react';
 import { MenuItem, Category } from '../types';
@@ -396,7 +397,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           initial="hidden"
           animate="visible"
           variants={stagger}
-          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6"
+          className="w-full px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6"
         >
           <motion.div variants={fadeUp} className="relative w-full min-h-[280px] sm:min-h-[340px] lg:min-h-[380px] rounded-2xl overflow-hidden">
             <motion.img
@@ -408,7 +409,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
             />
             <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-black/20" />
-            <div className="relative z-10 h-full min-h-[280px] sm:min-h-[340px] lg:min-h-[380px] flex flex-col justify-center px-6 sm:px-10 lg:px-14 max-w-2xl">
+            <div className="relative z-10 h-full min-h-[280px] sm:min-h-[340px] lg:min-h-[380px] flex flex-col justify-center px-6 sm:px-10 lg:px-14 max-w-3xl">
               <motion.h1 variants={fadeUp} className="text-3xl sm:text-4xl lg:text-5xl font-bold font-serif text-white leading-tight">
                 Order Delicious Food Online
               </motion.h1>
@@ -459,7 +460,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             whileInView="visible"
             viewport={{ once: true, amount: 0.2 }}
             variants={fadeUp}
-            className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12"
+            className="w-full px-4 sm:px-6 lg:px-8 py-10 sm:py-12"
           >
             <div className="flex items-center justify-between mb-5">
               <motion.h2 variants={fadeUp} className="text-2xl sm:text-3xl font-bold font-serif text-stone-900">What&apos;s on your mind?</motion.h2>
@@ -536,7 +537,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           whileInView="visible"
           viewport={{ once: true, amount: 0.15 }}
           variants={fadeUp}
-          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10 sm:pb-12 lg:pb-16"
+          className="w-full px-4 sm:px-6 lg:px-8 pb-10 sm:pb-12 lg:pb-16"
         >
           {specials.length > 0 && (
             <motion.section variants={stagger} className="mb-10 sm:mb-12 relative">
@@ -563,11 +564,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                   initial="hidden"
                   whileInView="visible"
                   viewport={{ once: true, amount: 0.1 }}
-                  className="flex gap-6 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-8 scroll-smooth"
+                  className="flex gap-6 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-4 scroll-smooth"
                   style={{ WebkitOverflowScrolling: 'touch' }}
                 >
                   {specials.map((dish) => (
-                    <div key={dish.id} className="shrink-0 w-[250px] sm:w-[280px] lg:w-[300px] snap-start">
+                    <div key={dish.id} className="shrink-0 w-[260px] sm:w-[300px] lg:w-[340px] snap-start">
                       {renderSpecialCard(dish)}
                     </div>
                   ))}
@@ -595,7 +596,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </div>
                 <motion.button whileHover={{ x: 3 }} onClick={() => onNavigate('offers')} className="text-xs font-bold text-amber-600 hover:text-amber-800 transition-colors whitespace-nowrap">View All →</motion.button>
               </motion.div>
-              <motion.div variants={staggerFast} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.1 }} className="flex gap-6 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-8 scroll-smooth">
+              <motion.div variants={staggerFast} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.1 }} className="flex gap-6 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-4 scroll-smooth">
                 {offerItems.map(({ item, discountPercentage }) => (
                   <motion.div key={item.id} variants={fadeUp} whileHover={{ y: -6 }} className="shrink-0 w-[250px] sm:w-[280px] lg:w-[300px]">
                     <DiscountOfferCard
@@ -616,41 +617,10 @@ export const HomePage: React.FC<HomePageProps> = ({
       </main>
 
       {/* Footer (preserved) */}
-      <motion.footer
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.1 }}
-        variants={fadeUp}
-        className="mt-auto border-t border-stone-100 bg-white"
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
-            <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <div className="w-9 h-9 rounded-lg bg-amber-600 text-white flex items-center justify-center font-bold text-xl shadow-sm shadow-amber-500/40">भ</div>
-                <div className="flex flex-col leading-tight">
-                  <span className="text-xl font-bold tracking-tight font-serif text-stone-900">Bhojan<span className="text-amber-600 font-sans font-extrabold">QR</span></span>
-                  <span className="text-[10px] font-medium text-stone-500 uppercase tracking-wider mt-0.5">Digital Menu</span>
-                </div>
-              </div>
-              <p className="text-sm text-stone-600 leading-relaxed">
-                Celebrating the royal heritage of slow dum cooking, charcoal tandoor roasts, and time-honored Mughlai recipes — served straight to your table.
-              </p>
-            </div>
-            <div className="space-y-4">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-stone-500">Quick Links</h4>
-              <ul className="space-y-2 text-sm text-stone-600">
-                <li><button onClick={() => onNavigate('menu')} className="w-full text-left hover:text-amber-600 transition-colors">Menu</button></li>
-                <li><button onClick={() => onNavigate('offers')} className="w-full text-left hover:text-amber-600 transition-colors">Offers</button></li>
-                <li><button onClick={() => onNavigate('about')} className="w-full text-left hover:text-amber-600 transition-colors">About</button></li>
-                <li><button onClick={() => onNavigate('contact')} className="w-full text-left hover:text-amber-600 transition-colors">Contact</button></li>
-                <li><button onClick={() => onOpenCart()} className="w-full text-left hover:text-amber-600 transition-colors">My Order</button></li>
-              </ul>
-            </div>
-          </div>
-          <div className="pt-6 border-t border-stone-200 text-xs text-stone-500">© {new Date().getFullYear()} BhojanQR. All rights reserved.</div>
-        </div>
-      </motion.footer>
+      <Footer categories={categories} onNavigate={onNavigate} />
     </motion.div>
   );
 };
+
+
+

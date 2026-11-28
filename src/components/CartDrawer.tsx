@@ -1,4 +1,4 @@
-﻿import React, { useState, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import { X, Plus, Minus, Trash2, ArrowRight, Utensils, QrCode } from 'lucide-react';
 import { CartItem, Order } from '../types';
 import { formatINR } from '../lib/storage';
@@ -6,6 +6,7 @@ import { formatINR } from '../lib/storage';
 interface CartDrawerProps {
   isOpen: boolean;
   onClose: () => void;
+  onNavigate?: (view: string) => void;
   cartItems: CartItem[];
   onUpdateQuantity: (itemId: string, newQty: number) => void;
   onClearCart: () => void;
@@ -16,17 +17,24 @@ interface CartDrawerProps {
     customerPhone: string;
     specialInstructions: string;
   }) => Promise<Order>;
+  onProceedToPayment?: (orderData: {
+    customerName: string;
+    customerPhone: string;
+    specialInstructions: string;
+  }) => void;
 }
 
 export const CartDrawer: React.FC<CartDrawerProps> = ({
   isOpen,
   onClose,
+  onNavigate,
   cartItems,
   onUpdateQuantity,
   onClearCart,
   activeTable,
   onOpenTableModal,
   onPlaceOrder,
+  onProceedToPayment,
 }) => {
   const customerNameRef = useRef<HTMLInputElement>(null);
   const customerPhoneRef = useRef<HTMLInputElement>(null);
@@ -105,6 +113,18 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       setIsSubmitting(true);
       setErrorMsg('');
       setFieldErrors({});
+      if (onProceedToPayment) {
+        onProceedToPayment({
+          customerName,
+          customerPhone,
+          specialInstructions,
+        });
+        if (customerNameRef.current) customerNameRef.current.value = '';
+        if (customerPhoneRef.current) customerPhoneRef.current.value = '';
+        if (specialInstructionsRef.current) specialInstructionsRef.current.value = '';
+        onClose();
+        return;
+      }
       await onPlaceOrder({
         customerName,
         customerPhone,
@@ -144,8 +164,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         onClick={onClose}
       />
 
-      <div className="fixed inset-y-0 right-0 flex max-w-full pl-4 sm:pl-10">
-        <div className="flex w-screen max-w-md flex-col border-l border-stone-200 bg-white shadow-2xl">
+      <div className="fixed inset-y-0 right-0 flex max-w-full pl-0 sm:pl-10">
+        <div className="flex w-full max-w-md flex-col border-l border-stone-200 bg-white shadow-2xl">
           {/* Header */}
           <div className="flex items-center justify-between border-b border-stone-200 bg-stone-50 p-4 sm:p-5">
             <div>
@@ -184,7 +204,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   Browse our menu and add items to your table order.
                 </p>
                 <button
-                  onClick={onClose}
+                  onClick={() => {
+                    onNavigate?.('/menu');
+                    onClose();
+                  }}
                   className="mt-5 rounded-lg bg-amber-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-amber-700"
                 >
                   Browse Dishes
@@ -196,7 +219,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   {cartItems.map(({ menuItem, quantity }) => (
                     <div
                       key={menuItem.id}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-stone-200/80 bg-white p-3 shadow-sm"
+                      className="flex flex-col gap-2 rounded-xl border border-stone-200/80 bg-white p-3 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:gap-3"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
@@ -218,34 +241,35 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         </div>
                       </div>
 
-                      {/* Quantity Stepper */}
-                      <div className="flex shrink-0 items-center gap-2 rounded-lg bg-stone-50 p-1">
-                        <button
-                          type="button"
-                          onClick={() => onUpdateQuantity(menuItem.id, quantity - 1)}
-                          className="flex h-6 w-6 items-center justify-center rounded border border-stone-200 bg-white text-xs font-bold text-stone-700 hover:bg-stone-100"
-                          aria-label="Decrease quantity"
-                        >
-                          {quantity === 1 ? <Trash2 className="h-3 w-3 text-red-500" /> : <Minus className="h-3 w-3" />}
-                        </button>
-                        <span className="w-5 text-center text-xs font-bold tabular-nums text-stone-900">
-                          {quantity}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => onUpdateQuantity(menuItem.id, quantity + 1)}
-                          className="flex h-6 w-6 items-center justify-center rounded bg-amber-600 text-xs font-bold text-white hover:bg-amber-500"
-                          aria-label="Increase quantity"
-                        >
-                          <Plus className="h-3 w-3" />
-                        </button>
-                      </div>
+                      {/* Quantity Stepper & Line Total */}
+                      <div className="flex items-center justify-between gap-2 sm:shrink-0 sm:justify-end">
+                        <div className="flex shrink-0 items-center gap-2 rounded-lg bg-stone-50 p-1">
+                          <button
+                            type="button"
+                            onClick={() => onUpdateQuantity(menuItem.id, quantity - 1)}
+                            className="flex h-8 w-8 items-center justify-center rounded border border-stone-200 bg-white text-xs font-bold text-stone-700 hover:bg-stone-100"
+                            aria-label="Decrease quantity"
+                          >
+                            {quantity === 1 ? <Trash2 className="h-3.5 w-3.5 text-red-500" /> : <Minus className="h-3.5 w-3.5" />}
+                          </button>
+                          <span className="w-6 text-center text-xs font-bold tabular-nums text-stone-900">
+                            {quantity}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => onUpdateQuantity(menuItem.id, quantity + 1)}
+                            className="flex h-8 w-8 items-center justify-center rounded bg-amber-600 text-xs font-bold text-white hover:bg-amber-500"
+                            aria-label="Increase quantity"
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
 
-                      {/* Line Item Total */}
-                      <div className="w-16 shrink-0 text-right">
-                        <span className="text-sm font-bold tabular-nums text-stone-900">
-                          {formatINR(menuItem.price * quantity)}
-                        </span>
+                        <div className="min-w-[4rem] shrink-0 text-right">
+                          <span className="text-sm font-bold tabular-nums text-stone-900">
+                            {formatINR(menuItem.price * quantity)}
+                          </span>
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -349,26 +373,26 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           {/* Footer: Price breakdown & Submit Order */}
           {cartItems.length > 0 && (
             <div className="space-y-3 border-t border-stone-200 bg-stone-50 p-4 sm:p-6">
-              <div className="space-y-1.5 text-xs text-stone-600">
-                <div className="flex justify-between">
-                  <span>Subtotal</span>
-                  <span className="font-semibold tabular-nums text-stone-900">
+              <div className="space-y-1.5 text-xs text-stone-600 sm:text-sm">
+                <div className="flex justify-between gap-2">
+                  <span className="min-w-0">Subtotal</span>
+                  <span className="shrink-0 font-semibold tabular-nums text-stone-900">
                     {formatINR(subtotal)}
                   </span>
                 </div>
-                <div className="flex justify-between">
-                  <span>Restaurant GST (5%)</span>
-                  <span className="font-semibold tabular-nums text-stone-900">
+                <div className="flex justify-between gap-2">
+                  <span className="min-w-0">Restaurant GST (5%)</span>
+                  <span className="shrink-0 font-semibold tabular-nums text-stone-900">
                     {formatINR(tax)}
                   </span>
                 </div>
-                <div className="flex justify-between">
-                  <span>Table Service & Packaging</span>
-                  <span className="font-semibold text-emerald-700">FREE (₹0)</span>
+                <div className="flex justify-between gap-2">
+                  <span className="min-w-0">Table Service & Packaging</span>
+                  <span className="shrink-0 font-semibold text-emerald-700">FREE (?0)</span>
                 </div>
-                <div className="flex justify-between border-t border-stone-200 pt-2 text-base font-bold text-stone-900">
-                  <span>Total Payable</span>
-                  <span className="tabular-nums text-amber-800">{formatINR(grandTotal)}</span>
+                <div className="flex justify-between gap-2 border-t border-stone-200 pt-2 text-base font-bold text-stone-900 sm:text-lg">
+                  <span className="min-w-0">Total Payable</span>
+                  <span className="shrink-0 tabular-nums text-amber-800">{formatINR(grandTotal)}</span>
                 </div>
               </div>
 
@@ -376,13 +400,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 type="submit"
                 form="order-form"
                 disabled={isSubmitting || hasUnavailableItems}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition-all hover:bg-amber-700 active:bg-amber-800 disabled:bg-stone-200 disabled:text-stone-400"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition-all hover:bg-amber-700 active:bg-amber-800 disabled:bg-stone-200 disabled:text-stone-400 sm:text-base"
               >
                 {isSubmitting ? (
                   <span>Sending to Kitchen...</span>
                 ) : (
                   <>
-                    <span>Confirm &amp; Send to Kitchen</span>
+                    <span>Proceed to Payment</span>
                     <ArrowRight className="h-4 w-4" />
                   </>
                 )}

@@ -1,4 +1,5 @@
-import apiClient from './axios';
+﻿import apiClient from './axios';
+import { resolveDishImage } from './dishImageResolver';
 import {
   getCategories,
   getMenuItems,
@@ -7,7 +8,7 @@ import {
   saveOrders,
   addMyOrderNumber,
 } from './storage';
-import { MenuItem, Order, OrderStatus, RestaurantTable, CartItem, Category } from '../types';
+import { MenuItem, Order, OrderStatus, RestaurantTable, CartItem, Category, PaymentMethod, PaymentStatus } from '../types';
 
 /**
  * BhojanQR Real Axios API Client
@@ -129,33 +130,36 @@ export const api = {
   menu: {
     list: async (params?: { category?: string; food_type?: string; search?: string; include_inactive?: boolean; strict?: boolean }): Promise<MenuItem[]> => {
       const { strict, ...query } = params || {};
-      const mapItem = (item: any): MenuItem => ({
-        id: String(item.id),
-        name: item.name,
-        slug: item.slug,
-        category: item.category_slug || String(item.category),
-        description: item.description,
-        price: Number(item.price),
-        image: pickImage(item),
-        foodType: item.food_type,
-        isAvailable: item.is_available,
-        isActive: item.is_active,
-        isDeleted: item.is_deleted,
-        popularity: item.popularity || 0,
-        tags: item.tags || [],
-        orderCount: item.order_count || 0,
-        isPopular: item.is_popular,
-        isSpecial: item.is_special,
-        spiciness: item.spiciness,
-        preparationTimeMins: item.preparation_time_mins,
-        rating: 4.8,
-        reviewCount: 150,
-        discountPercentage: item.discount_percentage ?? 0,
-        offerActive: item.offer_active ?? false,
-        offerStartDate: item.offer_start_date ?? null,
-        offerEndDate: item.offer_end_date ?? null,
-        isOfferActive: item.is_offer_active ?? ((item.discount_percentage ?? 0) > 0),
-      });
+      const mapItem = (item: any): MenuItem => {
+        const mapped: MenuItem = {
+          id: String(item.id),
+          name: item.name,
+          slug: item.slug,
+          category: item.category_slug || String(item.category),
+          description: item.description,
+          price: Number(item.price),
+          image: pickImage(item),
+          foodType: item.food_type,
+          isAvailable: item.is_available,
+          isActive: item.is_active,
+          isDeleted: item.is_deleted,
+          popularity: item.popularity || 0,
+          tags: item.tags || [],
+          orderCount: item.order_count || 0,
+          isPopular: item.is_popular,
+          isSpecial: item.is_special,
+          spiciness: item.spiciness,
+          preparationTimeMins: item.preparation_time_mins,
+          rating: 4.8,
+          reviewCount: 150,
+          discountPercentage: item.discount_percentage ?? 0,
+          offerActive: item.offer_active ?? false,
+          offerStartDate: item.offer_start_date ?? null,
+          offerEndDate: item.offer_end_date ?? null,
+          isOfferActive: item.is_offer_active ?? ((item.discount_percentage ?? 0) > 0),
+        };
+        return { ...mapped, image: resolveDishImage({ ...mapped, image_url: item.image_url }) } as MenuItem;
+      };
       try {
         const response = await apiClient.get<any[]>('/menu/items', { params: Object.keys(query).length ? query : undefined });
         if (response.data && Array.isArray(response.data)) {
@@ -169,37 +173,42 @@ export const api = {
         // Fallback to cache buffer for customer-only reads
       }
       if (query.include_inactive) return [];
-      return getMenuItems().filter((i) => !i.isDeleted && i.isActive !== false && i.isAvailable !== false);
+      return getMenuItems()
+        .filter((i) => !i.isDeleted && i.isActive !== false && i.isAvailable !== false)
+        .map((i) => ({ ...i, image: resolveDishImage({ ...i, image_url: i.image }) }));
     },
 
     get: async (id: string): Promise<MenuItem | null> => {
-      const mapItem = (item: any): MenuItem => ({
-        id: String(item.id),
-        name: item.name,
-        slug: item.slug,
-        category: item.category_slug || String(item.category),
-        description: item.description,
-        price: Number(item.price),
-        image: pickImage(item),
-        foodType: item.food_type,
-        isAvailable: item.is_available,
-        isActive: item.is_active,
-        isDeleted: item.is_deleted,
-        popularity: item.popularity || 0,
-        tags: item.tags || [],
-        orderCount: item.order_count || 0,
-        isPopular: item.is_popular,
-        isSpecial: item.is_special,
-        spiciness: item.spiciness,
-        preparationTimeMins: item.preparation_time_mins,
-        rating: 4.8,
-        reviewCount: 150,
-        discountPercentage: item.discount_percentage ?? 0,
-        offerActive: item.offer_active ?? false,
-        offerStartDate: item.offer_start_date ?? null,
-        offerEndDate: item.offer_end_date ?? null,
-        isOfferActive: item.is_offer_active ?? ((item.discount_percentage ?? 0) > 0),
-      });
+      const mapItem = (item: any): MenuItem => {
+        const mapped: MenuItem = {
+          id: String(item.id),
+          name: item.name,
+          slug: item.slug,
+          category: item.category_slug || String(item.category),
+          description: item.description,
+          price: Number(item.price),
+          image: pickImage(item),
+          foodType: item.food_type,
+          isAvailable: item.is_available,
+          isActive: item.is_active,
+          isDeleted: item.is_deleted,
+          popularity: item.popularity || 0,
+          tags: item.tags || [],
+          orderCount: item.order_count || 0,
+          isPopular: item.is_popular,
+          isSpecial: item.is_special,
+          spiciness: item.spiciness,
+          preparationTimeMins: item.preparation_time_mins,
+          rating: 4.8,
+          reviewCount: 150,
+          discountPercentage: item.discount_percentage ?? 0,
+          offerActive: item.offer_active ?? false,
+          offerStartDate: item.offer_start_date ?? null,
+          offerEndDate: item.offer_end_date ?? null,
+          isOfferActive: item.is_offer_active ?? ((item.discount_percentage ?? 0) > 0),
+        };
+        return { ...mapped, image: resolveDishImage({ ...mapped, image_url: item.image_url }) } as MenuItem;
+      };
       try {
         const response = await apiClient.get<any>(`/menu/items/${id}`);
         if (response.data) return mapItem(response.data);
@@ -537,36 +546,41 @@ export const api = {
   },
 
   orders: {
+    _mapOrder: (o: any): Order => ({
+      id: String(o.id),
+      orderNumber: o.order_number,
+      tableNumber: o.table_number || (o.table && o.table.table_number) || 'T-01',
+      customerName: o.customer_name,
+      customerPhone: o.customer_phone,
+      specialInstructions: o.special_instructions,
+      status: o.status,
+      subtotal: Number(o.subtotal),
+      tax: Number(o.tax),
+      total: Number(o.total),
+      createdAt: o.created_at,
+      updatedAt: o.updated_at,
+      estimatedMinutes: o.estimated_minutes || 20,
+      paymentMethod: o.payment_method || 'cod',
+      paymentStatus: o.payment_status || (o.payment_method === 'cod' ? 'cod_pending' : 'pending'),
+      paymentDetail: o.payment_detail || '',
+      isDemoPayment: !!o.is_demo_payment,
+      items: (o.items || []).map((it: any) => ({
+        id: String(it.id),
+        menuItemId: String(it.menu_item),
+        name: it.name,
+        price: Number(it.price),
+        quantity: it.quantity,
+        foodType: it.food_type,
+        specialNotes: it.special_notes,
+      })),
+    }),
     list: async (table?: string): Promise<Order[]> => {
       try {
         const response = await apiClient.get<any[]>('/orders', {
           params: table ? { table } : {},
         });
         if (response.data && Array.isArray(response.data) && response.data.length > 0) {
-          const remoteOrders: Order[] = response.data.map((o) => ({
-            id: String(o.id),
-            orderNumber: o.order_number,
-            tableNumber: o.table_number || (o.table && o.table.table_number) || 'T-01',
-            customerName: o.customer_name,
-            customerPhone: o.customer_phone,
-            specialInstructions: o.special_instructions,
-            status: o.status,
-            subtotal: Number(o.subtotal),
-            tax: Number(o.tax),
-            total: Number(o.total),
-            createdAt: o.created_at,
-            updatedAt: o.updated_at,
-            estimatedMinutes: o.estimated_minutes || 20,
-            items: (o.items || []).map((it: any) => ({
-              id: String(it.id),
-              menuItemId: String(it.menu_item),
-              name: it.name,
-              price: Number(it.price),
-              quantity: it.quantity,
-              foodType: it.food_type,
-              specialNotes: it.special_notes,
-            })),
-          }));
+          const remoteOrders: Order[] = response.data.map((o) => api.orders._mapOrder(o));
           saveOrders(remoteOrders);
           return remoteOrders;
         }
@@ -620,6 +634,10 @@ export const api = {
       customerPhone?: string;
       specialInstructions?: string;
       cartItems: CartItem[];
+      paymentMethod?: PaymentMethod;
+      paymentStatus?: PaymentStatus;
+      paymentDetail?: string;
+      isDemoPayment?: boolean;
     }): Promise<Order> => {
       const orderItemsInput = payload.cartItems.map((ci) => {
         const parsed = parseInt(ci.menuItem.id, 10);
@@ -639,6 +657,10 @@ export const api = {
         customer_phone: payload.customerPhone || '',
         special_instructions: payload.specialInstructions || '',
         order_items_input: orderItemsInput,
+        payment_method: payload.paymentMethod || 'cod',
+        payment_status: payload.paymentStatus || (payload.paymentMethod === 'cod' || !payload.paymentMethod ? 'cod_pending' : 'pending'),
+        payment_detail: payload.paymentDetail || '',
+        is_demo_payment: payload.isDemoPayment || false,
       };
 
       try {
@@ -762,9 +784,12 @@ export const api = {
           total: Number(o.total),
           createdAt: o.created_at,
           updatedAt: o.updated_at,
-          estimatedMinutes: o.estimated_minutes || 20,
-          items: (o.items || []).map((it: any) => ({
-            id: String(it.id),
+            estimatedMinutes: o.estimated_minutes || 20,
+            paymentMethod: o.payment_method || 'cod',
+            paymentStatus: o.payment_status || 'cod_pending',
+            paymentDetail: o.payment_detail || '',
+            isDemoPayment: o.is_demo_payment ?? false,
+            items: (o.items || []).map((it: any) => ({
             menuItemId: String(it.menu_item),
             name: it.name,
             price: Number(it.price),
@@ -778,3 +803,5 @@ export const api = {
     },
   },
 };
+
+
