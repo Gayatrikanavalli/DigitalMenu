@@ -106,3 +106,18 @@ tsc_out.txt
 
 # Generated QR codes
 backend/media/qrcodes/
+
+# TypeScript build info
+*.tsbuildinfo
+
+# Temporary browser debug output
+chrome-*.txt
+edge-*.txt
+
+# Temporary frontend build logs
+frontend-*-build*.log
+
+# Temporary test artifacts
+final_check2.cjs
+test-results/
+tmp_prod_items.json

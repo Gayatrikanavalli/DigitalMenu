@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+﻿import React, { useState, useEffect, useRef, useMemo } from 'react';
 import QRCode from 'qrcode';
 import { RestaurantTable } from '../types';
 import { QrCode, Printer, Download, Check, ExternalLink, X, Smartphone } from 'lucide-react';
@@ -32,12 +32,17 @@ export const TableQRModal: React.FC<TableQRModalProps> = ({
 
   const selectedTable = displayTables.find((t) => t.tableNumber === selectedTableNumber) || displayTables[0] || null;
 
-  // Preserve existing QR URL/mapping: each table maps to /?table=<tableNumber>
-  const baseUrl =
+  // Prefer an explicitly configured public frontend URL (LAN IP in local testing,
+  // deployed public URL in production) so generated QR codes never depend on
+  // the browser's current origin (which may be localhost).
+  const configuredPublicUrl =
+    (typeof import.meta !== 'undefined' && (import.meta as any)?.env?.VITE_FRONTEND_PUBLIC_URL) ||
+    (typeof import.meta !== 'undefined' && (import.meta as any)?.env?.VITE_PUBLIC_FRONTEND_URL) ||
+    (typeof process !== 'undefined' && process.env?.NEXT_PUBLIC_FRONTEND_PUBLIC_URL) ||
     (typeof process !== 'undefined' && process.env?.FRONTEND_PUBLIC_URL) ||
-    (import.meta as any).env?.VITE_FRONTEND_PUBLIC_URL ||
-    window.location.origin;
-  const tableTargetUrl = selectedTable ? `${String(baseUrl).replace(/\/$/, '')}/?table=${encodeURIComponent(selectedTable.tableNumber)}` : '';
+    '';
+  const baseUrl = String(configuredPublicUrl || '').trim().replace(/\/$/, '') || window.location.origin;
+  const tableTargetUrl = selectedTable ? `${baseUrl}/?table=${encodeURIComponent(selectedTable.tableNumber)}` : '';
 
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [copied, setCopied] = useState(false);
@@ -221,3 +226,4 @@ export const TableQRModal: React.FC<TableQRModalProps> = ({
     </div>
   );
 };
+

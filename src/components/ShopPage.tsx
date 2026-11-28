@@ -1,4 +1,5 @@
 ﻿import React, { useState, useMemo, useCallback, useEffect } from 'react';
+import { Footer } from './Footer';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MenuItem, Category, FoodType } from '../types';
 import { formatINR } from '../lib/storage';
@@ -31,6 +32,7 @@ const CATEGORY_IMAGES: Record<string, string> = {
   breads: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?q=80&w=300&auto=format&fit=crop',
   desserts: 'https://images.unsplash.com/photo-1551024506-0bccd828d307?q=80&w=300&auto=format&fit=crop',
   beverages: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?q=80&w=300&auto=format&fit=crop',
+  juices: 'https://th.bing.com/th/id/OIP.iG8k8aWy9RFK4MHe7lsDEwHaFj?w=325&h=195&c=7&r=0&o=7&dpr=1.1&pid=1.7&rm=3',
   'south-indian': 'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?q=80&w=300&auto=format&fit=crop',
   chinese: 'https://images.unsplash.com/photo-1585032226651-759b368d7246?q=80&w=300&auto=format&fit=crop',
   burgers: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=300&auto=format&fit=crop',
@@ -40,6 +42,7 @@ const CATEGORY_IMAGES: Record<string, string> = {
   pasta: 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?q=80&w=300&auto=format&fit=crop',
   'ice-cream': 'https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?q=80&w=300&auto=format&fit=crop',
   pizza: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?q=80&w=300&auto=format&fit=crop',
+  eggs: 'https://images.unsplash.com/photo-1525351484163-7529414344d8?q=80&w=300&auto=format&fit=crop',
   all: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=300&auto=format&fit=crop',
 };
 
@@ -84,6 +87,10 @@ export const ShopPage: React.FC<ShopPageProps> = ({
   const [sortBy, setSortBy] = useState<string>('relevance');
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState<boolean>(initialDrawerOpen ?? false);
   const [currentPage, setCurrentPage] = useState<number>(1);
+
+
+
+
   const ITEMS_PER_PAGE = 9;
 
   const filteredDishes = useMemo(() => {
@@ -149,14 +156,18 @@ export const ShopPage: React.FC<ShopPageProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [mobileDrawerOpen]);
 
-  const sidebarCategories = useMemo(() => categories.filter((c) => c.slug !== 'all'), [categories]);
+  const sidebarCategories = useMemo(() => {
+    const fromApi = categories.filter((c) => c.slug !== 'all');
+    if (fromApi.length > 0) return fromApi;
+    return [];
+  }, [categories]);
 
   return (
     <div className="min-h-screen bg-white text-stone-900 flex flex-col">
       <main className="flex-1 overflow-hidden bg-white">
         <div className="flex min-h-screen">
           {/* LEFT SIDEBAR - Navigation (Desktop: permanent, Mobile: drawer) */}
-          <aside className="w-[220px] flex-shrink-0 bg-[#FFF1E0] flex flex-col hidden lg:flex min-h-screen">
+          <aside data-sidebar="main" className="sticky top-0 z-20 self-start w-[220px] flex-shrink-0 bg-[#FFF1E0] flex flex-col hidden lg:flex max-h-screen">
             <div className="p-5 border-b border-amber-200/70">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-lg bg-amber-500/15 text-amber-700 flex items-center justify-center font-bold text-xl shadow-sm">भ</div>
@@ -221,7 +232,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
               </div>
             </div>
             <div className="px-4 sm:px-6 lg:px-8 pt-2 pb-0 bg-white">
-              <button type="button" onClick={() => { if (typeof window !== 'undefined' && window.history.length > 1) { window.history.back(); } else { onNavigate('/'); } }} className="inline-flex items-center gap-1.5 text-sm font-medium text-stone-600 hover:text-amber-700 transition-colors">
+              <button type="button" onClick={() => onNavigate('/')} className="inline-flex items-center gap-1.5 text-sm font-medium text-stone-600 hover:text-amber-700 transition-colors">
                 <Lucide.ArrowLeft className="w-4 h-4" />
                 <span>Back</span>
               </button>
@@ -297,7 +308,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
                     <>
                       <div className="bq-menu-grid">
                         {paginatedDishes.map((dish) => (
-                          <div key={dish.id} className="group w-full min-w-0 max-w-[320px]">
+                          <div key={dish.id} className="group w-full min-w-0">
                             <MenuCard
                               item={dish}
                               cartQuantity={getItemCartQty(dish.id)}
@@ -337,30 +348,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
         </div>
       </main>
 
-      <footer className="mt-auto border-t border-stone-100 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
-            <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <div className="w-9 h-9 rounded-lg bg-amber-600 text-white flex items-center justify-center font-bold text-xl shadow-sm shadow-amber-500/40">भ</div>
-                <div className="flex flex-col leading-tight">
-                  <span className="text-xl font-bold tracking-tight font-serif text-stone-900">Bhojan<span className="text-amber-600 font-sans font-extrabold">QR</span></span>
-                  <span className="text-[10px] font-medium text-stone-500 uppercase tracking-wider mt-0.5">Digital Menu</span>
-                </div>
-              </div>
-              <p className="text-sm text-stone-600 leading-relaxed">Celebrating the royal heritage of slow dum cooking, charcoal tandoor roasts, and time-honored Mughlai recipes — served straight to your table.</p>
-            </div>
-            <div className="space-y-4">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-stone-500">Quick Links</h4>
-              <ul className="space-y-2 text-sm text-stone-600">
-                <li><button onClick={() => onNavigate('/')} className="w-full text-left hover:text-amber-600">Home</button></li>
-                <li><button onClick={() => onOpenCart()} className="w-full text-left hover:text-amber-600">My Order</button></li>
-              </ul>
-            </div>
-          </div>
-          <div className="pt-6 border-t border-stone-200 text-xs text-stone-500">© {new Date().getFullYear()} BhojanQR. All rights reserved.</div>
-        </div>
-      </footer>
+      <Footer categories={categories} onNavigate={onNavigate} />
 
       {/* Mobile Navigation + Categories Drawer */}
       <AnimatePresence>
@@ -420,3 +408,4 @@ export const ShopPage: React.FC<ShopPageProps> = ({
     </div>
   );
 };
+

@@ -14,11 +14,27 @@ const nextConfig = {
 
   env: {
     FRONTEND_PUBLIC_URL:
-      process.env.FRONTEND_PUBLIC_URL || 'http://localhost:3000',
+      process.env.FRONTEND_PUBLIC_URL || '',
+
+    NEXT_PUBLIC_FRONTEND_PUBLIC_URL:
+      process.env.FRONTEND_PUBLIC_URL ||
+      process.env.NEXT_PUBLIC_FRONTEND_PUBLIC_URL ||
+      '',
 
     NEXT_PUBLIC_API_URL:
       process.env.NEXT_PUBLIC_API_URL ||
       'https://digital-menu-la22.onrender.com/api',
+  },
+
+  webpack: (config, { dev }) => {
+    if (!dev) {
+      // Work around stale/incorrect module concatenation observed for the
+      // dynamically imported ../../src/App graph: emitted client chunk kept old
+      // HomePage implementation despite correct resolved source.
+      config.optimization = config.optimization || {};
+      config.optimization.concatenateModules = false;
+    }
+    return config;
   },
 
   async rewrites() {

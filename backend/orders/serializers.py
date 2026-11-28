@@ -26,6 +26,10 @@ class OrderSerializer(serializers.ModelSerializer):
     table_identifier = serializers.CharField(write_only=True, required=False)
     order_items_input = OrderCreateItemInputSerializer(many=True, write_only=True, required=False)
     customer_phone = serializers.CharField(required=False, allow_blank=True)
+    payment_method = serializers.ChoiceField(choices=Order.PAYMENT_METHOD_CHOICES, required=False, default='cod')
+    payment_status = serializers.ChoiceField(choices=Order.PAYMENT_STATUS_CHOICES, required=False)
+    payment_detail = serializers.CharField(required=False, allow_blank=True, default='')
+    is_demo_payment = serializers.BooleanField(required=False, default=False)
 
     class Meta:
         model = Order
@@ -33,6 +37,7 @@ class OrderSerializer(serializers.ModelSerializer):
             'id', 'order_number', 'table', 'table_number', 'table_identifier',
             'customer_name', 'customer_phone', 'special_instructions',
             'status', 'subtotal', 'tax', 'total', 'estimated_minutes',
+            'payment_method', 'payment_status', 'payment_detail', 'is_demo_payment',
             'created_at', 'updated_at', 'items', 'order_items_input'
         ]
         read_only_fields = ['order_number', 'subtotal', 'tax', 'total', 'status']
@@ -50,10 +55,46 @@ class OrderSerializer(serializers.ModelSerializer):
         # table_identifier inside create() before the model is saved.
         self.fields['table'].required = False
         self.fields['table'].allow_null = True
+        # Payment fields are accepted when creating an order, but must not be
+        # changed through generic update endpoints.
+        if self.instance is not None:
+            for field_name in ('payment_method', 'payment_status', 'payment_detail', 'is_demo_payment'):
+                if field_name in self.fields:
+                    self.fields[field_name].read_only = True
 
     def create(self, validated_data):
         table_identifier = validated_data.pop('table_identifier', None)
         items_input = validated_data.pop('order_items_input', [])
+        payment_method = validated_data.pop('payment_method', 'cod') or 'cod'
+        payment_status = validated_data.pop('payment_status', None)
+        payment_detail = (validated_data.pop('payment_detail', '') or '').strip()
+        is_demo_payment = bool(validated_data.pop('is_demo_payment', False))
+
+        allowed_methods = {c[0] for c in Order.PAYMENT_METHOD_CHOICES}
+        allowed_statuses = {c[0] for c in Order.PAYMENT_STATUS_CHOICES}
+        if payment_method not in allowed_methods:
+            raise serializers.ValidationError({'payment_method': 'Invalid payment method.'})
+        if payment_status and payment_status not in allowed_statuses:
+            raise serializers.ValidationError({'payment_status': 'Invalid payment status.'})
+
+        is_demo = payment_method in {'upi', 'debit_card', 'credit_card', 'net_banking'}
+        if is_demo:
+            is_demo_payment = True
+            if payment_status not in {'paid', 'failed'}:
+                raise serializers.ValidationError({'payment_status': 'Demo online payments must be marked paid or failed.'})
+            # Never persist sensitive payment credentials; keep only a safe demo label.
+            safe_details = {
+                'upi': 'UPI (Demo)',
+                'debit_card': 'Debit Card (Demo)',
+                'credit_card': 'Credit Card (Demo)',
+                'net_banking': 'Net Banking (Demo)',
+            }
+            payment_detail = safe_details.get(payment_method, 'Demo Payment')
+        else:
+            payment_method = 'cod'
+            payment_status = 'cod_pending'
+            payment_detail = 'Pay at table'
+            is_demo_payment = False
 
         if not items_input:
             raise serializers.ValidationError({'order_items_input': 'At least one menu item is required.'})
@@ -76,7 +117,14 @@ class OrderSerializer(serializers.ModelSerializer):
         with transaction.atomic():
             # Generate unique order number
             order_number = f"BHOJAN-{uuid.uuid4().hex[:5].upper()}"
-            order = Order.objects.create(order_number=order_number, **validated_data)
+            order = Order.objects.create(
+                order_number=order_number,
+                payment_method=payment_method,
+                payment_status=payment_status,
+                payment_detail=payment_detail,
+                is_demo_payment=is_demo_payment,
+                **validated_data,
+            )
 
             # Trusted price calculation from database
             subtotal = Decimal('0.00')

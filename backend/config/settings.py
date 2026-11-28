@@ -23,7 +23,7 @@ def _csv_env(name: str, default: str = ''):
 
 ALLOWED_HOSTS = _csv_env(
     'ALLOWED_HOSTS',
-    'localhost,127.0.0.1,192.168.1.5,10.218.105.8,backend',
+    'localhost,127.0.0.1,192.168.1.5,10.93.65.8,backend',
 )
 # Render/Vercel-hosted backends commonly expose a hostname env var.
 for _host_env in ('RENDER_EXTERNAL_HOSTNAME', 'DJANGO_ALLOWED_HOST'):
@@ -143,7 +143,7 @@ REST_FRAMEWORK = {
 # https://your-app.vercel.app (comma-separated). Do not use unsafe wildcards.
 CSRF_TRUSTED_ORIGINS = _csv_env(
     'CSRF_TRUSTED_ORIGINS',
-    'http://localhost:3000,http://127.0.0.1:3000,http://192.168.1.5:3000,http://10.218.105.8:3000',
+    'http://localhost:3000,http://127.0.0.1:3000,http://192.168.1.5:3000,http://10.93.65.8:3000',
 )
 
 # CORS settings for frontend connection. Keep credentials enabled for session auth.
@@ -151,7 +151,7 @@ CORS_ALLOW_ALL_ORIGINS = False
 CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOWED_ORIGINS = _csv_env(
     'CORS_ALLOWED_ORIGINS',
-    'http://localhost:3000,http://127.0.0.1:3000,http://192.168.1.5:3000,http://10.218.105.8:3000',
+    'http://localhost:3000,http://127.0.0.1:3000,http://192.168.1.5:3000,http://10.93.65.8:3000',
 )
 CORS_ALLOW_HEADERS = [
     'accept',
@@ -166,7 +166,7 @@ CORS_ALLOW_HEADERS = [
 ]
 
 # Public URL used in table QR codes and as a trusted frontend origin.
-FRONTEND_PUBLIC_URL = os.getenv('FRONTEND_PUBLIC_URL', 'http://10.218.105.8:3000')
+FRONTEND_PUBLIC_URL = os.getenv('FRONTEND_PUBLIC_URL', '')
 NEXT_PUBLIC_BASE_URL = os.getenv('NEXT_PUBLIC_BASE_URL', '')
 
 # Ensure configured frontend origins are always allowed for CORS and CSRF.

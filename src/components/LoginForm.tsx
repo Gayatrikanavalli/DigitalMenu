@@ -170,7 +170,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                   aria-pressed={showPassword}
                   className="absolute inset-y-0 right-0 flex items-center px-3.5 text-white/60 transition-colors hover:text-amber-400 focus:outline-none"
                 >
-                  {showPassword ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
+                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>
               </div>
             </div>

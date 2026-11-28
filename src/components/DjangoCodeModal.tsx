@@ -316,7 +316,7 @@ services:
     environment:
       POSTGRES_DB: bhojan_db
       POSTGRES_USER: bhojan_user
-      POSTGRES_PASSWORD: bhojan_secure_password_2026
+      POSTGRES_PASSWORD: your_db_password
     ports:
       - "5432:5432"
     volumes:
@@ -337,10 +337,10 @@ services:
     environment:
       - DB_NAME=bhojan_db
       - DB_USER=bhojan_user
-      - DB_PASSWORD=bhojan_secure_password_2026
+      - DB_PASSWORD=your_db_password
       - DB_HOST=db
       - DB_PORT=5432
-      - FRONTEND_PUBLIC_URL=http://192.168.1.5:3000
+      - FRONTEND_PUBLIC_URL=http://your-lan-ip:3000
     depends_on:
       - db
 
@@ -370,8 +370,8 @@ Internship Assessment Project for Atronz Innovations
 1. Run docker containers:
    $ docker compose up --build
 2. Access applications:
-   - Customer Digital Menu: http://192.168.1.5:3000
-   - Kitchen Display Screen: http://192.168.1.5:3000 (Switch to Kitchen)
+   - Customer Digital Menu: http://your-lan-ip:3000
+   - Kitchen Display Screen: http://your-lan-ip:3000 (Switch to Kitchen)
    - Django Admin: http://192.168.1.5:8000/admin (user: admin / pass: admin123)
    - DRF Browsable API: http://192.168.1.5:8000/api/
 `,

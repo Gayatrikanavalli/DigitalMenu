@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { api } from '../lib/api';
 import { 
   ShieldCheck, 
@@ -74,6 +74,50 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onCategoriesSynced,
 }) => {
   if (!isAuthenticated) return null;
+
+  const paymentMethodLabel = (method?: string) => {
+    switch (method) {
+      case 'upi':
+        return 'UPI';
+      case 'debit_card':
+        return 'Debit Card';
+      case 'credit_card':
+        return 'Credit Card';
+      case 'net_banking':
+        return 'Net Banking';
+      default:
+        return 'Cash on Delivery';
+    }
+  };
+
+  const paymentStatusClass = (status?: string) => {
+    switch (status) {
+      case 'paid':
+        return 'bg-emerald-50 text-emerald-700';
+      case 'failed':
+        return 'bg-red-50 text-red-700';
+      case 'cod_pending':
+      case 'pending':
+        return 'bg-amber-50 text-amber-700';
+      default:
+        return 'bg-stone-100 text-stone-700';
+    }
+  };
+
+  const paymentStatusLabel = (status?: string) => {
+    switch (status) {
+      case 'paid':
+        return 'Paid';
+      case 'failed':
+        return 'Failed';
+      case 'cod_pending':
+        return 'Pending';
+      case 'pending':
+        return 'Pending';
+      default:
+        return status || 'Pending';
+    }
+  };
 
   const [activeTab, setActiveTab] = useState<'overview' | 'orders' | 'menu' | 'tables' | 'categories'>('overview');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -512,7 +556,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   {pendingOrders + preparingOrders}
                 </span>
                 <span className="text-[11px] text-stone-700 mt-1 block">
-                  {pendingOrders} new · {preparingOrders} preparing
+                  {pendingOrders} new Â· {preparingOrders} preparing
                 </span>
               </div>
 
@@ -545,7 +589,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   onClick={() => setActiveTab('orders')}
                   className="text-xs text-amber-700 hover:text-amber-800 font-bold"
                 >
-                  View All Orders →
+                  View All Orders â†’
                 </button>
               </div>
 
@@ -577,7 +621,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         </span>
                       </div>
                       <div className="text-xs text-stone-500 mt-0.5">
-                        {order.items.length} items · {new Date(order.createdAt).toLocaleTimeString()}
+                        {order.items.length} items Â· {new Date(order.createdAt).toLocaleTimeString()}
                       </div>
                     </div>
 
@@ -728,6 +772,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           <th className="pb-3">Ordered Items</th>
                           <th className="pb-3">Notes</th>
                           <th className="pb-3">Total</th>
+                          <th className="pb-3">Payment Method</th>
+                          <th className="pb-3">Payment Status</th>
                           <th className="pb-3">Date / Time</th>
                           <th className="pb-3">Final Status</th>
                           <th className="pb-3 text-right">Actions</th>
@@ -760,13 +806,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                 ))}
                               </td>
                               <td className="py-3 text-stone-500 max-w-xs truncate">
-                                {order.specialInstructions || '—'}
+                                {order.specialInstructions || 'â€”'}
                               </td>
-                              <td className="py-3 font-bold text-stone-900 tabular-nums">
-                                {formatINR(order.total)}
+                              <td className="py-3 text-stone-700 whitespace-nowrap">
+                                {paymentMethodLabel(order.paymentMethod)}
+                              </td>
+                              <td className="py-3">
+                                <span className={`text-xs font-bold uppercase tracking-wide px-2.5 py-1 rounded-md ${paymentStatusClass(order.paymentStatus)}`}>
+                                  {paymentStatusLabel(order.paymentStatus)}
+                                </span>
                               </td>
                               <td className="py-3 text-stone-700 whitespace-nowrap">
                                 {dt ? new Date(dt).toLocaleString() : '—'}
+                              </td>
+                              <td className="py-3 text-stone-700 whitespace-nowrap">
+                                {dt ? new Date(dt).toLocaleString() : 'â€”'}
                               </td>
                               <td className="py-3">
                                 {delivered ? (
@@ -884,7 +938,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         {formatINR(item.price)}
                       </div>
                       <div className="text-[11px] text-stone-500 capitalize">
-                        {item.category} · {item.preparationTimeMins || 15} mins
+                        {item.category} Â· {item.preparationTimeMins || 15} mins
                       </div>
                     </div>
                   </div>
@@ -1043,7 +1097,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       {table.displayName}
                     </h4>
                     <p className="text-xs text-stone-500 mt-0.5">
-                      {table.section} · {table.capacity} Person Seating
+                      {table.section} Â· {table.capacity} Person Seating
                     </p>
                   </div>
 
@@ -1128,7 +1182,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         disabled={categoriesSyncing}
                       >
                         {syncedModalCategories.length === 0 && (
-                          <option value="">{categoriesSyncing ? 'Syncing categories…' : 'No synced categories available'}</option>
+                          <option value="">{categoriesSyncing ? 'Syncing categoriesâ€¦' : 'No synced categories available'}</option>
                         )}
                         {syncedModalCategories.map((cat) => (
                           <option key={cat.id} value={String(cat.id)}>{cat.name}</option>
@@ -1136,7 +1190,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       </select>
                       <div className="mt-1.5 flex items-center justify-between gap-2">
                         <p className={`text-xs ${categoriesSyncing ? 'text-stone-500' : categoriesSynced ? 'text-emerald-700' : 'text-amber-700'}`}>
-                          {categoriesSyncing ? 'Syncing categories from server…' : categoriesSynced ? 'Categories synced from server.' : 'Categories not synced yet.'}
+                          {categoriesSyncing ? 'Syncing categories from serverâ€¦' : categoriesSynced ? 'Categories synced from server.' : 'Categories not synced yet.'}
                         </p>
                         <button type="button" onClick={() => void refreshSyncedCategories()} className="text-xs font-semibold text-amber-700 hover:text-amber-800">
                           Refresh
@@ -1157,7 +1211,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-stone-700 mb-1.5">Price (₹) <span className="text-red-500">*</span></label>
+                      <label className="block text-sm font-medium text-stone-700 mb-1.5">Price (â‚¹) <span className="text-red-500">*</span></label>
                       <input
                         type="number"
                         required
@@ -1209,7 +1263,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <section className="space-y-3">
                   <div className="flex items-center justify-between gap-3">
                     <h4 className="text-xs font-bold uppercase tracking-wider text-stone-500">Dish Image</h4>
-                    {dishImageSearching && <span className="text-xs text-amber-700">Finding matching image…</span>}
+                    {dishImageSearching && <span className="text-xs text-amber-700">Finding matching imageâ€¦</span>}
                   </div>
 
                   <div className="rounded-xl border border-stone-200 bg-stone-50 p-3">
@@ -1292,12 +1346,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <div className="rounded-xl border border-amber-200 bg-amber-50/40 p-3">
                       <p className="text-xs font-semibold text-stone-700 mb-2">Suggested image (confirm to use)</p>
                       {dishImageSearching ? (
-                        <div className="text-xs text-stone-500">Searching for a relevant image…</div>
+                        <div className="text-xs text-stone-500">Searching for a relevant imageâ€¦</div>
                       ) : dishImageSuggestion ? (
                         <div className="flex items-center gap-3">
                           <img src={dishImageSuggestion} alt={`Suggested for ${dishName || 'dish'}`} className="w-20 h-20 rounded-lg object-cover border border-stone-200 bg-white" />
                           <div className="flex-1 min-w-0">
-                            <p className="text-xs text-stone-600">Suggested match for “{dishName.trim()}”. Confirm only if it correctly shows this dish.</p>
+                            <p className="text-xs text-stone-600">Suggested match for â€œ{dishName.trim()}â€. Confirm only if it correctly shows this dish.</p>
                             <button
                               type="button"
                               onClick={() => { setDishImage(dishImageSuggestion); setDishImageManual(true); setDishImageFile(null); setDishImageSource('suggestion'); }}
@@ -1359,7 +1413,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <div className="text-sm font-semibold text-stone-900">Advanced Options</div>
                       <div className="text-xs text-stone-500">Discounts, offers, and product tags (optional)</div>
                     </div>
-                    <span className="text-stone-500">{dishAdvancedOpen ? '−' : '+'}</span>
+                    <span className="text-stone-500">{dishAdvancedOpen ? 'âˆ’' : '+'}</span>
                   </button>
 
                   {dishAdvancedOpen && (

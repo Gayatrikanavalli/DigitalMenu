@@ -1,4 +1,5 @@
 ﻿import React, { useState, useMemo, useCallback } from 'react';
+import { Footer } from './Footer';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MenuItem, Category } from '../types';
 import { formatINR } from '../lib/storage';
@@ -300,7 +301,7 @@ export const OffersPage: React.FC<OffersPageProps> = ({
   return (
     <div className="min-h-screen bg-[#FBFBF9] text-stone-900 flex flex-col overflow-x-hidden">
       <div className="bg-amber-50 border-b border-amber-100 px-4 sm:px-6 lg:px-8 py-3 text-xs">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+        <div className="w-full flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-600" />
             <span className="font-medium text-stone-800">Ordering directly for <strong className="text-stone-900">Table {activeTable}</strong></span>
@@ -328,7 +329,7 @@ export const OffersPage: React.FC<OffersPageProps> = ({
 
         <main className="flex-1 min-w-0 overflow-y-auto bg-[#FBFBF9]">
           <div className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-            <div className="max-w-7xl mx-auto">
+            <div className="w-full">
               <div className="flex items-center gap-3 mb-6 lg:hidden">
                 <button type="button" onClick={() => setMobileSidebarOpen(true)} className="p-2 -ml-2 text-stone-600 hover:text-stone-900 rounded-md hover:bg-stone-100" aria-label="Open categories"><MenuIcon className="w-5 h-5" /></button>
                 <span className="text-sm font-semibold text-stone-700">Categories</span>
@@ -367,7 +368,7 @@ export const OffersPage: React.FC<OffersPageProps> = ({
               ) : (
                 <div className="bq-menu-grid">
                   {sortedItems.map((item) => (
-                    <div key={item.id} className="w-full min-w-0 max-w-[320px]">
+                    <div key={item.id} className="w-full min-w-0">
                       <OfferCard
                         item={item}
                         discountPercentage={Number(item.discountPercentage || 0)}
@@ -388,30 +389,9 @@ export const OffersPage: React.FC<OffersPageProps> = ({
         </main>
       </div>
 
-      <footer className="mt-auto border-t border-stone-100 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
-            <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <div className="w-9 h-9 rounded-lg bg-amber-600 text-white flex items-center justify-center font-bold text-xl shadow-sm shadow-amber-500/40">भ</div>
-                <div className="flex flex-col leading-tight">
-                  <span className="text-xl font-bold tracking-tight font-serif text-stone-900">Bhojan<span className="text-amber-600 font-sans font-extrabold">QR</span></span>
-                  <span className="text-[10px] font-medium text-stone-500 uppercase tracking-wider mt-0.5">Digital Menu</span>
-                </div>
-              </div>
-              <p className="text-sm text-stone-600 leading-relaxed">Celebrating the royal heritage of slow dum cooking, charcoal tandoor roasts, and time-honored Mughlai recipes — served straight to your table.</p>
-            </div>
-            <div className="space-y-4">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-stone-500">Quick Links</h4>
-              <ul className="space-y-2 text-sm text-stone-600">
-                <li><button onClick={() => onNavigate('/')} className="w-full text-left hover:text-amber-600">Home</button></li>
-                <li><button onClick={() => onOpenCart()} className="w-full text-left hover:text-amber-600">My Order</button></li>
-              </ul>
-            </div>
-          </div>
-          <div className="pt-6 border-t border-stone-200 text-xs text-stone-500">© {new Date().getFullYear()} BhojanQR. All rights reserved.</div>
-        </div>
-      </footer>
+      <Footer categories={categories} onNavigate={onNavigate} />
     </div>
   );
 };
+
+
