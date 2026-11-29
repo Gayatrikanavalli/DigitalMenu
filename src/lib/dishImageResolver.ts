@@ -141,11 +141,7 @@ export function resolveDishImage(item: Pick<MenuItem, 'name' | 'category' | 'slu
   }
 
   const hay = `${normalize(item.name)} ${normalize(item.slug)}`;
-  for (const rule of RULES) {
-    if (rule.exclude && rule.exclude.some((ex) => hay.includes(normalize(ex)))) continue;
-    if (rule.keywords.some((kw) => hay.includes(normalize(kw)))) return rule.image;
-  }
-
-  const cat = String(item.category || '').toLowerCase();
-  return CATEGORY_FALLBACKS[cat] || A('bhojan_hero_spread_1792839055418.jpg');
+  // Do not guess images from broad keyword rules. Return a neutral placeholder
+  // when no valid image URL can be resolved.
+  return '';
 }
