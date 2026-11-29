@@ -43,13 +43,6 @@ const nextConfig = {
         source: '/src/assets/images/:path*',
         destination: '/assets/images/:path*',
       },
-      {
-        source: '/api/:path*',
-        destination: `${
-          process.env.BACKEND_INTERNAL_URL ||
-          'https://digital-menu-la22.onrender.com'
-        }/api/:path*`,
-      },
     ];
   },
 };
