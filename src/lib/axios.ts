@@ -3,14 +3,8 @@ import axios, { AxiosInstance, AxiosRequestHeaders, InternalAxiosRequestConfig }
 // Resolve API base URL across Next.js and Vite environments
 const getBaseURL = (): string => {
   if (typeof window !== 'undefined') {
-    // In browser, prefer explicit public API URL (e.g. Render backend) when set.
-    // Fallback to same-origin /api (useful for Vite proxy / Next rewrites).
-    const envUrl =
-      (import.meta as any)?.env?.VITE_API_URL ||
-      (typeof process !== 'undefined' && process.env?.NEXT_PUBLIC_API_URL) ||
-      '';
-    const normalized = String(envUrl || '').trim().replace(/\/+$/, '');
-    if (normalized) return normalized;
+    // In the browser, always use the same-origin Vercel API proxy to avoid
+    // cross-origin requests and CORS errors in production.
     return `${window.location.origin}/api`;
   }
   // SSR / server-side: call the backend container or configured backend directly
