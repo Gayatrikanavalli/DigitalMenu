@@ -26,14 +26,14 @@
 /* Menu product grid: container-responsive, compact cards, no stretching */
 .bq-menu-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 300px));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   gap: 1.25rem;
   align-items: start;
-  justify-content: start;
+  width: 100%;
 }
 .bq-menu-grid > * {
   width: 100%;
-  max-width: 320px;
+  max-width: none;
 }
 
 /* Menu card image: 16:9, consistent compact sizing */
