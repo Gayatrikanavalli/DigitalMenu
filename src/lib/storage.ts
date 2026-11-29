@@ -2,8 +2,8 @@ import { Category, MenuItem, RestaurantTable, Order, OrderStatus, CartItem, Orde
 import { INITIAL_CATEGORIES, INITIAL_MENU_ITEMS, INITIAL_TABLES, INITIAL_ORDERS } from './initialData';
 
 const KEYS = {
-  CATEGORIES: 'bhojan_categories_v4',
-  MENU_ITEMS: 'bhojan_menu_items_v4',
+  CATEGORIES: 'bhojan_categories_v5',
+  MENU_ITEMS: 'bhojan_menu_items_v5',
   TABLES: 'bhojan_tables_v2',
   ORDERS: 'bhojan_orders_v2',
   ACTIVE_TABLE: 'bhojan_active_table_v2',

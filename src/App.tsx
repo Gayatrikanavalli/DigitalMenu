@@ -262,15 +262,22 @@ export default function App() {
       try {
         const cats = await api.categories.list({ strict: true });
         if (mounted) { setCategories(cats); saveCategories(cats); }
-      } catch {}
+      } catch (err) {
+        console.warn('Failed to load categories from server', err);
+      }
       try {
-        const items = await api.menu.list({ include_inactive: true });
+        const items = await api.menu.list({ include_inactive: true, strict: true });
         if (mounted) { setMenuItems(items); saveMenuItems(items); setMenuLoading(false); }
-      } catch {}
+      } catch (err) {
+        console.warn('Failed to load menu items from server', err);
+        if (mounted) { setMenuLoading(false); }
+      }
       try {
         const tbls = await api.tables.list();
         if (tbls.length && mounted) { setTables(tbls); saveTables(tbls); }
-      } catch {}
+      } catch (err) {
+        console.warn('Failed to load tables from server', err);
+      }
     };
     void loadShared();
     return () => { mounted = false; };
