@@ -1,4 +1,4 @@
-﻿import React, { useRef, useMemo, useState } from 'react';
+﻿import React, { useRef, useMemo, useState, useEffect, useCallback } from 'react';
 import { Footer } from './Footer';
 import { motion } from 'framer-motion';
 import { ArrowRight, Heart, ChevronLeft, ChevronRight, UtensilsCrossed, QrCode } from 'lucide-react';
@@ -252,6 +252,16 @@ export const HomePage: React.FC<HomePageProps> = ({
   const mindRef = useRef<HTMLDivElement>(null);
   const specialsRef = useRef<HTMLDivElement>(null);
 
+  const [mindCanScrollLeft, setMindCanScrollLeft] = useState(false);
+  const [mindCanScrollRight, setMindCanScrollRight] = useState(false);
+
+  const updateMindScrollState = useCallback(() => {
+    const el = mindRef.current;
+    if (!el) return;
+    setMindCanScrollLeft(el.scrollLeft > 4);
+    setMindCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }, []);
+
   const mindCategories = useMemo(() => {
     const activeSlugs = new Set(
       menuItems.filter((m) => m.isAvailable && m.isActive !== false).map((m) => String(m.category))
@@ -264,6 +274,19 @@ export const HomePage: React.FC<HomePageProps> = ({
         image: MIND_CAROUSEL_IMAGES[cat.slug] || menuItems.find((m) => String(m.category) === cat.slug && m.image)?.image || HERO_IMAGE,
       }));
   }, [categories, menuItems]);
+
+  useEffect(() => {
+    const el = mindRef.current;
+    if (!el) return;
+    updateMindScrollState();
+    el.addEventListener('scroll', updateMindScrollState, { passive: true });
+    const resizeObserver = new ResizeObserver(updateMindScrollState);
+    resizeObserver.observe(el);
+    return () => {
+      el.removeEventListener('scroll', updateMindScrollState);
+      resizeObserver.disconnect();
+    };
+  }, [mindCategories, updateMindScrollState]);
 
   const specials = useMemo(
     () => menuItems.filter((d) => d.isSpecial && d.isAvailable && d.isActive !== false),
@@ -465,6 +488,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             <div className="flex items-center justify-between mb-5">
               <motion.h2 variants={fadeUp} className="text-2xl sm:text-3xl font-bold font-serif text-stone-900">What&apos;s on your mind?</motion.h2>
               <div className="hidden sm:flex items-center gap-2">
+              {mindCanScrollLeft && (
                 <motion.button
                   type="button"
                   onClick={() => scrollBy(mindRef, -320)}
@@ -475,6 +499,8 @@ export const HomePage: React.FC<HomePageProps> = ({
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </motion.button>
+              )}
+              {mindCanScrollRight && (
                 <motion.button
                   type="button"
                   onClick={() => scrollBy(mindRef, 320)}
@@ -485,6 +511,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 >
                   <ChevronRight className="w-5 h-5" />
                 </motion.button>
+              )}
               </div>
             </div>
             <div className="relative">
