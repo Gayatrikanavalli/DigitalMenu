@@ -1,13 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
+import zlib from 'zlib';
+import { promisify } from 'util';
 
 const BACKEND_URL = (process.env.BACKEND_INTERNAL_URL || 'https://digital-menu-la22.onrender.com').replace(/\/+$/, '');
 const backendOrigin = new URL(BACKEND_URL);
+
+const gunzip = promisify(zlib.gunzip);
+const brotliDecompress = promisify(zlib.brotliDecompress);
+const inflate = promisify(zlib.inflate);
 
 const FORWARDED_REQUEST_HEADERS = new Set([
   'host',
   'connection',
   'content-length',
   'transfer-encoding',
+  'accept-encoding',
   'x-forwarded-host',
   'x-forwarded-proto',
   'x-forwarded-for',
@@ -45,7 +52,7 @@ async function proxy(
   const responseHeaders = new Headers();
   backendResponse.headers.forEach((value, key) => {
     const lowerKey = key.toLowerCase();
-    if (lowerKey === 'transfer-encoding' || lowerKey === 'content-encoding' || lowerKey === 'set-cookie') {
+    if (lowerKey === 'transfer-encoding' || lowerKey === 'content-encoding' || lowerKey === 'content-length' || lowerKey === 'set-cookie') {
       return;
     }
     responseHeaders.set(key, value);
@@ -56,7 +63,20 @@ async function proxy(
     responseHeaders.append('set-cookie', cookie);
   }
 
-  const responseBody = await backendResponse.arrayBuffer();
+  const rawBody = await backendResponse.arrayBuffer();
+  const contentEncoding = (backendResponse.headers.get('content-encoding') || '').toLowerCase().trim();
+  let responseBody: ArrayBuffer = rawBody;
+  if (contentEncoding === 'br') {
+    const decompressed = await brotliDecompress(Buffer.from(rawBody));
+    responseBody = decompressed.buffer.slice(decompressed.byteOffset, decompressed.byteOffset + decompressed.byteLength);
+  } else if (contentEncoding === 'gzip' || contentEncoding === 'x-gzip') {
+    const decompressed = await gunzip(Buffer.from(rawBody));
+    responseBody = decompressed.buffer.slice(decompressed.byteOffset, decompressed.byteOffset + decompressed.byteLength);
+  } else if (contentEncoding === 'deflate') {
+    const decompressed = await inflate(Buffer.from(rawBody));
+    responseBody = decompressed.buffer.slice(decompressed.byteOffset, decompressed.byteOffset + decompressed.byteLength);
+  }
+
   return new NextResponse(responseBody, {
     status: backendResponse.status,
     statusText: backendResponse.statusText,
