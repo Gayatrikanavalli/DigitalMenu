@@ -115,12 +115,12 @@ export const TableQRModal: React.FC<TableQRModalProps> = ({
               <p className="text-[11px] text-stone-600 truncate">Select a table to view its QR code</p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-full bg-amber-600 text-white hover:bg-amber-700 border-2 border-white shadow transition-colors"
-          >
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close"
+              className="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-full bg-maroon text-white hover:bg-maroon/90 border-2 border-white shadow transition-colors"
+            >
             <X className="w-4 h-4" strokeWidth={2.5} />
           </button>
         </div>
@@ -145,7 +145,7 @@ export const TableQRModal: React.FC<TableQRModalProps> = ({
                   <div className="flex items-center justify-between gap-1">
                     <span className="text-sm sm:text-base font-bold font-mono text-stone-900">{table.tableNumber}</span>
                     {isCurrent && (
-                      <span className="text-[9px] font-bold uppercase tracking-wide text-white bg-amber-600 px-1.5 py-0.5 rounded-full">Active</span>
+                      <span className="text-[9px] font-bold uppercase tracking-wide text-white bg-maroon px-1.5 py-0.5 rounded-full">Active</span>
                     )}
                   </div>
                   <p className="mt-0.5 text-[11px] text-stone-600 truncate">{table.displayName || `Table ${table.tableNumber}`}</p>
@@ -173,9 +173,9 @@ export const TableQRModal: React.FC<TableQRModalProps> = ({
               </div>
               <div className="flex-1 min-w-0 text-center sm:text-left">
                 <div className="flex items-center justify-center sm:justify-start gap-1.5 mb-1">
-                  <div className="w-5 h-5 rounded bg-amber-600 text-white font-serif font-black text-[10px] flex items-center justify-center">भ</div>
+                  <div className="w-5 h-5 rounded bg-maroon text-white font-serif font-black text-[10px] flex items-center justify-center">भ</div>
                   <span className="text-sm font-extrabold font-serif text-stone-900 tracking-tight">
-                    Bhojan<span className="text-amber-600 font-sans">QR</span>
+                    Bhojan<span className="text-maroon font-sans">QR</span>
                   </span>
                 </div>
                 <p className="text-lg sm:text-xl font-black font-mono text-stone-900 leading-tight">{selectedTable.tableNumber}</p>
@@ -191,7 +191,7 @@ export const TableQRModal: React.FC<TableQRModalProps> = ({
             <button
               type="button"
               onClick={handleDownload}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-sm transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-maroon hover:bg-maroon/90 text-white text-xs font-semibold shadow-sm transition-colors"
             >
               <Download className="w-3.5 h-3.5" />
               Download QR

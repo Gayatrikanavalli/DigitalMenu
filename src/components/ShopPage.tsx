@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { MenuItem, Category, FoodType } from '../types';
 import { formatINR } from '../lib/storage';
 import { MenuCard } from './MenuCard';
-import * as Lucide from 'lucide-react/dist/esm/lucide-react.js';
+import { ArrowLeft, Heart, ShoppingBag, Search, UtensilsCrossed, Tag, Info, Phone, ChevronLeft, ChevronRight, X, Menu as MenuIcon } from 'lucide-react';
 
 interface ShopPageProps {
   categories: Category[];
@@ -47,12 +47,12 @@ const CATEGORY_IMAGES: Record<string, string> = {
 };
 
 const NAV_LINKS = [
-  { label: 'Home', path: '/', icon: Lucide.Home },
-  { label: 'Menu', path: '/menu', icon: Lucide.UtensilsCrossed },
-  { label: 'Offers', path: '/offers', icon: Lucide.Tag },
-  { label: 'My Orders', path: '/my-orders', icon: Lucide.ShoppingBag },
-  { label: 'About', path: '/about', icon: Lucide.Info },
-  { label: 'Contact', path: '/contact', icon: Lucide.Phone },
+  { label: 'Home', path: '/', icon: ArrowLeft },
+  { label: 'Menu', path: '/menu', icon: UtensilsCrossed },
+  { label: 'Offers', path: '/offers', icon: Tag },
+  { label: 'My Orders', path: '/my-orders', icon: ShoppingBag },
+  { label: 'About', path: '/about', icon: Info },
+  { label: 'Contact', path: '/contact', icon: Phone },
 ];
 
 const isNavActive = (linkPath: string, currentPath: string) => {
@@ -87,9 +87,6 @@ export const ShopPage: React.FC<ShopPageProps> = ({
   const [sortBy, setSortBy] = useState<string>('relevance');
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState<boolean>(initialDrawerOpen ?? false);
   const [currentPage, setCurrentPage] = useState<number>(1);
-
-
-
 
   const ITEMS_PER_PAGE = 9;
 
@@ -167,15 +164,15 @@ export const ShopPage: React.FC<ShopPageProps> = ({
       <main className="flex-1 overflow-hidden bg-white">
         <div className="flex min-h-screen">
           {/* LEFT SIDEBAR - Navigation (Desktop: permanent, Mobile: drawer) */}
-          <aside data-sidebar="main" className="sticky top-0 z-20 self-start w-[220px] flex-shrink-0 bg-[#FFF1E0] flex flex-col hidden lg:flex max-h-screen">
-            <div className="p-5 border-b border-amber-200/70">
+          <aside data-sidebar="main" className="sticky top-0 z-20 self-start w-[220px] flex-shrink-0 bg-white border-r border-stone-soft flex flex-col hidden lg:flex max-h-screen">
+            <div className="p-5 border-b border-gold/20">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-amber-500/15 text-amber-700 flex items-center justify-center font-bold text-xl shadow-sm">भ</div>
+                <div className="w-10 h-10 rounded-xl bg-maroon text-white flex items-center justify-center font-bold text-xl shadow-sm shadow-maroon/30">भ</div>
                 <div className="flex flex-col leading-tight">
                   <span className="text-base font-bold tracking-tight font-serif text-stone-900">
-                    Bhojan<span className="text-amber-700 font-sans font-extrabold">QR</span>
+                    Bhojan<span className="text-gold font-sans font-extrabold">QR</span>
                   </span>
-                  <span className="text-[10px] font-medium text-stone-500 uppercase tracking-wider mt-0.5">Digital Menu</span>
+                  <span className="text-[10px] font-medium text-stone-soft uppercase tracking-wider mt-0.5">Digital Menu</span>
                 </div>
               </div>
             </div>
@@ -196,55 +193,57 @@ export const ShopPage: React.FC<ShopPageProps> = ({
                       setMobileDrawerOpen(false);
                     }}
                     className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
-                      isCurrent ? 'bg-amber-500 text-white font-semibold shadow-md' : 'text-stone-700 hover:bg-amber-100/70'
+                      isCurrent
+                        ? 'bg-maroon/10 text-maroon font-bold border border-maroon/20 shadow-sm'
+                        : 'text-stone-soft hover:bg-stone-soft/50 hover:text-stone-900'
                     }`}
                   >
-                    <Icon className={`w-5 h-5 ${isCurrent ? 'text-white' : 'text-stone-600'}`} strokeWidth={1.8} />
+                    <Icon className={`w-5 h-5 ${isCurrent ? 'text-maroon' : 'text-stone-soft'}`} strokeWidth={1.8} />
                     <span>{link.label}</span>
                   </motion.button>
                 );
               })}
             </nav>
-            <div className="p-4 border-t border-amber-200/70">
-              <button onClick={() => onOpenTableModal()} className="w-full text-left px-2 py-2 text-xs text-stone-600 underline underline-offset-2 hover:text-stone-900 transition-colors">Change Table</button>
-              <p className="text-[10px] text-stone-500 mt-2">Order from your table</p>
+            <div className="p-4 border-t border-gold/20">
+              <button onClick={() => onOpenTableModal()} className="w-full text-left px-2 py-2 text-xs text-stone-soft underline underline-offset-2 hover:text-stone-900 transition-colors">Change Table</button>
+              <p className="text-[10px] text-stone-soft mt-2">Order from your table</p>
             </div>
           </aside>
 
           {/* REMAINING CONTENT AREA */}
           <div className="flex-1 min-w-0 flex flex-col min-h-screen">
-            <div className="sticky top-0 z-30 h-14 bg-white border-b border-stone-200 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+            <div className="sticky top-0 z-30 h-14 bg-white border-b border-stone-soft px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <button type="button" onClick={() => setMobileDrawerOpen(true)} className="lg:hidden p-2 -ml-2 text-stone-600 hover:text-stone-900 rounded-md hover:bg-stone-100" aria-label="Open menu">
-                  <Lucide.Menu className="w-5 h-5" />
+                <button type="button" onClick={() => setMobileDrawerOpen(true)} className="lg:hidden p-2.5 -ml-2 text-stone-soft hover:text-stone-900 rounded-lg hover:bg-stone-soft/50" aria-label="Open menu">
+                  <MenuIcon className="w-5 h-5" />
                 </button>
               </div>
               <div className="flex items-center gap-2">
-                <button type="button" onClick={() => onOpenWishlist()} className="p-2.5 text-stone-600 hover:text-stone-900 rounded-md hover:bg-stone-100" aria-label="Wishlist">
-                  <Lucide.Heart className="w-5 h-5" />
+                <button type="button" onClick={() => onOpenWishlist()} className="p-2.5 text-stone-soft hover:text-stone-900 rounded-lg hover:bg-stone-soft/50" aria-label="Wishlist">
+                  <Heart className="w-5 h-5" />
                 </button>
-                <button type="button" className="relative flex items-center gap-2 px-3.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white font-medium text-sm shadow-sm transition-all whitespace-nowrap" onClick={() => onOpenCart()}>
-                  <Lucide.ShoppingBag className="w-4 h-4" />
+                <button type="button" className="relative flex items-center gap-2 px-4 py-2 rounded-xl bg-maroon hover:bg-maroon/90 active:bg-maroon/80 text-white font-medium text-sm shadow-sm shadow-maroon/20 transition-all whitespace-nowrap" onClick={() => onOpenCart()}>
+                  <ShoppingBag className="w-4 h-4" />
                   <span>My Order</span>
-                  {cartCount > 0 && <span className="px-1.5 py-0.5 rounded-full bg-white text-amber-700 font-bold text-xs tabular-nums">{cartCount}</span>}
-                  {cartTotal > 0 && <span className="hidden sm:inline border-l border-amber-500/40 pl-2 font-semibold tabular-nums">{formatINR(cartTotal)}</span>}
+                  {cartCount > 0 && <span className="px-1.5 py-0.5 rounded-full bg-white text-maroon font-bold text-xs tabular-nums">{cartCount}</span>}
+                  {cartTotal > 0 && <span className="hidden sm:inline border-l border-maroon/40 pl-2 font-semibold tabular-nums">{formatINR(cartTotal)}</span>}
                 </button>
               </div>
             </div>
             <div className="px-4 sm:px-6 lg:px-8 pt-2 pb-0 bg-white">
-              <button type="button" onClick={() => onNavigate('/')} className="inline-flex items-center gap-1.5 text-sm font-medium text-stone-600 hover:text-amber-700 transition-colors">
-                <Lucide.ArrowLeft className="w-4 h-4" />
+              <button type="button" onClick={() => onNavigate('/')} className="inline-flex items-center gap-1.5 text-sm font-medium text-stone-soft hover:text-stone-900 transition-colors">
+                <ArrowLeft className="w-4 h-4" />
                 <span>Back</span>
               </button>
             </div>
             <div className="flex-1 min-w-0 flex bg-white">
               {/* MIDDLE SECTION - Categories Panel */}
-              <aside className="w-[280px] flex-shrink-0 bg-white border-r border-stone-200 flex flex-col hidden lg:flex">
-                <div className="px-4 pt-2 pb-3 border-b border-stone-200 bg-white">
+              <aside className="w-[280px] flex-shrink-0 bg-white border-r border-stone-soft flex flex-col hidden lg:flex">
+                <div className="px-4 pt-2 pb-3 border-b border-stone-soft bg-white">
                   <h2 className="text-lg font-bold text-stone-900 font-serif">Categories</h2>
                 </div>
                 <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="py-4 space-y-1 overflow-y-auto flex-1">
-                  <motion.button initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 }} type="button" onClick={() => handleCategorySelect('all')} className={`w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${selectedCategory === 'all' ? 'bg-amber-500 text-white font-semibold shadow-md' : 'text-stone-600 hover:bg-stone-50 hover:text-stone-900'}`}>
+                  <motion.button initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 }} type="button" onClick={() => handleCategorySelect('all')} className={`w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${selectedCategory === 'all' ? 'bg-maroon/10 text-maroon font-bold border border-maroon/20' : 'text-stone-soft hover:bg-stone-soft/50 hover:text-stone-900'}`}>
                     <div className="flex items-center gap-3">
                       <img src={CATEGORY_IMAGES.all} alt="All Dishes" className="w-8 h-8 rounded-lg object-cover" loading="lazy" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = CATEGORY_IMAGES.all; }} />
                       <span>All Dishes</span>
@@ -253,7 +252,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
                   {sidebarCategories.map((cat, index) => {
                     const isActive = selectedCategory === cat.slug;
                     return (
-                      <motion.button key={cat.id} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 + index * 0.03 }} type="button" onClick={() => handleCategorySelect(cat.slug)} className={`w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${isActive ? 'bg-amber-500 text-white font-semibold shadow-md' : 'text-stone-600 hover:bg-stone-50 hover:text-stone-900'}`}>
+                      <motion.button key={cat.id} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 + index * 0.03 }} type="button" onClick={() => handleCategorySelect(cat.slug)} className={`w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${isActive ? 'bg-maroon/10 text-maroon font-bold border border-maroon/20' : 'text-stone-soft hover:bg-stone-soft/50 hover:text-stone-900'}`}>
                         <div className="flex items-center gap-3">
                           <img src={CATEGORY_IMAGES[cat.slug] || CATEGORY_IMAGES.all} alt={cat.name} className="w-8 h-8 rounded-lg object-cover" loading="lazy" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = CATEGORY_IMAGES.all; }} />
                           <span>{cat.name}</span>
@@ -269,20 +268,20 @@ export const ShopPage: React.FC<ShopPageProps> = ({
                 <div className="px-4 sm:px-6 lg:px-8 pt-3 pb-6">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                     <div className="relative flex-1 max-w-md sm:max-w-xs">
-                      <Lucide.Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
-                      <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search dishes..." className="w-full bg-white text-stone-900 text-sm pl-10 pr-4 py-2.5 rounded-lg border border-stone-200 focus:outline-none focus:border-amber-500 placeholder:text-stone-400 transition-colors" />
+                      <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-stone-soft" />
+                      <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search dishes..." className="w-full bg-white text-stone-900 text-sm pl-10 pr-4 py-2.5 rounded-lg border border-stone-soft focus:outline-none focus:border-maroon focus:ring-2 focus:ring-maroon/20 placeholder:text-stone-soft transition-colors" />
                     </div>
-                    <div className="flex items-center gap-2 p-1 bg-stone-50 rounded-lg border border-stone-200 shrink-0 flex-wrap sm:flex-nowrap">
-                      <button onClick={() => setDietFilter('all')} className={`px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors ${dietFilter === 'all' ? 'bg-amber-500 text-black shadow-xs' : 'text-stone-500 hover:text-stone-900'}`}>All</button>
-                      <button onClick={() => setDietFilter('veg')} className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors ${dietFilter === 'veg' ? 'bg-white text-emerald-800 shadow-xs border border-emerald-100' : 'text-stone-500 hover:text-emerald-800'}`}>
+                    <div className="flex items-center gap-2 p-1 bg-stone-soft/30 rounded-lg border border-stone-soft shrink-0 flex-wrap sm:flex-nowrap">
+                      <button onClick={() => setDietFilter('all')} className={`px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors ${dietFilter === 'all' ? 'bg-maroon/10 text-maroon font-bold shadow-xs' : 'text-stone-soft hover:text-stone-900'}`}>All</button>
+                      <button onClick={() => setDietFilter('veg')} className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors ${dietFilter === 'veg' ? 'bg-white text-emerald-700 shadow-xs border border-emerald-100' : 'text-stone-soft hover:text-emerald-700'}`}>
                         <span className="w-3.5 h-3.5 rounded-[3px] border border-emerald-600 flex items-center justify-center bg-white"><span className="w-1.5 h-1.5 rounded-full bg-emerald-600" /></span>
                         Veg
                       </button>
-                      <button onClick={() => setDietFilter('non-veg')} className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors ${dietFilter === 'non-veg' ? 'bg-white text-red-800 shadow-xs border border-red-100' : 'text-stone-500 hover:text-red-800'}`}>
+                      <button onClick={() => setDietFilter('non-veg')} className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors ${dietFilter === 'non-veg' ? 'bg-white text-red-700 shadow-xs border border-red-100' : 'text-stone-soft hover:text-red-700'}`}>
                         <span className="w-3.5 h-3.5 rounded-[3px] border border-red-700 flex items-center justify-center bg-white"><span className="w-0 h-0 border-l-[3px] border-l-transparent border-r-[3px] border-r-transparent border-b-[5px] border-b-red-700" /></span>
                         Non-Veg
                       </button>
-                      <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="px-3 py-1.5 text-xs font-semibold rounded-md bg-white border border-stone-200 text-stone-900 focus:outline-none focus:border-amber-500 cursor-pointer whitespace-nowrap" aria-label="Sort dishes">
+                      <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="px-3 py-1.5 text-xs font-semibold rounded-md bg-white border border-stone-soft text-stone-900 focus:outline-none focus:border-maroon cursor-pointer whitespace-nowrap" aria-label="Sort dishes">
                         <option value="relevance">Relevance</option>
                         <option value="price-low">Price: Low to High</option>
                         <option value="price-high">Price: High to Low</option>
@@ -292,17 +291,17 @@ export const ShopPage: React.FC<ShopPageProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 text-xs text-stone-600 font-semibold mb-4">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-600" />
+                  <div className="flex items-center gap-2 text-xs text-stone-soft font-semibold mb-4">
+                    <span className="w-1.5 h-1.5 rounded-full bg-maroon" />
                     <span>{totalItems === 0 ? 'Showing 0 dishes' : `Showing ${startItem}–${endItem} of ${totalItems} dishes`}</span>
                   </div>
 
                   {sortedDishes.length === 0 ? (
-                    <div className="text-center py-16 bg-stone-50 rounded-2xl border border-stone-200">
-                      <Lucide.UtensilsCrossed className="w-12 h-12 text-stone-400 mx-auto mb-3" />
+                    <div className="text-center py-16 bg-stone-soft/30 rounded-2xl border border-stone-soft">
+                      <UtensilsCrossed className="w-12 h-12 text-stone-soft mx-auto mb-3" />
                       <h3 className="text-base font-bold text-stone-900">No dishes found</h3>
-                      <p className="text-xs text-stone-500 mt-1 max-w-sm mx-auto">Try a different search term or clear your filters.</p>
-                      <button onClick={() => { setSelectedCategory('all'); setDietFilter('all'); setSearchQuery(''); setSortBy('relevance'); setCurrentPage(1); }} className="mt-4 px-4 py-2 bg-amber-600 text-white rounded-lg text-xs font-bold hover:bg-amber-700">Clear Filters &amp; Show All</button>
+                      <p className="text-xs text-stone-soft mt-1 max-w-sm mx-auto">Try a different search term or clear your filters.</p>
+                      <button onClick={() => { setSelectedCategory('all'); setDietFilter('all'); setSearchQuery(''); setSortBy('relevance'); setCurrentPage(1); }} className="mt-4 px-6 py-3 bg-maroon text-white rounded-xl text-sm font-bold hover:bg-maroon/90 transition-colors">Clear Filters &amp; Show All</button>
                     </div>
                   ) : (
                     <>
@@ -324,18 +323,18 @@ export const ShopPage: React.FC<ShopPageProps> = ({
 
                       {totalPages > 1 && (
                         <nav className="mt-8 flex flex-wrap items-center justify-center gap-2" aria-label="Pagination">
-                          <button type="button" onClick={() => setCurrentPage((p) => Math.max(1, p - 1))} disabled={safePage === 1} className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-stone-200 bg-white text-sm font-medium text-stone-700 hover:bg-stone-50 hover:border-amber-300 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
-                            <Lucide.ChevronLeft className="w-4 h-4" />
+                          <button type="button" onClick={() => setCurrentPage((p) => Math.max(1, p - 1))} disabled={safePage === 1} className="inline-flex items-center gap-1 px-4 py-2 rounded-lg border border-stone-soft bg-white text-sm font-medium text-stone-soft hover:bg-stone-soft/50 hover:border-maroon/30 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                            <ChevronLeft className="w-4 h-4" />
                             <span>Previous</span>
                           </button>
                           <div className="flex flex-wrap items-center justify-center gap-1.5">
                             {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                              <button key={page} type="button" onClick={() => setCurrentPage(page)} aria-current={page === safePage ? 'page' : undefined} className={`min-w-[36px] h-9 px-2 rounded-lg text-sm font-semibold transition-colors ${page === safePage ? 'bg-amber-600 text-white shadow-sm' : 'bg-white border border-stone-200 text-stone-700 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-700'}`}>{page}</button>
+                              <button key={page} type="button" onClick={() => setCurrentPage(page)} aria-current={page === safePage ? 'page' : undefined} className={`min-w-[36px] h-9 px-2 rounded-lg text-sm font-semibold transition-colors ${page === safePage ? 'bg-maroon text-white shadow-sm' : 'bg-white border border-stone-soft text-stone-soft hover:bg-maroon/10 hover:border-maroon/30 hover:text-maroon'}`}>{page}</button>
                             ))}
                           </div>
-                          <button type="button" onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))} disabled={safePage === totalPages} className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-stone-200 bg-white text-sm font-medium text-stone-700 hover:bg-stone-50 hover:border-amber-300 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                          <button type="button" onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))} disabled={safePage === totalPages} className="inline-flex items-center gap-1 px-4 py-2 rounded-lg border border-stone-soft bg-white text-sm font-medium text-stone-soft hover:bg-stone-soft/50 hover:border-maroon/30 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
                             <span>Next</span>
-                            <Lucide.ChevronRight className="w-4 h-4" />
+                            <ChevronRight className="w-4 h-4" />
                           </button>
                         </nav>
                       )}
@@ -355,13 +354,13 @@ export const ShopPage: React.FC<ShopPageProps> = ({
         {mobileDrawerOpen && (
           <>
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-40 bg-stone-900/30 lg:hidden" onClick={() => setMobileDrawerOpen(false)} aria-hidden="true" />
-            <motion.div initial={{ x: -220 }} animate={{ x: 0 }} exit={{ x: -220 }} transition={{ type: 'spring', stiffness: 300, damping: 30 }} className="fixed inset-y-0 left-0 z-50 w-[220px] max-w-[45vw] bg-[#FFF1E0] shadow-xl lg:hidden flex flex-col overflow-x-hidden" onClick={(e) => e.stopPropagation()}>
-              <div className="flex items-center justify-between p-4 border-b border-amber-200/70">
+            <motion.div initial={{ x: -220 }} animate={{ x: 0 }} exit={{ x: -220 }} transition={{ type: 'spring', stiffness: 300, damping: 30 }} className="fixed inset-y-0 left-0 z-50 w-[220px] max-w-[45vw] bg-white shadow-xl lg:hidden flex flex-col overflow-x-hidden border-r border-stone-soft" onClick={(e) => e.stopPropagation()}>
+              <div className="flex items-center justify-between p-4 border-b border-gold/20">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-700 flex items-center justify-center font-bold text-lg">भ</div>
+                  <div className="w-8 h-8 rounded-lg bg-maroon text-white flex items-center justify-center font-bold text-lg">भ</div>
                   <span className="text-base font-bold text-stone-900 font-serif">BhojanQR</span>
                 </div>
-                <button type="button" onClick={() => setMobileDrawerOpen(false)} className="text-stone-500 hover:text-stone-800"><Lucide.X className="w-5 h-5" /></button>
+                <button type="button" onClick={() => setMobileDrawerOpen(false)} className="text-stone-soft hover:text-stone-900"><X className="w-5 h-5" /></button>
               </div>
               <div className="py-4 px-3 space-y-1.5 overflow-y-auto overflow-x-hidden flex-1">
                 {NAV_LINKS.map((link) => {
@@ -369,31 +368,31 @@ export const ShopPage: React.FC<ShopPageProps> = ({
                   const currentPath = typeof window !== 'undefined' ? window.location.pathname : '/';
                   const isCurrent = isNavActive(link.path, currentPath);
                   return (
-                    <button key={link.label} type="button" onClick={() => { onNavigate(link.path); setMobileDrawerOpen(false); }} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${isCurrent ? 'bg-amber-500 text-white font-semibold shadow-md' : 'text-stone-700 hover:bg-amber-100/70'}`}>
-                      <Icon className={`w-5 h-5 ${isCurrent ? 'text-white' : 'text-stone-600'}`} strokeWidth={1.8} />
+                    <button key={link.label} type="button" onClick={() => { onNavigate(link.path); setMobileDrawerOpen(false); }} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${isCurrent ? 'bg-maroon/10 text-maroon font-bold border border-maroon/20 shadow-sm' : 'text-stone-soft hover:bg-stone-soft/50 hover:text-stone-900'}`}>
+                      <Icon className={`w-5 h-5 ${isCurrent ? 'text-maroon' : 'text-stone-soft'}`} strokeWidth={1.8} />
                       <span>{link.label}</span>
                     </button>
                   );
                 })}
-                <div className="mt-4 pt-3 border-t border-amber-200/70 px-1">
-                  <button onClick={() => { onOpenTableModal(); setMobileDrawerOpen(false); }} className="w-full text-left px-2 py-2 text-xs text-stone-600 underline underline-offset-2 hover:text-stone-900">Change Table</button>
+                <div className="mt-4 pt-3 border-t border-gold/20 px-1">
+                  <button onClick={() => { onOpenTableModal(); setMobileDrawerOpen(false); }} className="w-full text-left px-2 py-2 text-xs text-stone-soft underline underline-offset-2 hover:text-stone-900">Change Table</button>
                 </div>
               </div>
             </motion.div>
-            <motion.div initial={{ x: -500 }} animate={{ x: -220 }} exit={{ x: -500 }} transition={{ type: 'spring', stiffness: 300, damping: 30 }} className="fixed inset-y-0 left-[220px] z-50 w-[280px] bg-white border-r border-stone-200 shadow-xl lg:hidden flex flex-col" onClick={(e) => e.stopPropagation()}>
-              <div className="flex items-center justify-between p-4 border-b border-stone-100 bg-white">
+            <motion.div initial={{ x: -500 }} animate={{ x: -220 }} exit={{ x: -500 }} transition={{ type: 'spring', stiffness: 300, damping: 30 }} className="fixed inset-y-0 left-[220px] z-50 w-[280px] bg-white border-r border-stone-soft shadow-xl lg:hidden flex flex-col" onClick={(e) => e.stopPropagation()}>
+              <div className="flex items-center justify-between p-4 border-b border-stone-soft bg-white">
                 <h2 className="text-lg font-bold text-stone-900 font-serif">Categories</h2>
-                <button type="button" onClick={() => setMobileDrawerOpen(false)} className="text-stone-400 hover:text-stone-700"><Lucide.X className="w-5 h-5" /></button>
+                <button type="button" onClick={() => setMobileDrawerOpen(false)} className="text-stone-soft hover:text-stone-900"><X className="w-5 h-5" /></button>
               </div>
               <div className="py-4 space-y-1 overflow-y-auto flex-1">
-                <button type="button" onClick={() => handleCategorySelect('all')} className={`w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${selectedCategory === 'all' ? 'bg-amber-500 text-white font-semibold shadow-md' : 'text-stone-600 hover:bg-stone-50 hover:text-stone-900'}`}>
+                <button type="button" onClick={() => handleCategorySelect('all')} className={`w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${selectedCategory === 'all' ? 'bg-maroon/10 text-maroon font-bold border border-maroon/20' : 'text-stone-soft hover:bg-stone-soft/50 hover:text-stone-900'}`}>
                   <div className="flex items-center gap-3">
                     <img src={CATEGORY_IMAGES.all} alt="All Dishes" className="w-8 h-8 rounded-lg object-cover" loading="lazy" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = CATEGORY_IMAGES.all; }} />
                     <span>All Dishes</span>
                   </div>
                 </button>
                 {sidebarCategories.map((cat) => (
-                  <button key={cat.id} type="button" onClick={() => handleCategorySelect(cat.slug)} className={`w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${selectedCategory === cat.slug ? 'bg-amber-500 text-white font-semibold shadow-md' : 'text-stone-600 hover:bg-stone-50 hover:text-stone-900'}`}>
+                  <button key={cat.id} type="button" onClick={() => handleCategorySelect(cat.slug)} className={`w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${selectedCategory === cat.slug ? 'bg-maroon/10 text-maroon font-bold border border-maroon/20' : 'text-stone-soft hover:bg-stone-soft/50 hover:text-stone-900'}`}>
                     <div className="flex items-center gap-3">
                       <img src={CATEGORY_IMAGES[cat.slug] || CATEGORY_IMAGES.all} alt={cat.name} className="w-8 h-8 rounded-lg object-cover" loading="lazy" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = CATEGORY_IMAGES.all; }} />
                       <span>{cat.name}</span>
@@ -408,4 +407,3 @@ export const ShopPage: React.FC<ShopPageProps> = ({
     </div>
   );
 };
-

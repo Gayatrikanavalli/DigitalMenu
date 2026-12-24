@@ -33,6 +33,8 @@ services:
     environment:
       - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY:?}
       - DEBUG=True
+      # Local Docker only: ignore DATABASE_URL from backend/.env so Django uses DB_* (local db service).
+      - DATABASE_URL=
       - DB_NAME=${DB_NAME:?}
       - DB_USER=${DB_USER:?}
       - DB_PASSWORD=${DB_PASSWORD:?}
@@ -41,8 +43,9 @@ services:
       - FRONTEND_PUBLIC_URL=${FRONTEND_PUBLIC_URL:?}
       - ALLOWED_HOSTS=192.168.1.5,localhost,127.0.0.1,10.93.65.8,backend
       - CORS_ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,http://192.168.1.5:3000,http://10.93.65.8:3000
-      - STAFF_MANAGER_PASSWORD=${STAFF_MANAGER_PASSWORD:?}
-      - STAFF_KITCHEN_PASSWORD=${STAFF_KITCHEN_PASSWORD:?}
+      # Local Docker only: prevent startup create_staff from overwriting existing local staff passwords.
+      - STAFF_MANAGER_PASSWORD=
+      - STAFF_KITCHEN_PASSWORD=
     depends_on:
       db:
         condition: service_healthy

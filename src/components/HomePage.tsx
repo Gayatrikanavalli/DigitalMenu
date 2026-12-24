@@ -1,7 +1,7 @@
 ﻿import React, { useRef, useMemo, useState, useEffect, useCallback } from 'react';
 import { Footer } from './Footer';
 import { motion } from 'framer-motion';
-import { ArrowRight, Heart, ChevronLeft, ChevronRight, UtensilsCrossed, QrCode } from 'lucide-react';
+import { ArrowRight, Heart, ChevronLeft, ChevronRight, UtensilsCrossed, QrCode, Plus, Minus } from 'lucide-react';
 import { MenuItem, Category } from '../types';
 import { formatINR } from '../lib/storage';
 import { HERO_IMAGE } from '../lib/initialData';
@@ -97,30 +97,30 @@ const DiscountOfferCard: React.FC<DiscountOfferCardProps> = ({
   const savings = Math.round((discountPercentage / 100) * originalPrice);
 
   return (
-    <div className="group relative">
-      <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-stone-50">
+      <div className="group relative">
+        <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl bg-stone-soft/30">
         {item.image ? (
-          <motion.img
-            src={item.image}
-            alt={item.name}
-            className="w-full h-full object-cover"
-            loading="lazy"
-            whileHover={{ scale: 1.05 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          />
+            <motion.img
+              src={item.image}
+              alt={item.name}
+              className="bq-food-img"
+              loading="lazy"
+              whileHover={{ scale: 1.05 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            />
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-br from-stone-100 to-stone-200 text-stone-400">
+          <div className="w-full h-full flex flex-col items-center justify-center p-4 bg-stone-soft text-stone-soft">
             <span className="text-2xl">🍽️</span>
           </div>
         )}
 
-        <div className="absolute top-2 left-2 bg-red-600 text-white px-2 py-1 rounded text-[10px] font-bold uppercase tracking-tighter shadow-sm">
+        <div className="absolute top-2 left-2 bg-maroon text-white px-2 py-1 rounded text-[10px] font-bold uppercase tracking-tighter shadow-sm">
           {discountPercentage}% OFF
         </div>
 
         {(!item.isAvailable || item.isActive === false) && (
           <div className="absolute inset-0 bg-white/80 flex items-center justify-center backdrop-blur-sm">
-            <span className="text-xs font-bold text-stone-600 bg-stone-100 px-3 py-1 rounded-lg border border-stone-200">
+            <span className="text-xs font-bold text-stone-soft bg-stone-soft px-3 py-1 rounded-lg border border-stone-soft">
               Sold Out
             </span>
           </div>
@@ -130,7 +130,7 @@ const DiscountOfferCard: React.FC<DiscountOfferCardProps> = ({
       <div className="mt-3">
         <h3 className="text-stone-900 font-bold text-base leading-snug line-clamp-1">{item.name}</h3>
 
-        <div className="flex items-center gap-2 text-xs text-stone-500 mt-1.5 flex-wrap">
+        <div className="flex items-center gap-2 text-xs text-stone-soft mt-1 flex-wrap">
           {item.foodType === 'veg' ? (
             <span className="inline-flex items-center gap-1 text-emerald-600 font-semibold text-[11px]">
               <span className="w-3 h-3 rounded-[2px] border border-emerald-600 flex items-center justify-center">
@@ -150,8 +150,8 @@ const DiscountOfferCard: React.FC<DiscountOfferCardProps> = ({
 
         <div className="mt-2 flex items-center justify-between gap-3">
           <div className="flex items-center gap-1">
-            <span className="line-through text-stone-400 text-xs">{formatINR(originalPrice)}</span>
-            <span className="text-amber-600 font-bold text-sm tabular-nums">{formatINR(discountedPrice)}</span>
+            <span className="line-through text-stone-soft text-xs">{formatINR(originalPrice)}</span>
+            <span className="text-maroon font-bold text-sm tabular-nums">{formatINR(discountedPrice)}</span>
             <span className="text-[10px] font-bold text-red-600 bg-red-50 px-1.5 py-0.5 rounded">Save ₹{savings}</span>
           </div>
 
@@ -164,31 +164,31 @@ const DiscountOfferCard: React.FC<DiscountOfferCardProps> = ({
               whileTap={{ scale: 0.9 }}
               animate={isWishlisted ? { scale: [1, 1.25, 1] } : { scale: 1 }}
               transition={{ duration: 0.25 }}
-              className="w-8 h-8 rounded-lg border border-stone-300 bg-white flex items-center justify-center hover:border-amber-500 hover:text-amber-600 transition-colors"
+              className="w-8 h-8 rounded-lg border border-stone-soft bg-white flex items-center justify-center hover:border-gold hover:text-gold transition-colors"
             >
-              <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-amber-500 text-amber-600' : 'text-stone-400'}`} />
+              <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-gold text-gold' : 'text-stone-soft'}`} />
             </motion.button>
 
             {!item.isAvailable || item.isActive === false ? (
-              <span className="text-xs text-stone-500 font-medium">Unavailable</span>
+              <span className="text-xs text-stone-soft font-medium">Unavailable</span>
             ) : cartQuantity > 0 ? (
-              <div className="flex items-center gap-2 bg-amber-50 border border-amber-200/60 rounded-lg p-1">
+              <div className="flex items-center gap-2 bg-gold/10 border border-gold/20 rounded-lg p-1">
                 <motion.button
                   onClick={() => onUpdateQuantity(item.id, cartQuantity - 1)}
                   whileTap={{ scale: 0.9 }}
-                  className="w-7 h-7 rounded-md bg-white hover:bg-stone-50 text-amber-600 flex items-center justify-center font-bold text-sm transition-colors border border-amber-200/40"
+                  className="w-7 h-7 rounded-md bg-white hover:bg-stone-soft text-maroon flex items-center justify-center font-bold text-sm transition-colors border border-gold/20"
                   aria-label="Decrease quantity"
                 >
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 12H4" /></svg>
+                  <Minus className="w-3.5 h-3.5" />
                 </motion.button>
-                <span className="w-6 text-center text-xs font-bold text-amber-700 tabular-nums">{cartQuantity}</span>
+                <span className="w-6 text-center text-xs font-bold text-maroon tabular-nums">{cartQuantity}</span>
                 <motion.button
                   onClick={() => onUpdateQuantity(item.id, cartQuantity + 1)}
                   whileTap={{ scale: 0.9 }}
-                  className="w-7 h-7 rounded-md bg-amber-600 hover:bg-amber-500 text-white flex items-center justify-center font-bold text-sm transition-colors"
+                  className="w-7 h-7 rounded-md bg-maroon hover:bg-maroon/90 text-white flex items-center justify-center font-bold text-sm transition-colors"
                   aria-label="Increase quantity"
                 >
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" /></svg>
+                  <Plus className="w-3.5 h-3.5" />
                 </motion.button>
               </div>
             ) : (
@@ -196,9 +196,9 @@ const DiscountOfferCard: React.FC<DiscountOfferCardProps> = ({
                 onClick={() => onAddToCart(item)}
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.96 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white text-xs font-bold transition-colors shadow-sm"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-maroon hover:bg-maroon/90 active:bg-maroon/80 text-white text-xs font-bold transition-colors shadow-sm"
               >
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" /></svg>
+                <Plus className="w-3.5 h-3.5" />
                 <span>Add</span>
               </motion.button>
             )}
@@ -209,11 +209,11 @@ const DiscountOfferCard: React.FC<DiscountOfferCardProps> = ({
   );
 };
 
-  const MindDishImage: React.FC<{ src?: string; alt: string }> = ({ src, alt }) => {
+const MindDishImage: React.FC<{ src?: string; alt: string }> = ({ src, alt }) => {
   const [failed, setFailed] = useState(false);
   if (!src || failed) {
     return (
-      <div className="w-full h-full flex items-center justify-center bg-white text-stone-300">
+      <div className="w-full h-full flex items-center justify-center bg-white text-stone-soft">
         <UtensilsCrossed className="w-8 h-8" />
       </div>
     );
@@ -324,36 +324,35 @@ export const HomePage: React.FC<HomePageProps> = ({
         whileHover={{ y: -6, transition: { duration: 0.25 } }}
         className="group w-full min-w-0"
       >
-        <div className="relative overflow-hidden rounded-xl bg-stone-100">
+        <div className="relative aspect-[16/9] overflow-hidden rounded-xl bg-stone-soft/30">
           {dish.image ? (
-            <motion.img
-              src={dish.image}
-              alt={dish.name}
-              className="w-full h-[158px] sm:h-[158px] object-cover rounded-xl block"
-              style={{ aspectRatio: '1.7 / 1', height: 'auto', width: '100%' }}
-              loading="lazy"
-              whileHover={{ scale: 1.05 }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              onError={(e) => {
-                (e.target as HTMLImageElement).src = '/src/assets/images/bhojan_dum_biryani_1792839056384.jpg';
-              }}
-            />
+              <motion.img
+                src={dish.image}
+                alt={dish.name}
+                className="bq-food-img"
+                loading="lazy"
+                whileHover={{ scale: 1.05 }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                onError={(e) => {
+                  (e.target as HTMLImageElement).src = '/src/assets/images/bhojan_dum_biryani_1792839056384.jpg';
+                }}
+              />
           ) : (
-            <div className="w-full rounded-xl bg-stone-100 flex items-center justify-center text-stone-400" style={{ aspectRatio: '1.7 / 1' }}>
+            <div className="w-full h-full rounded-xl bg-stone-soft/30 flex items-center justify-center text-stone-soft">
               <span className="text-2xl">🍽️</span>
             </div>
           )}
           {isSoldOut && (
             <div className="absolute inset-0 bg-white/80 flex items-center justify-center backdrop-blur-sm rounded-xl">
-              <span className="text-xs font-bold text-stone-600 bg-stone-100 px-3 py-1 rounded-lg border border-stone-200">Sold Out</span>
+              <span className="text-xs font-bold text-stone-soft bg-stone-soft px-3 py-1 rounded-lg border border-stone-soft">Sold Out</span>
             </div>
           )}
         </div>
         <div className="mt-2">
           <h3 className="text-stone-900 font-bold text-base leading-snug line-clamp-1">{dish.name}</h3>
-          <p className="mt-1 text-xs text-stone-500 leading-relaxed line-clamp-2">{dish.description}</p>
+          <p className="mt-1 text-xs text-stone-soft leading-relaxed line-clamp-2">{dish.description}</p>
           <div className="mt-2 flex items-center justify-between gap-3">
-            <span className="text-amber-600 font-bold text-base tabular-nums">{formatINR(dish.price)}</span>
+            <span className="text-maroon font-bold text-base tabular-nums">{formatINR(dish.price)}</span>
             <div className="flex items-center gap-2">
               <motion.button
                 type="button"
@@ -363,30 +362,30 @@ export const HomePage: React.FC<HomePageProps> = ({
                 whileTap={{ scale: 0.9 }}
                 animate={isWishlisted ? { scale: [1, 1.25, 1] } : { scale: 1 }}
                 transition={{ duration: 0.25 }}
-                className="w-8 h-8 rounded-lg border border-stone-300 bg-white flex items-center justify-center hover:border-amber-500 hover:text-amber-600 transition-colors"
+                className="w-8 h-8 rounded-lg border border-stone-soft bg-white flex items-center justify-center hover:border-gold hover:text-gold transition-colors"
               >
-                <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-amber-500 text-amber-600' : 'text-stone-400'}`} />
+                <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-gold text-gold' : 'text-stone-soft'}`} />
               </motion.button>
               {isSoldOut ? (
-                <span className="text-xs text-stone-500 font-medium">Unavailable</span>
+                <span className="text-xs text-stone-soft font-medium">Unavailable</span>
               ) : cartQuantity > 0 ? (
-                <div className="flex items-center gap-2 bg-amber-50 border border-amber-200/60 rounded-lg p-1">
+                <div className="flex items-center gap-2 bg-gold/10 border border-gold/20 rounded-lg p-1">
                   <motion.button
                     onClick={() => onUpdateQuantity(dish.id, cartQuantity - 1)}
                     whileTap={{ scale: 0.9 }}
-                    className="w-7 h-7 rounded-md bg-white hover:bg-stone-50 text-amber-600 flex items-center justify-center font-bold text-sm transition-colors border border-amber-200/40"
+                    className="w-7 h-7 rounded-md bg-white hover:bg-stone-soft text-maroon flex items-center justify-center font-bold text-sm transition-colors border border-gold/20"
                     aria-label="Decrease quantity"
                   >
-                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 12H4" /></svg>
+                    <Minus className="w-3.5 h-3.5" />
                   </motion.button>
-                  <span className="w-6 text-center text-xs font-bold text-amber-700 tabular-nums">{cartQuantity}</span>
+                  <span className="w-6 text-center text-xs font-bold text-maroon tabular-nums">{cartQuantity}</span>
                   <motion.button
                     onClick={() => onUpdateQuantity(dish.id, cartQuantity + 1)}
                     whileTap={{ scale: 0.9 }}
-                    className="w-7 h-7 rounded-md bg-amber-600 hover:bg-amber-500 text-white flex items-center justify-center font-bold text-sm transition-colors"
+                    className="w-7 h-7 rounded-md bg-maroon hover:bg-maroon/90 text-white flex items-center justify-center font-bold text-sm transition-colors"
                     aria-label="Increase quantity"
                   >
-                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" /></svg>
+                    <Plus className="w-3.5 h-3.5" />
                   </motion.button>
                 </div>
               ) : (
@@ -394,9 +393,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                   onClick={() => onAddToCart(dish)}
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.96 }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white text-xs font-bold transition-colors shadow-sm"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-maroon hover:bg-maroon/90 active:bg-maroon/80 text-white text-xs font-bold transition-colors shadow-sm"
                 >
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" /></svg>
+                  <Plus className="w-3.5 h-3.5" />
                   <span>Add</span>
                 </motion.button>
               )}
@@ -408,12 +407,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.45 }}
-      className="min-h-screen bg-white text-stone-900 flex flex-col"
-    >
+    <div className="min-h-screen bg-white text-stone-900 flex flex-col">
       <main className="flex-1">
         {/* Hero Banner */}
         <motion.section
@@ -422,30 +416,35 @@ export const HomePage: React.FC<HomePageProps> = ({
           variants={stagger}
           className="w-full px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6"
         >
-          <motion.div variants={fadeUp} className="relative w-full min-h-[280px] sm:min-h-[340px] lg:min-h-[380px] rounded-2xl overflow-hidden">
+          <motion.div variants={fadeUp} className="relative w-full min-h-[400px] sm:min-h-[480px] lg:min-h-[520px] rounded-3xl overflow-hidden border border-stone-soft">
             <motion.img
               src={HERO_IMAGE}
               alt="Delicious restaurant dishes"
               className="absolute inset-0 w-full h-full object-cover"
-              initial={{ scale: 1.06, opacity: 0.6 }}
+              initial={{ scale: 1.05, opacity: 0.9 }}
               animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-black/20" />
-            <div className="relative z-10 h-full min-h-[280px] sm:min-h-[340px] lg:min-h-[380px] flex flex-col justify-center px-6 sm:px-10 lg:px-14 max-w-3xl">
-              <motion.h1 variants={fadeUp} className="text-3xl sm:text-4xl lg:text-5xl font-bold font-serif text-white leading-tight">
-                Order Delicious Food Online
+            <div className="absolute inset-0 bg-gradient-to-t from-white/80 via-white/40 to-transparent" />
+            <div className="relative z-10 h-full min-h-[400px] sm:min-h-[480px] lg:min-h-[520px] flex flex-col justify-center px-6 sm:px-10 lg:px-14 max-w-4xl">
+              <motion.div variants={fadeUp} className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold/10 text-maroon font-bold text-xs font-sans uppercase tracking-wider mb-6">
+                New Season • Fresh Ingredients
+              </motion.div>
+              <motion.h1 variants={fadeUp} className="text-4xl sm:text-5xl lg:text-6xl font-bold font-serif text-stone-900 leading-tight mb-6">
+                Royal Flavors,<br />
+                Served to Your Table
               </motion.h1>
-              <motion.p variants={fadeUp} className="mt-3 sm:mt-4 text-sm sm:text-base text-stone-100/90 max-w-xl">
-                Discover delicious flavours and order your favourite dishes.
+              <motion.p variants={fadeUp} className="text-lg sm:text-xl text-stone-soft max-w-2xl mb-10 font-sans font-light leading-relaxed">
+                Experience the authentic taste of slow dum cooking. Every dish is crafted with care, using
+                aged Basmati rice, freshly ground whole spices, and time-honored royal recipes.
               </motion.p>
-              <motion.div variants={fadeUp} className="mt-6 sm:mt-8 flex flex-wrap gap-3">
+              <motion.div variants={fadeUp} className="mt-8 flex flex-wrap gap-3">
                 <motion.button
                   type="button"
                   onClick={() => onNavigate('menu')}
                   whileHover={{ scale: 1.03, y: -2 }}
                   whileTap={{ scale: 0.97 }}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm shadow-sm transition-colors"
+                  className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-maroon hover:bg-maroon/90 text-white font-semibold text-sm shadow-lg shadow-maroon/30 transition-colors"
                 >
                   Explore Menu
                   <ArrowRight className="w-4 h-4" />
@@ -455,21 +454,22 @@ export const HomePage: React.FC<HomePageProps> = ({
                   onClick={() => onNavigate('menu')}
                   whileHover={{ scale: 1.03, y: -2 }}
                   whileTap={{ scale: 0.97 }}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white/95 hover:bg-white text-stone-900 font-semibold text-sm border border-white/60 transition-colors"
+                  className="inline-flex items-center gap-2 px-8 py-4 rounded-xl border border-stone-soft bg-white hover:bg-stone-soft/50 text-stone-900 font-semibold text-sm transition-colors"
                 >
                   Order Now
+                  <ArrowRight className="w-4 h-4" />
                 </motion.button>
               </motion.div>
-              <motion.div variants={fadeUp} className="mt-4 sm:mt-5">
+              <motion.div variants={fadeUp} className="mt-8 flex items-center gap-6">
                 <button
                   type="button"
                   onClick={onOpenTableModal}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/90 hover:bg-white text-stone-800 text-sm font-medium border border-white/60 shadow-sm backdrop-blur-sm transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-stone-soft/50 text-stone-900 font-medium text-sm border border-stone-soft shadow-sm backdrop-blur-sm transition-colors"
                 >
-                  <QrCode className="w-4 h-4 text-amber-600" />
-                  <span>Table <span className="font-semibold text-stone-900">{activeTable}</span></span>
-                  <span className="text-stone-400">·</span>
-                  <span className="text-amber-700 font-semibold">Scan QR / Change Table</span>
+                  <QrCode className="w-4 h-4 text-maroon" />
+                  <span className="font-semibold text-stone-900">Table <span className="text-maroon">{activeTable}</span></span>
+                  <span className="text-stone-soft">·</span>
+                  <span className="text-maroon font-semibold">Scan QR / Change Table</span>
                 </button>
               </motion.div>
             </div>
@@ -483,10 +483,10 @@ export const HomePage: React.FC<HomePageProps> = ({
             whileInView="visible"
             viewport={{ once: true, amount: 0.2 }}
             variants={fadeUp}
-            className="w-full px-4 sm:px-6 lg:px-8 py-10 sm:py-12"
+            className="w-full px-4 sm:px-6 lg:px-8 py-12 sm:py-16"
           >
-            <div className="flex items-center justify-between mb-5">
-              <motion.h2 variants={fadeUp} className="text-2xl sm:text-3xl font-bold font-serif text-stone-900">What&apos;s on your mind?</motion.h2>
+            <div className="flex items-center justify-between mb-8">
+              <motion.h2 variants={fadeUp} className="text-3xl sm:text-4xl font-bold font-serif text-stone-900">What&apos;s on your mind?</motion.h2>
               <div className="hidden sm:flex items-center gap-2">
               {mindCanScrollLeft && (
                 <motion.button
@@ -495,7 +495,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   aria-label="Scroll left"
                   whileHover={{ scale: 1.08 }}
                   whileTap={{ scale: 0.92 }}
-                  className="w-10 h-10 rounded-full border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 flex items-center justify-center shadow-sm"
+                  className="w-10 h-10 rounded-full border border-stone-soft bg-white hover:bg-maroon/10 text-stone-900 flex items-center justify-center shadow-sm"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </motion.button>
@@ -507,7 +507,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   aria-label="Scroll right"
                   whileHover={{ scale: 1.08 }}
                   whileTap={{ scale: 0.92 }}
-                  className="w-10 h-10 rounded-full border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 flex items-center justify-center shadow-sm"
+                  className="w-10 h-10 rounded-full border border-stone-soft bg-white hover:bg-maroon/10 text-stone-900 flex items-center justify-center shadow-sm"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </motion.button>
@@ -536,9 +536,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                   >
                     <motion.div
                       className="flex items-center justify-center bg-white"
-                      style={{ width: '100px', height: '100px', borderRadius: '50%', overflow: 'hidden' }}
+                      style={{ width: '100px', height: '100px', borderRadius: '50%', overflow: 'hidden', border: '2px solid', borderColor: 'transparent' }}
                       whileHover={{ scale: 1.06 }}
                       transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                      className="group-hover:border-gold/50 transition-colors"
                     >
                       <MindDishImage src={cat.image} alt={cat.label} />
                     </motion.div>
@@ -547,7 +548,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true }}
                       transition={{ duration: 0.35 }}
-                      className="mt-3 text-xs sm:text-sm font-medium text-stone-700 text-center leading-snug line-clamp-2 group-hover:text-amber-700"
+                      className="mt-3 text-xs sm:text-sm font-medium text-stone-soft text-center leading-snug line-clamp-2 group-hover:text-maroon transition-colors"
                     >
                       {cat.label}
                     </motion.span>
@@ -558,29 +559,29 @@ export const HomePage: React.FC<HomePageProps> = ({
           </motion.section>
         )}
 
-        {/* Today's Chef Specials (preserved) */}
+        {/* Today's Chef Specials */}
         <motion.div
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.15 }}
           variants={fadeUp}
-          className="w-full px-4 sm:px-6 lg:px-8 pb-10 sm:pb-12 lg:pb-16"
+          className="w-full px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16 lg:pb-20"
         >
           {specials.length > 0 && (
-            <motion.section variants={stagger} className="mb-10 sm:mb-12 relative">
-              <motion.div variants={fadeUp} className="flex items-center justify-between mb-5">
+            <motion.section variants={stagger} className="mb-12 sm:mb-16 relative">
+              <motion.div variants={fadeUp} className="flex items-center justify-between mb-6">
                 <div>
-                  <div className="flex items-center gap-1.5 text-xs text-amber-600 font-bold uppercase tracking-[0.25em] mb-2">
+                  <div className="flex items-center gap-1.5 text-xs text-maroon font-bold uppercase tracking-[0.25em] mb-3">
                     <Heart className="w-3.5 h-3.5" />
                     <span>Today&apos;s Chef Specials</span>
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-bold font-serif text-stone-900 leading-tight">Today&apos;s Chef Specials</h2>
-                  <p className="text-sm text-stone-500 mt-1">Handpicked by our culinary team</p>
+                  <h2 className="text-3xl sm:text-4xl font-bold font-serif text-stone-900 leading-tight">Today&apos;s Chef Specials</h2>
+                  <p className="text-sm text-stone-soft mt-2">Handpicked by our culinary team</p>
                 </div>
                 {specials.length > 3 && (
                   <div className="hidden sm:flex items-center gap-2">
-                    <motion.button type="button" whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.92 }} onClick={() => scrollBy(specialsRef, -340)} aria-label="Scroll left" className="w-10 h-10 rounded-full border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 flex items-center justify-center shadow-sm"><ChevronLeft className="w-5 h-5" /></motion.button>
-                    <motion.button type="button" whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.92 }} onClick={() => scrollBy(specialsRef, 340)} aria-label="Scroll right" className="w-10 h-10 rounded-full border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 flex items-center justify-center shadow-sm"><ChevronRight className="w-5 h-5" /></motion.button>
+                    <motion.button type="button" whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.92 }} onClick={() => scrollBy(specialsRef, -340)} aria-label="Scroll left" className="w-10 h-10 rounded-full border border-stone-soft bg-white hover:bg-maroon/10 text-stone-900 flex items-center justify-center shadow-sm"><ChevronLeft className="w-5 h-5" /></motion.button>
+                    <motion.button type="button" whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.92 }} onClick={() => scrollBy(specialsRef, 340)} aria-label="Scroll right" className="w-10 h-10 rounded-full border border-stone-soft bg-white hover:bg-maroon/10 text-stone-900 flex items-center justify-center shadow-sm"><ChevronRight className="w-5 h-5" /></motion.button>
                   </div>
                 )}
               </motion.div>
@@ -598,30 +599,30 @@ export const HomePage: React.FC<HomePageProps> = ({
                     <div key={dish.id} className="shrink-0 w-[260px] sm:w-[300px] lg:w-[340px] snap-start">
                       {renderSpecialCard(dish)}
                     </div>
-                  ))}
+                ))}
                 </motion.div>
               </div>
             </motion.section>
           )}
 
-          {/* Offers Preview (preserved behavior when configured) */}
+          {/* Offers Preview */}
           {offerItems.length > 0 && (
             <motion.section
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true, amount: 0.15 }}
               variants={stagger}
-              className="relative mb-10 sm:mb-12"
+              className="relative mb-12 sm:mb-16"
             >
-              <motion.div variants={fadeUp} className="flex items-center justify-between mb-5">
+              <motion.div variants={fadeUp} className="flex items-center justify-between mb-6">
                 <div>
-                  <div className="flex items-center gap-1.5 text-xs text-amber-600 font-bold uppercase tracking-[0.25em] mb-2">
+                  <div className="flex items-center gap-1.5 text-xs text-maroon font-bold uppercase tracking-[0.25em] mb-3">
                     <span>Special Offers</span>
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-bold font-serif text-stone-900 leading-tight">Today&apos;s Offers</h2>
-                  <p className="text-sm text-stone-500 mt-1">Limited-time discounts on select dishes</p>
+                  <h2 className="text-3xl sm:text-4xl font-bold font-serif text-stone-900 leading-tight">Today&apos;s Offers</h2>
+                  <p className="text-sm text-stone-soft mt-2">Limited-time discounts on select dishes</p>
                 </div>
-                <motion.button whileHover={{ x: 3 }} onClick={() => onNavigate('offers')} className="text-xs font-bold text-amber-600 hover:text-amber-800 transition-colors whitespace-nowrap">View All →</motion.button>
+                <motion.button whileHover={{ x: 3 }} onClick={() => onNavigate('offers')} className="text-xs font-bold text-maroon hover:text-maroon/80 transition-colors whitespace-nowrap">View All →</motion.button>
               </motion.div>
               <motion.div variants={staggerFast} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.1 }} className="flex gap-6 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-4 scroll-smooth">
                 {offerItems.map(({ item, discountPercentage }) => (
@@ -643,11 +644,8 @@ export const HomePage: React.FC<HomePageProps> = ({
         </motion.div>
       </main>
 
-      {/* Footer (preserved) */}
+      {/* Footer */}
       <Footer categories={categories} onNavigate={onNavigate} />
-    </motion.div>
+    </div>
   );
 };
-
-
-

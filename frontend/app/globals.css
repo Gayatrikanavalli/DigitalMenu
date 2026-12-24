@@ -3,15 +3,27 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --bq-bg-primary: #FFFDF8;
+    --bq-bg-secondary: #FFFFFF;
+    --bq-accent-primary: #7B2026;
+    --bq-accent-secondary: #E5AC42;
+    --bq-text-primary: #292524;
+    --bq-text-secondary: #78716C;
+    --bq-border-soft: #EFE7DC;
+    --bq-bg-section-soft: #FAF5EC;
+  }
+
   body {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    color: #1e293b;
-    background-color: #fbfbf9;
+    font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+    color: var(--bq-text-primary);
+    background-color: var(--bq-bg-primary);
     -webkit-font-smoothing: antialiased;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-family: 'Playfair Display', Georgia, serif;
+    color: var(--bq-text-primary);
   }
 }
 
@@ -36,21 +48,39 @@
   max-width: none;
 }
 
-/* Menu card image: 16:9, consistent compact sizing */
-.bq-menu-img-wrapper {
+/* Consistent food card image container - all customer-facing food cards */
+.bq-food-img-wrap {
   width: 100%;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: 12px;
-  background: transparent;
-  aspect-ratio: 16 / 9;
+  background: var(--bq-bg-section-soft);
 }
 
-.bq-menu-img {
+.bq-food-img {
   width: 100%;
   height: 100%;
-  aspect-ratio: 16 / 9;
   object-fit: cover;
   object-position: center;
   border-radius: 12px;
   display: block;
 }
+
+/* Legacy aliases for backward compatibility */
+.bq-menu-img-wrapper {
+  @apply bq-food-img-wrap;
+}
+.bq-menu-img {
+  @apply bq-food-img;
+}
+
+/* Premium light theme design tokens */
+.text-maroon { color: var(--bq-accent-primary); }
+.bg-maroon { background-color: var(--bq-accent-primary); }
+.border-maroon { border-color: var(--bq-accent-primary); }
+.text-gold { color: var(--bq-accent-secondary); }
+.bg-gold { background-color: var(--bq-accent-secondary); }
+.border-gold { border-color: var(--bq-accent-secondary); }
+.text-stone-soft { color: var(--bq-text-secondary); }
+.bg-soft { background-color: var(--bq-bg-section-soft); }
+.border-soft { border-color: var(--bq-border-soft); }

@@ -1,15 +1,5 @@
 import React, { useState } from 'react';
-import {
-  ArrowLeft,
-  ArrowRight,
-  AlertCircle,
-  ChefHat,
-  Eye,
-  EyeOff,
-  Lock,
-  User,
-  UtensilsCrossed,
-} from 'lucide-react';
+import { ArrowLeft, AlertCircle, Eye, EyeOff, Lock, User, UtensilsCrossed } from 'lucide-react';
 
 export type LoginIntended = 'admin' | 'kitchen';
 
@@ -30,7 +20,7 @@ const VIEW_LABELS: Record<LoginIntended, { title: string; subtitle: string; icon
   kitchen: {
     title: 'Kitchen Display System',
     subtitle: 'Restricted access for kitchen staff to view and update orders.',
-    icon: ChefHat,
+    icon: UtensilsCrossed,
   },
 };
 
@@ -59,7 +49,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   };
 
   return (
-    <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-[#1a120d] p-4 sm:p-6 lg:p-8">
+    <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-white p-4 sm:p-6 lg:p-8">
       {/* Separate blurred background layer (real local food photograph) */}
       <div
         aria-hidden="true"
@@ -69,20 +59,20 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           backgroundRepeat: 'no-repeat',
-          filter: 'blur(12px)',
+          filter: 'blur(24px) brightness(1.2)',
           transform: 'scale(1.08)',
         }}
       />
-      {/* Subtle dark overlay for readability (solid, no gradient background) */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black/45" />
+      {/* Soft white overlay for readability */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-white/60" />
 
       <div className="relative z-10 w-full max-w-[460px] sm:max-w-[520px]">
         <div
-          className="w-full rounded-3xl border border-white/20 p-6 shadow-2xl shadow-black/50 sm:p-8 md:p-10"
+          className="w-full rounded-3xl border border-stone-soft p-6 shadow-xl shadow-stone-200/50 sm:p-8 md:p-10"
           style={{
-            backgroundColor: 'rgba(42, 27, 18, 0.62)',
-            backdropFilter: 'blur(18px)',
-            WebkitBackdropFilter: 'blur(18px)',
+            backgroundColor: 'rgba(255, 253, 248, 0.95)',
+            backdropFilter: 'blur(20px)',
+            WebkitBackdropFilter: 'blur(20px)',
           }}
         >
           {/* Navigation */}
@@ -90,44 +80,44 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             <button
               type="button"
               onClick={onReturnToCustomer}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-white/85 transition-colors hover:text-amber-400 sm:text-sm"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-stone-soft hover:text-maroon sm:text-sm transition-colors"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Back to Customer Menu</span>
             </button>
-            <span className="font-mono text-[10px] uppercase tracking-wider text-white/50 sm:text-xs">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-stone-soft sm:text-xs">
               Staff Login
             </span>
           </div>
 
           {/* Header */}
           <div className="mb-7 flex items-start gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-white shadow-lg shadow-amber-900/40 ring-1 ring-white/20">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-maroon text-white shadow-lg shadow-maroon/30 ring-1 ring-white/40">
               <Icon className="h-6 w-6" />
             </div>
             <div className="min-w-0">
-              <h2 className="font-serif text-2xl font-bold leading-tight text-white sm:text-3xl">
+              <h2 className="font-serif text-2xl font-bold leading-tight text-stone-900 sm:text-3xl">
                 {intended === 'admin' ? (
                   <>
-                    Restaurant <span className="text-amber-400">Admin Portal</span>
+                    Restaurant <span className="text-maroon">Admin Portal</span>
                   </>
                 ) : (
                   <>
-                    Kitchen <span className="text-amber-400">Display System</span>
+                    Kitchen <span className="text-maroon">Display System</span>
                   </>
                 )}
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-white/75 sm:text-[15px]">{subtitle}</p>
+              <p className="mt-2 text-sm leading-relaxed text-stone-soft sm:text-[15px]">{subtitle}</p>
             </div>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label htmlFor="staff-username" className="mb-1.5 block text-sm font-semibold text-white/95">
+              <label htmlFor="staff-username" className="mb-1.5 block text-sm font-semibold text-stone-soft">
                 Username
               </label>
               <div className="relative">
-                <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-white/55">
+                <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-stone-soft">
                   <User className="h-4 w-4" />
                 </span>
                 <input
@@ -139,17 +129,17 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="Enter username"
-                  className="w-full rounded-xl border border-white/20 bg-white/10 py-3 pl-10 pr-3.5 text-sm text-white placeholder:text-white/40 outline-none transition focus:border-amber-400/70 focus:ring-2 focus:ring-amber-500/30 sm:text-base"
+                  className="w-full rounded-xl border border-stone-soft bg-white py-3 pl-10 pr-3.5 text-sm text-stone-900 placeholder:text-stone-soft outline-none transition focus:border-maroon focus:ring-2 focus:ring-maroon/20 sm:text-base"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="staff-password" className="mb-1.5 block text-sm font-semibold text-white/95">
+              <label htmlFor="staff-password" className="mb-1.5 block text-sm font-semibold text-stone-soft">
                 Password
               </label>
               <div className="relative">
-                <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-white/55">
+                <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-stone-soft">
                   <Lock className="h-4 w-4" />
                 </span>
                 <input
@@ -161,14 +151,14 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter password"
-                  className="w-full rounded-xl border border-white/20 bg-white/10 py-3 pl-10 pr-11 text-sm text-white placeholder:text-white/40 outline-none transition focus:border-amber-400/70 focus:ring-2 focus:ring-amber-500/30 sm:text-base"
+                  className="w-full rounded-xl border border-stone-soft bg-white py-3 pl-10 pr-11 text-sm text-stone-900 placeholder:text-stone-soft outline-none transition focus:border-maroon focus:ring-2 focus:ring-maroon/20 sm:text-base"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                   aria-pressed={showPassword}
-                  className="absolute inset-y-0 right-0 flex items-center px-3.5 text-white/60 transition-colors hover:text-amber-400 focus:outline-none"
+                  className="absolute inset-y-0 right-0 flex items-center px-3.5 text-stone-soft transition-colors hover:text-maroon focus:outline-none"
                 >
                   {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>
@@ -176,8 +166,8 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             </div>
 
             {error && (
-              <div className="flex items-start gap-2.5 rounded-xl border border-red-400/30 bg-red-500/15 p-3 text-sm text-red-100">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-300" />
+              <div className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
                 <span>{error}</span>
               </div>
             )}
@@ -185,7 +175,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="group flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-orange-900/30 transition-all duration-200 hover:scale-[1.02] hover:from-amber-400 hover:via-orange-400 hover:to-amber-400 hover:shadow-orange-700/40 focus:outline-none focus:ring-2 focus:ring-amber-400/50 active:scale-[0.99] disabled:cursor-not-allowed disabled:from-stone-500 disabled:via-stone-500 disabled:to-stone-500 disabled:text-white/60 disabled:shadow-none disabled:hover:scale-100 sm:text-base"
+              className="group flex w-full items-center justify-center gap-2 rounded-xl bg-maroon hover:bg-maroon/90 active:bg-maroon/80 px-4 py-3 text-sm font-bold text-white shadow-sm shadow-maroon/30 transition-all duration-200 hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-maroon/30 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-stone-soft disabled:text-stone-soft disabled:shadow-none disabled:hover:scale-100 sm:text-base"
             >
               {isSubmitting ? (
                 <>
@@ -201,19 +191,19 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             </button>
 
             {demoMode && (
-              <div className="rounded-xl border border-amber-400/20 bg-amber-500/10 p-3.5 text-xs text-amber-50/95 sm:text-sm">
-                <strong className="text-amber-300">Demo Staff Credentials:</strong>
-                <div className="mt-1.5 space-y-0.5 text-white/85">
+              <div className="rounded-xl border border-maroon/20 bg-maroon/5 p-3.5 text-xs text-maroon/90 sm:text-sm">
+                <strong className="text-maroon">Demo Staff Credentials:</strong>
+                <div className="mt-1.5 space-y-0.5 text-stone-soft/80">
                   <div>
-                    Manager: <code className="font-mono text-amber-100">manager</code> /{' '}
-                    <code className="font-mono text-amber-100">manager123</code>
+                    Manager: <code className="font-mono text-stone-900">manager</code> /{' '}
+                    <code className="font-mono text-stone-900">manager123</code>
                   </div>
                   <div>
-                    Kitchen: <code className="font-mono text-amber-100">kitchen</code> /{' '}
-                    <code className="font-mono text-amber-100">kitchen123</code>
+                    Kitchen: <code className="font-mono text-stone-900">kitchen</code> /{' '}
+                    <code className="font-mono text-stone-900">kitchen123</code>
                   </div>
                 </div>
-                <div className="mt-2 text-[11px] leading-relaxed text-white/60">
+                <div className="mt-2 text-[11px] leading-relaxed text-stone-soft/60">
                   Only staff accounts can access the Admin and Kitchen portals. Customers ordering from a table QR code do
                   not need an account.
                 </div>
@@ -221,11 +211,11 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             )}
           </form>
 
-          <div className="mt-7 border-t border-white/15 pt-5 text-center">
+          <div className="mt-7 border-t border-stone-soft pt-5 text-center">
             <button
               type="button"
               onClick={onReturnToCustomer}
-              className="text-sm font-medium text-white/80 transition-colors hover:text-amber-400 sm:text-base"
+              className="text-sm font-medium text-stone-soft transition-colors hover:text-maroon sm:text-base"
             >
               ← Continue as Guest (Customer Menu)
             </button>

@@ -87,7 +87,7 @@ export const ShopByCategory: React.FC<ShopByCategoryProps> = ({
                 }`}
                 aria-pressed={isActive}
               >
-                <div className="aspect-[4/3] w-full overflow-hidden relative bg-stone-100">
+                <div className="aspect-[16/9] w-full overflow-hidden relative bg-stone-100">
                   <img
                     src={img}
                     alt={cat.name}

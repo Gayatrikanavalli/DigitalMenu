@@ -145,11 +145,14 @@ export const PaymentPage: React.FC<PaymentPageProps> = ({ cart, customer, onBack
 
   if (cart.length === 0 && paymentResult === 'idle') {
     return (
-      <div className="min-h-screen bg-stone-50 flex items-center justify-center px-4">
-        <div className="w-full max-w-md rounded-2xl border border-stone-200 bg-white p-6 text-center shadow-sm">
-          <h1 className="text-xl font-bold text-stone-900">Your cart is empty</h1>
-          <p className="mt-2 text-sm text-stone-500">Add items to your cart before proceeding to payment.</p>
-          <button type="button" onClick={onBack} className="mt-5 inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">
+      <div className="min-h-screen bg-white flex items-center justify-center px-4">
+        <div className="w-full max-w-md rounded-2xl border border-stone-soft bg-white p-6 text-center shadow-sm">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-stone-soft text-stone-soft">
+            <Smartphone className="h-6 w-6" />
+          </div>
+          <h1 className="mt-4 text-xl font-bold text-stone-900">Your cart is empty</h1>
+          <p className="mt-2 text-sm text-stone-soft">Add items to your cart before proceeding to payment.</p>
+          <button type="button" onClick={onBack} className="mt-5 inline-flex items-center gap-2 rounded-lg bg-maroon px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-maroon/90">
             <ArrowLeft className="h-4 w-4" />
             Back to Menu
           </button>
@@ -161,21 +164,21 @@ export const PaymentPage: React.FC<PaymentPageProps> = ({ cart, customer, onBack
   if (paymentResult === 'success' && completedOrder) {
     const isSuccessPayment = completedOrder.paymentMethod !== 'cod';
     return (
-      <div className="min-h-screen bg-stone-50 flex items-center justify-center px-4 py-8">
-        <div className="w-full max-w-lg rounded-2xl border border-stone-200 bg-white p-6 text-center shadow-sm sm:p-8">
+      <div className="min-h-screen bg-white flex items-center justify-center px-4 py-8">
+        <div className="w-full max-w-lg rounded-2xl border border-stone-soft bg-white p-6 text-center shadow-sm sm:p-8">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
             <CheckCircle2 className="h-9 w-9" />
           </div>
           <h1 className="mt-5 text-2xl font-bold font-serif text-stone-900 sm:text-3xl">
             Order Placed Successfully!
           </h1>
-          <p className="mt-2 text-sm text-stone-600">
+          <p className="mt-2 text-sm text-stone-soft">
             {isSuccessPayment
               ? 'Your demo payment was completed successfully.'
               : 'Your order has been sent to the kitchen. Payment will be collected at the table.'}
           </p>
 
-          <div className="mt-6 rounded-xl border border-stone-200 bg-stone-50 p-4 text-left text-sm text-stone-600">
+          <div className="mt-6 rounded-xl border border-stone-soft bg-stone-soft/30 p-4 text-left text-sm text-stone-soft">
             <div className="flex justify-between gap-4 py-1">
               <span>Order ID</span>
               <span className="font-semibold text-stone-900">{completedOrder.orderNumber}</span>
@@ -190,7 +193,7 @@ export const PaymentPage: React.FC<PaymentPageProps> = ({ cart, customer, onBack
             </div>
             <div className="flex justify-between gap-4 py-1">
               <span>Payment Status</span>
-              <span className={`font-semibold ${completedOrder.paymentStatus === 'paid' ? 'text-emerald-700' : 'text-amber-700'}`}>
+              <span className={`font-semibold ${completedOrder.paymentStatus === 'paid' ? 'text-emerald-700' : 'text-maroon'}`}>
                 {paymentStatusLabel(completedOrder.paymentStatus)}
               </span>
             </div>
@@ -204,7 +207,7 @@ export const PaymentPage: React.FC<PaymentPageProps> = ({ cart, customer, onBack
             <button
               type="button"
               onClick={() => (onViewOrder ? onViewOrder() : onOrderPlaced(completedOrder))}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-600 px-5 py-3 text-sm font-bold text-white hover:bg-amber-700"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-maroon px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-maroon/90"
             >
               View My Order
               <ArrowRight className="h-4 w-4" />
@@ -212,7 +215,7 @@ export const PaymentPage: React.FC<PaymentPageProps> = ({ cart, customer, onBack
             <button
               type="button"
               onClick={() => (onContinueShopping ? onContinueShopping() : onBack())}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white px-5 py-3 text-sm font-semibold text-stone-700 hover:bg-stone-50"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-stone-soft bg-white px-5 py-3 text-sm font-semibold text-stone-soft transition-colors hover:bg-stone-soft/50"
             >
               Back to Menu
             </button>
@@ -224,17 +227,17 @@ export const PaymentPage: React.FC<PaymentPageProps> = ({ cart, customer, onBack
 
   if (paymentResult === 'failure') {
     return (
-      <div className="min-h-screen bg-stone-50 flex items-center justify-center px-4 py-8">
-        <div className="w-full max-w-lg rounded-2xl border border-stone-200 bg-white p-6 text-center shadow-sm sm:p-8">
+      <div className="min-h-screen bg-white flex items-center justify-center px-4 py-8">
+        <div className="w-full max-w-lg rounded-2xl border border-stone-soft bg-white p-6 text-center shadow-sm sm:p-8">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-red-50 text-red-600">
             <XCircle className="h-9 w-9" />
           </div>
           <h1 className="mt-5 text-2xl font-bold font-serif text-stone-900 sm:text-3xl">Payment Failed</h1>
-          <p className="mt-2 text-sm text-stone-600">
+          <p className="mt-2 text-sm text-stone-soft">
             {error || 'Your demo payment could not be processed. Please try again.'}
           </p>
 
-          <div className="mt-6 rounded-xl border border-stone-200 bg-stone-50 p-4 text-left text-sm text-stone-600">
+          <div className="mt-6 rounded-xl border border-stone-soft bg-stone-soft/30 p-4 text-left text-sm text-stone-soft">
             <div className="flex justify-between gap-4 py-1">
               <span>Payment Method</span>
               <span className="font-semibold text-stone-900">{paymentMethodLabel(selectedMethod)}</span>
@@ -253,14 +256,14 @@ export const PaymentPage: React.FC<PaymentPageProps> = ({ cart, customer, onBack
             <button
               type="button"
               onClick={handleTryAgain}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-600 px-5 py-3 text-sm font-bold text-white hover:bg-amber-700"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-maroon px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-maroon/90"
             >
               Try Again
             </button>
             <button
               type="button"
               onClick={onBack}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white px-5 py-3 text-sm font-semibold text-stone-700 hover:bg-stone-50"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-stone-soft bg-white px-5 py-3 text-sm font-semibold text-stone-soft transition-colors hover:bg-stone-soft/50"
             >
               Back to Cart
             </button>
@@ -271,27 +274,27 @@ export const PaymentPage: React.FC<PaymentPageProps> = ({ cart, customer, onBack
   }
 
   return (
-    <div className="min-h-screen bg-stone-50 text-stone-900">
+    <div className="min-h-screen bg-white text-stone-900">
       <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
-        <button type="button" onClick={onBack} className="mb-5 inline-flex items-center gap-2 text-sm font-medium text-stone-600 hover:text-amber-700">
+        <button type="button" onClick={onBack} className="mb-5 inline-flex items-center gap-2 text-sm font-medium text-stone-soft hover:text-maroon transition-colors">
           <ArrowLeft className="h-4 w-4" />
           Back to Cart
         </button>
 
         <div className="mb-6">
           <h1 className="text-2xl font-bold font-serif text-stone-900 sm:text-3xl">Payment</h1>
-          <p className="mt-1 text-sm text-stone-500">Review your order and choose a payment method.</p>
+          <p className="mt-1 text-sm text-stone-soft">Review your order and choose a payment method.</p>
         </div>
 
         <div className="grid gap-6 lg:grid-cols-2">
-          <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+          <section className="rounded-2xl border border-stone-soft bg-white p-5 shadow-sm sm:p-6">
             <h2 className="text-lg font-bold text-stone-900">Order Summary</h2>
             <div className="mt-4 space-y-3">
               {cart.map(({ menuItem, quantity }) => (
-                <div key={menuItem.id} className="flex items-start justify-between gap-4 border-b border-stone-100 pb-3 last:border-b-0 last:pb-0">
+                <div key={menuItem.id} className="flex items-start justify-between gap-4 border-b border-stone-soft pb-3 last:border-b-0 last:pb-0">
                   <div className="min-w-0">
                     <div className="text-sm font-semibold text-stone-900">{menuItem.name}</div>
-                    <div className="mt-1 text-xs text-stone-500">
+                    <div className="mt-1 text-xs text-stone-soft">
                       {formatINR(menuItem.price)} x {quantity}
                     </div>
                   </div>
@@ -302,7 +305,7 @@ export const PaymentPage: React.FC<PaymentPageProps> = ({ cart, customer, onBack
               ))}
             </div>
 
-            <div className="mt-5 space-y-2 border-t border-stone-200 pt-4 text-sm text-stone-600">
+            <div className="mt-5 space-y-2 border-t border-stone-soft pt-4 text-sm text-stone-soft">
               <div className="flex justify-between">
                 <span>Subtotal</span>
                 <span className="font-semibold tabular-nums text-stone-900">{formatINR(subtotal)}</span>
@@ -313,29 +316,29 @@ export const PaymentPage: React.FC<PaymentPageProps> = ({ cart, customer, onBack
               </div>
               <div className="flex justify-between">
                 <span>Table Service &amp; Packaging</span>
-                <span className="font-semibold text-emerald-700">FREE (Rs. 0)</span>
+                <span className="font-semibold text-emerald-700">FREE (₹0)</span>
               </div>
-              <div className="flex justify-between border-t border-stone-200 pt-3 text-base font-bold text-stone-900">
+              <div className="flex justify-between border-t border-stone-soft pt-3 text-base font-bold text-stone-900">
                 <span>Final Payable Amount</span>
-                <span className="tabular-nums text-amber-800">{formatINR(total)}</span>
+                <span className="tabular-nums text-maroon">{formatINR(total)}</span>
               </div>
             </div>
 
             {customer && (
-              <div className="mt-5 rounded-xl border border-stone-200 bg-stone-50 p-4 text-sm text-stone-600">
+              <div className="mt-5 rounded-xl border border-stone-soft bg-stone-soft/30 p-4 text-sm text-stone-soft">
                 <div className="font-semibold text-stone-900">Customer Details</div>
                 <div className="mt-2 space-y-1">
                   <div>{customer.customerName}</div>
                   <div>{customer.customerPhone}</div>
-                  {customer.specialInstructions && <div className="text-stone-500">{customer.specialInstructions}</div>}
+                  {customer.specialInstructions && <div className="text-stone-soft">{customer.specialInstructions}</div>}
                 </div>
               </div>
             )}
           </section>
 
-          <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+          <section className="rounded-2xl border border-stone-soft bg-white p-5 shadow-sm sm:p-6">
             <h2 className="text-lg font-bold text-stone-900">Payment Method</h2>
-            <p className="mt-1 text-sm text-stone-500">Choose how you would like to pay for this order.</p>
+            <p className="mt-1 text-sm text-stone-soft">Choose how you would like to pay for this order.</p>
 
             <div className="mt-4 space-y-3">
               {paymentOptions.map((option) => {
@@ -348,20 +351,20 @@ export const PaymentPage: React.FC<PaymentPageProps> = ({ cart, customer, onBack
                     onClick={() => setSelectedMethod(option.id)}
                     disabled={isProcessing}
                     className={`flex w-full items-center gap-3 rounded-xl border p-4 text-left transition-colors ${
-                      isSelected ? 'border-amber-500 bg-amber-50' : 'border-stone-200 bg-white hover:border-amber-300'
+                      isSelected ? 'border-maroon/50 bg-maroon/5' : 'border-stone-soft bg-white hover:border-maroon/30 hover:bg-stone-soft/50'
                     }`}
                   >
-                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${isSelected ? 'bg-amber-600 text-white' : 'bg-stone-100 text-stone-600'}`}>
+                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${isSelected ? 'bg-maroon text-white' : 'bg-stone-soft text-stone-soft'}`}>
                       <Icon className="h-5 w-5" />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-2 text-sm font-semibold text-stone-900">
                         {option.label}
-                        {option.demo && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-700">Demo</span>}
+                        {option.demo && <span className="rounded-full bg-gold/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-stone-900">Demo</span>}
                       </span>
-                      <span className="mt-1 block text-xs text-stone-500">{option.description}</span>
+                      <span className="mt-1 block text-xs text-stone-soft">{option.description}</span>
                     </span>
-                    <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${isSelected ? 'border-amber-600 bg-amber-600' : 'border-stone-300'}`}>
+                    <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${isSelected ? 'border-maroon bg-maroon' : 'border-stone-soft'}`}>
                       {isSelected && <CheckCircle2 className="h-4 w-4 text-white" />}
                     </span>
                   </button>
@@ -370,58 +373,58 @@ export const PaymentPage: React.FC<PaymentPageProps> = ({ cart, customer, onBack
             </div>
 
             {selectedMethod === 'upi' && (
-              <div className="mt-5 rounded-xl border border-stone-200 bg-stone-50 p-4">
+              <div className="mt-5 rounded-xl border border-stone-soft bg-stone-soft/30 p-4">
                 <label className="text-sm font-semibold text-stone-900">Dummy UPI ID</label>
-                <input type="text" value={upiId} onChange={(e) => setUpiId(e.target.value)} placeholder="name@bank" className="mt-2 w-full rounded-lg border border-stone-200 px-3 py-2 text-sm" />
-                <p className="mt-2 text-xs text-stone-500">Use any dummy value such as demo@upi. No real payment is processed.</p>
+                <input type="text" value={upiId} onChange={(e) => setUpiId(e.target.value)} placeholder="name@bank" className="mt-2 w-full rounded-lg border border-stone-soft px-3 py-2 text-sm focus:outline-none focus:border-maroon focus:ring-2 focus:ring-maroon/20" />
+                <p className="mt-2 text-xs text-stone-soft">Use any dummy value such as demo@upi. No real payment is processed.</p>
               </div>
             )}
 
             {(selectedMethod === 'debit_card' || selectedMethod === 'credit_card') && (
-              <div className="mt-5 grid gap-3 rounded-xl border border-stone-200 bg-stone-50 p-4">
+              <div className="mt-5 grid gap-3 rounded-xl border border-stone-soft bg-stone-soft/30 p-4">
                 <div>
                   <label className="text-sm font-semibold text-stone-900">Cardholder Name</label>
-                  <input type="text" value={cardName} onChange={(e) => setCardName(e.target.value)} className="mt-2 w-full rounded-lg border border-stone-200 px-3 py-2 text-sm" />
+                  <input type="text" value={cardName} onChange={(e) => setCardName(e.target.value)} className="mt-2 w-full rounded-lg border border-stone-soft px-3 py-2 text-sm focus:outline-none focus:border-maroon focus:ring-2 focus:ring-maroon/20" />
                 </div>
                 <div>
                   <label className="text-sm font-semibold text-stone-900">Card Number</label>
-                  <input type="text" value={cardNumber} onChange={(e) => setCardNumber(formatCardNumber(e.target.value))} placeholder="4242 4242 4242 4242" className="mt-2 w-full rounded-lg border border-stone-200 px-3 py-2 text-sm" />
+                  <input type="text" value={cardNumber} onChange={(e) => setCardNumber(formatCardNumber(e.target.value))} placeholder="4242 4242 4242 4242" className="mt-2 w-full rounded-lg border border-stone-soft px-3 py-2 text-sm focus:outline-none focus:border-maroon focus:ring-2 focus:ring-maroon/20" />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="text-sm font-semibold text-stone-900">Expiry Date</label>
-                    <input type="text" value={expiry} onChange={(e) => setExpiry(e.target.value)} placeholder="MM/YY" className="mt-2 w-full rounded-lg border border-stone-200 px-3 py-2 text-sm" />
+                    <input type="text" value={expiry} onChange={(e) => setExpiry(e.target.value)} placeholder="MM/YY" className="mt-2 w-full rounded-lg border border-stone-soft px-3 py-2 text-sm focus:outline-none focus:border-maroon focus:ring-2 focus:ring-maroon/20" />
                   </div>
                   <div>
                     <label className="text-sm font-semibold text-stone-900">CVV</label>
-                    <input type="password" value={cvv} onChange={(e) => setCvv(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder="123" className="mt-2 w-full rounded-lg border border-stone-200 px-3 py-2 text-sm" />
+                    <input type="password" value={cvv} onChange={(e) => setCvv(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder="123" className="mt-2 w-full rounded-lg border border-stone-soft px-3 py-2 text-sm focus:outline-none focus:border-maroon focus:ring-2 focus:ring-maroon/20" />
                   </div>
                 </div>
-                <p className="text-xs text-stone-500">Demo card details only. Real card data is never processed or stored.</p>
+                <p className="text-xs text-stone-soft">Demo card details only. Real card data is never processed or stored.</p>
               </div>
             )}
 
             {selectedMethod === 'net_banking' && (
-              <div className="mt-5 rounded-xl border border-stone-200 bg-stone-50 p-4">
+              <div className="mt-5 rounded-xl border border-stone-soft bg-stone-soft/30 p-4">
                 <label className="text-sm font-semibold text-stone-900">Select Demo Bank</label>
-                <select value={selectedBank} onChange={(e) => setSelectedBank(e.target.value)} className="mt-2 w-full rounded-lg border border-stone-200 px-3 py-2 text-sm">
+                <select value={selectedBank} onChange={(e) => setSelectedBank(e.target.value)} className="mt-2 w-full rounded-lg border border-stone-soft px-3 py-2 text-sm focus:outline-none focus:border-maroon focus:ring-2 focus:ring-maroon/20">
                   {demoBanks.map((bank) => (
                     <option key={bank} value={bank}>{bank}</option>
                   ))}
                 </select>
-                <p className="mt-2 text-xs text-stone-500">This is a simulated bank selection for demonstration only.</p>
+                <p className="mt-2 text-xs text-stone-soft">This is a simulated bank selection for demonstration only.</p>
               </div>
             )}
 
             {isDemo && (
-              <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4">
+              <div className="mt-5 rounded-xl border border-maroon/20 bg-maroon/5 p-4">
                 <div className="text-sm font-semibold text-stone-900">Demo Payment Simulation</div>
-                <p className="mt-1 text-xs text-stone-600">Choose whether the simulated demo payment succeeds or fails.</p>
+                <p className="mt-1 text-xs text-stone-soft">Choose whether the simulated demo payment succeeds or fails.</p>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <button type="button" onClick={() => setDemoResult('success')} disabled={isProcessing} className={`rounded-lg px-3 py-2 text-xs font-semibold ${demoResult === 'success' ? 'bg-emerald-600 text-white' : 'bg-white text-stone-700 border border-stone-200'}`}>
+                  <button type="button" onClick={() => setDemoResult('success')} disabled={isProcessing} className={`rounded-lg px-3 py-2 text-xs font-semibold ${demoResult === 'success' ? 'bg-emerald-600 text-white' : 'bg-white text-stone-900 border border-emerald-200/50'}`}>
                     Simulate Success
                   </button>
-                  <button type="button" onClick={() => setDemoResult('failure')} disabled={isProcessing} className={`rounded-lg px-3 py-2 text-xs font-semibold ${demoResult === 'failure' ? 'bg-red-600 text-white' : 'bg-white text-stone-700 border border-stone-200'}`}>
+                  <button type="button" onClick={() => setDemoResult('failure')} disabled={isProcessing} className={`rounded-lg px-3 py-2 text-xs font-semibold ${demoResult === 'failure' ? 'bg-red-600 text-white' : 'bg-white text-stone-900 border border-stone-soft/50'}`}>
                     Simulate Failure
                   </button>
                 </div>
@@ -436,7 +439,7 @@ export const PaymentPage: React.FC<PaymentPageProps> = ({ cart, customer, onBack
               type="button"
               onClick={handlePay}
               disabled={isProcessing}
-              className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-amber-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition-all hover:bg-amber-700 active:bg-amber-800 disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-500"
+              className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-maroon px-4 py-3 text-sm font-bold text-white shadow-sm shadow-maroon/30 transition-all hover:bg-maroon/90 active:bg-maroon/80 disabled:cursor-not-allowed disabled:bg-stone-soft disabled:text-stone-soft"
             >
               {isProcessing ? (
                 <>
@@ -451,7 +454,7 @@ export const PaymentPage: React.FC<PaymentPageProps> = ({ cart, customer, onBack
               )}
             </button>
 
-            <p className="mt-3 text-center text-xs text-stone-500">
+            <p className="mt-3 text-center text-xs text-stone-soft">
               {selectedMethod === 'cod' ? 'You will pay at the table when your order is served.' : 'This payment is simulated for demo purposes only. No real payment is processed.'}
             </p>
           </section>

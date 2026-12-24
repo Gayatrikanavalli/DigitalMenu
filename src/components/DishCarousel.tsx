@@ -63,10 +63,10 @@ export const DishCarousel: React.FC<DishCarouselProps> = ({ dishes, onAddToCart 
                 whileHover={reduced ? {} : { y: -6, scale: 1.015 }}
                 transition={{ duration: 0.25, ease: 'easeOut' }}
               >
-                <div className="relative shrink-0 w-[130px] h-[130px] sm:w-[160px] sm:h-[160px]">
+                <div className="relative shrink-0 aspect-[16/9] overflow-hidden rounded-xl border border-stone-soft/30 shadow-sm">
                   {!reduced && (
                     <motion.div
-                      className="absolute inset-[-5px] rounded-full pointer-events-none"
+                      className="absolute inset-0 rounded-xl pointer-events-none"
                       style={{
                         background:
                           'conic-gradient(from 0deg, rgba(245,158,11,0.0) 0deg, rgba(245,158,11,0.4) 70deg, rgba(251,191,36,0.85) 110deg, rgba(245,158,11,0.0) 180deg, rgba(245,158,11,0.0) 360deg)',
@@ -76,14 +76,13 @@ export const DishCarousel: React.FC<DishCarouselProps> = ({ dishes, onAddToCart 
                     />
                   )}
                   <div
-                    className="relative w-full h-full overflow-hidden border-2 border-amber-500/40 shadow-[0_0_0_3px_rgba(245,158,11,0.15)]"
-                    style={{ aspectRatio: '1 / 1', borderRadius: '50%' }}
+                    className="relative w-full h-full overflow-hidden"
+                    style={{ borderRadius: '12px' }}
                   >
                     <motion.img
                       src={dish.image}
                       alt={dish.name}
-                      className="w-full h-full"
-                      style={{ aspectRatio: '1 / 1', borderRadius: '50%', objectFit: 'cover' }}
+                      className="bq-food-img"
                       loading="lazy"
                       whileHover={reduced ? {} : { scale: 1.08 }}
                       transition={{ duration: 0.35, ease: 'easeOut' }}
@@ -93,9 +92,9 @@ export const DishCarousel: React.FC<DishCarouselProps> = ({ dishes, onAddToCart 
                       <motion.div
                         className="absolute inset-0 pointer-events-none"
                         style={{
+                          borderRadius: '12px',
                           background:
                             'linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.5) 50%, transparent 70%)',
-                          borderRadius: '50%',
                         }}
                         initial={{ x: '-100%' }}
                         animate={{ x: '100%' }}

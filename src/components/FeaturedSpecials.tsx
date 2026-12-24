@@ -28,16 +28,16 @@ const Card: React.FC<CardProps> = ({
   return (
     <div className="shrink-0 w-[240px] sm:w-[260px] lg:w-[270px] group relative">
       {/* Image */}
-      <div className="aspect-square w-full overflow-hidden rounded-2xl bg-stone-50 relative">
+      <div className="aspect-[16/9] w-full overflow-hidden rounded-xl bg-stone-soft/30 relative">
         {dish.image ? (
           <img
             src={dish.image}
             alt={dish.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            className="bq-food-img"
             loading="lazy"
           />
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center p-4 bg-stone-100 text-stone-300">
+          <div className="w-full h-full flex flex-col items-center justify-center p-4 bg-stone-soft text-stone-soft">
             <span className="text-2xl">🍽️</span>
           </div>
         )}

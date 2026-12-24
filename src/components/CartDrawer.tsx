@@ -97,7 +97,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     if (!customerPhone) {
       nextFieldErrors.phone = 'Please enter your 10-digit Indian mobile number.';
     } else if (!/^[6-9]\d{9}$/.test(customerPhone)) {
-      // Accept exactly 10 digits (Indian mobile numbers typically start 6-9)
       nextFieldErrors.phone = 'Please enter a valid 10-digit Indian mobile number.';
     }
 
@@ -144,15 +143,15 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const inputBase =
     'block w-full min-w-0 max-w-full box-border rounded-lg border px-3 py-2.5 text-sm sm:text-base leading-6 ' +
     'bg-white text-stone-900 placeholder:text-stone-400 ' +
-    'focus:outline-none focus:ring-2 focus:ring-amber-500/30 ' +
+    'focus:outline-none focus:ring-2 focus:ring-maroon/30 ' +
     'disabled:opacity-60 disabled:cursor-not-allowed appearance-none';
-  const inputOk = 'border-stone-300 focus:border-amber-600';
+  const inputOk = 'border-stone-soft focus:border-maroon';
   const inputErr = 'border-red-400 focus:border-red-500 focus:ring-red-200';
   const inputStyle: React.CSSProperties = {
-    color: '#1c1917',
-    WebkitTextFillColor: '#1c1917',
+    color: '#292524',
+    WebkitTextFillColor: '#292524',
     backgroundColor: '#ffffff',
-    caretColor: '#1c1917',
+    caretColor: '#292524',
     opacity: 1,
   };
 
@@ -160,22 +159,22 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     <div className="fixed inset-0 z-50 overflow-hidden">
       {/* Dimmed backdrop */}
       <div
-        className="fixed inset-0 bg-stone-900/40 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-stone-900/30 backdrop-blur-sm transition-opacity"
         onClick={onClose}
       />
 
       <div className="fixed inset-y-0 right-0 flex max-w-full pl-0 sm:pl-10">
-        <div className="flex w-full max-w-md flex-col border-l border-stone-200 bg-white shadow-2xl">
+        <div className="flex w-full max-w-md flex-col border-l border-stone-soft bg-white shadow-2xl">
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-stone-200 bg-stone-50 p-4 sm:p-5">
+          <div className="flex items-center justify-between border-b border-stone-soft bg-stone-soft/30 p-4 sm:p-5">
             <div>
               <h2 className="font-serif text-lg font-bold text-stone-900">Your Table Order</h2>
-              <div className="mt-0.5 flex items-center gap-2 text-xs text-stone-500">
+              <div className="mt-0.5 flex items-center gap-2 text-xs text-stone-soft">
                 <span>Serving Table:</span>
                 <button
                   type="button"
                   onClick={onOpenTableModal}
-                  className="flex items-center gap-1 font-bold text-amber-700 underline hover:text-amber-800"
+                  className="flex items-center gap-1 font-bold text-maroon underline hover:text-maroon/80"
                 >
                   <QrCode className="h-3 w-3" />
                   <span>{activeTable}</span>
@@ -185,7 +184,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
             <button
               onClick={onClose}
-              className="rounded-lg p-2 text-stone-400 hover:bg-stone-100/50 hover:text-stone-700"
+              className="rounded-lg p-2 text-stone-soft hover:bg-stone-soft/50 hover:text-stone-900"
               aria-label="Close cart"
             >
               <X className="h-5 w-5" />
@@ -195,12 +194,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           {/* Cart Items List */}
           <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
             {cartItems.length === 0 ? (
-              <div className="flex h-full flex-col items-center justify-center py-12 text-center text-stone-500">
-                <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-amber-50 text-amber-600">
+              <div className="flex h-full flex-col items-center justify-center py-12 text-center text-stone-soft">
+                <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gold/10 text-stone-900">
                   <Utensils className="h-8 w-8" />
                 </div>
-                <h3 className="text-base font-bold text-stone-800">Your order is empty</h3>
-                <p className="mt-1 max-w-xs text-xs text-stone-500">
+                <h3 className="text-base font-bold text-stone-900">Your order is empty</h3>
+                <p className="mt-1 max-w-xs text-xs text-stone-soft">
                   Browse our menu and add items to your table order.
                 </p>
                 <button
@@ -208,7 +207,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     onNavigate?.('/menu');
                     onClose();
                   }}
-                  className="mt-5 rounded-lg bg-amber-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-amber-700"
+                  className="mt-5 rounded-lg bg-maroon px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-maroon/90"
                 >
                   Browse Dishes
                 </button>
@@ -219,7 +218,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   {cartItems.map(({ menuItem, quantity }) => (
                     <div
                       key={menuItem.id}
-                      className="flex flex-col gap-2 rounded-xl border border-stone-200/80 bg-white p-3 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:gap-3"
+                      className="flex flex-col gap-2 rounded-xl border border-stone-soft/80 bg-white p-3 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:gap-3"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
@@ -236,18 +235,18 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                             {menuItem.name}
                           </h4>
                         </div>
-                        <div className="mt-1 text-xs tabular-nums text-stone-500">
+                        <div className="mt-1 text-xs tabular-nums text-stone-soft">
                           {formatINR(menuItem.price)} each
                         </div>
                       </div>
 
                       {/* Quantity Stepper & Line Total */}
                       <div className="flex items-center justify-between gap-2 sm:shrink-0 sm:justify-end">
-                        <div className="flex shrink-0 items-center gap-2 rounded-lg bg-stone-50 p-1">
+                        <div className="flex shrink-0 items-center gap-2 rounded-lg bg-stone-soft p-1">
                           <button
                             type="button"
                             onClick={() => onUpdateQuantity(menuItem.id, quantity - 1)}
-                            className="flex h-8 w-8 items-center justify-center rounded border border-stone-200 bg-white text-xs font-bold text-stone-700 hover:bg-stone-100"
+                            className="flex h-8 w-8 items-center justify-center rounded border border-stone-soft bg-white text-xs font-bold text-stone-700 hover:bg-stone-soft/50"
                             aria-label="Decrease quantity"
                           >
                             {quantity === 1 ? <Trash2 className="h-3.5 w-3.5 text-red-500" /> : <Minus className="h-3.5 w-3.5" />}
@@ -258,7 +257,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                           <button
                             type="button"
                             onClick={() => onUpdateQuantity(menuItem.id, quantity + 1)}
-                            className="flex h-8 w-8 items-center justify-center rounded bg-amber-600 text-xs font-bold text-white hover:bg-amber-500"
+                            className="flex h-8 w-8 items-center justify-center rounded bg-maroon text-xs font-bold text-white hover:bg-maroon/90"
                             aria-label="Increase quantity"
                           >
                             <Plus className="h-3.5 w-3.5" />
@@ -288,9 +287,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 </div>
 
                 {/* Customer Details & Order Form */}
-                <form id="order-form" onSubmit={handleSubmit} noValidate className="space-y-3 border-t border-stone-200 pt-4">
+                <form id="order-form" onSubmit={handleSubmit} noValidate className="space-y-3 border-t border-stone-soft pt-4">
                   <div>
-                    <label htmlFor="customer-name" className="mb-1 block text-xs font-semibold text-stone-700 sm:text-sm">
+                    <label htmlFor="customer-name" className="mb-1 block text-xs font-semibold text-stone-soft sm:text-sm">
                       Customer Name <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -312,12 +311,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     {fieldErrors.name ? (
                       <p id="customer-name-error" className="mt-1 text-xs font-medium text-red-600">{fieldErrors.name}</p>
                     ) : (
-                      <p className="mt-1 text-[11px] text-stone-500">Enter the name for this table order (spaces allowed).</p>
+                      <p className="mt-1 text-[11px] text-stone-soft">Enter the name for this table order (spaces allowed).</p>
                     )}
                   </div>
 
                   <div>
-                    <label htmlFor="customer-phone" className="mb-1 block text-xs font-semibold text-stone-700 sm:text-sm">
+                    <label htmlFor="customer-phone" className="mb-1 block text-xs font-semibold text-stone-soft sm:text-sm">
                       Mobile Number <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -340,12 +339,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     {fieldErrors.phone ? (
                       <p id="customer-phone-error" className="mt-1 text-xs font-medium text-red-600">{fieldErrors.phone}</p>
                     ) : (
-                      <p className="mt-1 text-[11px] text-stone-500">Enter exactly 10 digits (Indian mobile number, digits only).</p>
+                      <p className="mt-1 text-[11px] text-stone-soft">Enter exactly 10 digits (Indian mobile number, digits only).</p>
                     )}
                   </div>
 
                   <div>
-                    <label htmlFor="customer-notes" className="mb-1 block text-xs font-semibold text-stone-700 sm:text-sm">
+                    <label htmlFor="customer-notes" className="mb-1 block text-xs font-semibold text-stone-soft sm:text-sm">
                       Special Cooking Instructions
                     </label>
                     <textarea
@@ -372,8 +371,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
           {/* Footer: Price breakdown & Submit Order */}
           {cartItems.length > 0 && (
-            <div className="space-y-3 border-t border-stone-200 bg-stone-50 p-4 sm:p-6">
-              <div className="space-y-1.5 text-xs text-stone-600 sm:text-sm">
+            <div className="space-y-3 border-t border-stone-soft bg-stone-soft/30 p-4 sm:p-6">
+              <div className="space-y-1.5 text-xs text-stone-soft sm:text-sm">
                 <div className="flex justify-between gap-2">
                   <span className="min-w-0">Subtotal</span>
                   <span className="shrink-0 font-semibold tabular-nums text-stone-900">
@@ -387,12 +386,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   </span>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <span className="min-w-0">Table Service & Packaging</span>
+                  <span className="min-w-0">Table Service &amp; Packaging</span>
                   <span className="shrink-0 font-semibold text-emerald-700">FREE (?0)</span>
                 </div>
-                <div className="flex justify-between gap-2 border-t border-stone-200 pt-2 text-base font-bold text-stone-900 sm:text-lg">
+                <div className="flex justify-between gap-2 border-t border-stone-soft pt-2 text-base font-bold text-stone-900 sm:text-lg">
                   <span className="min-w-0">Total Payable</span>
-                  <span className="shrink-0 tabular-nums text-amber-800">{formatINR(grandTotal)}</span>
+                  <span className="shrink-0 tabular-nums text-maroon">{formatINR(grandTotal)}</span>
                 </div>
               </div>
 
@@ -400,7 +399,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 type="submit"
                 form="order-form"
                 disabled={isSubmitting || hasUnavailableItems}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition-all hover:bg-amber-700 active:bg-amber-800 disabled:bg-stone-200 disabled:text-stone-400 sm:text-base"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-maroon px-4 py-3 text-sm font-bold text-white shadow-sm shadow-maroon/30 transition-all hover:bg-maroon/90 active:bg-maroon/80 disabled:bg-stone-soft disabled:text-stone-soft sm:text-base"
               >
                 {isSubmitting ? (
                   <span>Sending to Kitchen...</span>
@@ -412,7 +411,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 )}
               </button>
 
-              <p className="text-center text-[11px] text-stone-500">
+              <p className="text-center text-[11px] text-stone-soft">
                 Pay at table via UPI, Card, or Cash when food arrives.
               </p>
             </div>

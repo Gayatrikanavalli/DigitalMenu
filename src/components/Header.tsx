@@ -162,7 +162,6 @@ export const Header: React.FC<HeaderProps> = ({
     e.preventDefault();
     e.stopPropagation();
     setSearchQuery('');
-    setSearchQuery('');
     closeSearch();
     if (inputRef.current) inputRef.current.focus();
   };
@@ -177,7 +176,7 @@ export const Header: React.FC<HeaderProps> = ({
   }, [searchQuery, isSearchOpen]);
 
   return (
-    <header className={`sticky top-0 z-40 border-b bg-white border-stone-200 shadow-sm`}>
+    <header className={`sticky top-0 z-40 border-b border-stone-soft bg-white shadow-sm`}>
       <div className={`mx-auto px-4 sm:px-6 lg:px-8 h-14 ${isMenuPage ? 'max-w-none' : 'max-w-7xl'}`}>
         <div className="flex items-center justify-between h-full">
 
@@ -188,19 +187,19 @@ export const Header: React.FC<HeaderProps> = ({
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             className={`flex items-center gap-3 shrink-0 ${isMenuPage && isCustomer ? 'hidden lg:hidden' : ''}`}
           >
-            <div className="w-8 h-8 rounded-lg bg-amber-600 text-white flex items-center justify-center font-bold text-lg shadow-sm shadow-amber-500/40">
+            <div className="w-9 h-9 rounded-xl bg-maroon text-white flex items-center justify-center font-bold text-xl shadow-sm shadow-maroon/30">
               भ
             </div>
             <div className="flex flex-col leading-tight">
               <span className="text-lg font-bold tracking-tight font-serif text-stone-900">
-                Bhojan<span className="text-amber-600 font-sans font-extrabold">QR</span>
+                Bhojan<span className="text-gold font-sans font-extrabold">QR</span>
               </span>
               {isCustomer ? (
-                <span className="text-[10px] font-medium text-stone-500 uppercase tracking-wider mt-0.5">
+                <span className="text-[10px] font-medium text-stone-soft uppercase tracking-wider mt-0.5">
                   BhojanQR Digital Menu
                 </span>
               ) : (
-                <span className="text-[11px] font-medium text-stone-500 uppercase tracking-wider mt-0.5">
+                <span className="text-[11px] font-medium text-stone-soft uppercase tracking-wider mt-0.5">
                   {staffTitle.title}
                 </span>
               )}
@@ -210,14 +209,14 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Zone 2: Navigation & Search */}
           <div className="hidden lg:flex items-center gap-4 flex-1 max-w-[560px] shrink-0">
             {!(isMenuPage && isCustomer) && (
-              <nav className="hidden lg:flex items-center gap-5 text-sm font-medium text-stone-600">
+              <nav className="hidden lg:flex items-center gap-5 text-sm font-medium text-stone-soft">
                 {isCustomer && (
                   <>
                     <motion.button
                       whileHover={{ y: -2 }}
                       whileTap={{ y: 0 }}
                       onClick={() => onNavigate('customer')}
-                      className={`pb-0.5 font-medium whitespace-nowrap transition-colors ${currentPath === '/' || currentPath === '/customer' ? 'text-amber-600 font-bold border-b-2 border-amber-600' : 'text-stone-600 hover:text-stone-900'}`}
+                      className={`pb-0.5 font-medium whitespace-nowrap transition-colors ${currentPath === '/' || currentPath === '/customer' ? 'text-maroon font-bold border-b-2 border-maroon' : 'text-stone-soft hover:text-stone-900'}`}
                     >
                       Home
                     </motion.button>
@@ -225,7 +224,7 @@ export const Header: React.FC<HeaderProps> = ({
                       whileHover={{ y: -2 }}
                       whileTap={{ y: 0 }}
                       onClick={() => onNavigate('menu')}
-                      className={`pb-0.5 font-medium whitespace-nowrap transition-colors ${currentPath === '/menu' || currentPath.startsWith('/menu/') ? 'text-amber-600 font-bold border-b-2 border-amber-600' : 'text-stone-600 hover:text-stone-900'}`}
+                      className={`pb-0.5 font-medium whitespace-nowrap transition-colors ${currentPath === '/menu' || currentPath.startsWith('/menu/') ? 'text-maroon font-bold border-b-2 border-maroon' : 'text-stone-soft hover:text-stone-900'}`}
                     >
                       Menu
                     </motion.button>
@@ -233,7 +232,7 @@ export const Header: React.FC<HeaderProps> = ({
                       whileHover={{ y: -2 }}
                       whileTap={{ y: 0 }}
                       onClick={() => onNavigate('offers')}
-                      className={`pb-0.5 font-medium whitespace-nowrap transition-colors ${currentPath === '/offers' ? 'text-amber-600 font-bold border-b-2 border-amber-600' : 'text-stone-600 hover:text-stone-900'}`}
+                      className={`pb-0.5 font-medium whitespace-nowrap transition-colors ${currentPath === '/offers' ? 'text-maroon font-bold border-b-2 border-maroon' : 'text-stone-soft hover:text-stone-900'}`}
                     >
                       Offers
                     </motion.button>
@@ -241,7 +240,7 @@ export const Header: React.FC<HeaderProps> = ({
                       whileHover={{ y: -2 }}
                       whileTap={{ y: 0 }}
                       onClick={() => onNavigate('/my-orders')}
-                      className={`pb-0.5 font-medium whitespace-nowrap transition-colors ${currentPath === '/my-orders' ? 'text-amber-600 font-bold border-b-2 border-amber-600' : 'text-stone-600 hover:text-stone-900'}`}
+                      className={`pb-0.5 font-medium whitespace-nowrap transition-colors ${currentPath === '/my-orders' ? 'text-maroon font-bold border-b-2 border-maroon' : 'text-stone-soft hover:text-stone-900'}`}
                     >
                       My Orders
                     </motion.button>
@@ -249,7 +248,7 @@ export const Header: React.FC<HeaderProps> = ({
                       whileHover={{ y: -2 }}
                       whileTap={{ y: 0 }}
                       onClick={() => onNavigate('about')}
-                      className={`pb-0.5 font-medium whitespace-nowrap transition-colors ${currentPath === '/about' ? 'text-amber-600 font-bold border-b-2 border-amber-600' : 'text-stone-600 hover:text-stone-900'}`}
+                      className={`pb-0.5 font-medium whitespace-nowrap transition-colors ${currentPath === '/about' ? 'text-maroon font-bold border-b-2 border-maroon' : 'text-stone-soft hover:text-stone-900'}`}
                     >
                       About
                     </motion.button>
@@ -257,7 +256,7 @@ export const Header: React.FC<HeaderProps> = ({
                       whileHover={{ y: -2 }}
                       whileTap={{ y: 0 }}
                       onClick={() => onNavigate('contact')}
-                      className={`pb-0.5 font-medium whitespace-nowrap transition-colors ${currentPath === '/contact' ? 'text-amber-600 font-bold border-b-2 border-amber-600' : 'text-stone-600 hover:text-stone-900'}`}
+                      className={`pb-0.5 font-medium whitespace-nowrap transition-colors ${currentPath === '/contact' ? 'text-maroon font-bold border-b-2 border-maroon' : 'text-stone-soft hover:text-stone-900'}`}
                     >
                       Contact
                     </motion.button>
@@ -267,46 +266,45 @@ export const Header: React.FC<HeaderProps> = ({
             )}
             {!(isMenuPage && isCustomer) && (
               <div className="relative flex-1">
-                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
+                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-stone-soft" />
                 <input
                   ref={inputRef}
                   type="text"
                   value={searchQuery || ''}
                   onChange={handleInputChange}
                   onFocus={openSearch}
-                  placeholder="Search dishes..."
-                  className="w-full bg-white text-stone-900 text-xs sm:text-sm pl-10 pr-10 py-2 sm:py-2.5 rounded-lg border border-stone-200 focus:outline-none focus:border-amber-500 placeholder:text-stone-400 transition-colors"
+                  placeholder="Search dishes…"
+                  className="w-full bg-white text-stone-900 text-xs sm:text-sm pl-10 pr-10 py-2 sm:py-2.5 rounded-lg border border-stone-soft focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/20 placeholder:text-stone-soft transition-colors"
                 />
                 {trimmedQuery && (
                   <button
                     type="button"
                     onClick={handleClear}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-soft hover:text-stone-900"
                     aria-label="Clear search"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 )}
-                {/* Live search dropdown */}
                 {isSearchOpen && trimmedQuery && (
                   <motion.div
                     initial={{ opacity: 0, y: -6 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
                     ref={dropdownRef}
-                    className="fixed z-50 mt-1 w-full max-w-xs rounded-xl border border-stone-200 bg-white shadow-2xl ring-1 ring-stone-900/5 overflow-hidden"
+                    className="fixed z-50 mt-1 w-full max-w-xs rounded-xl border border-stone-soft bg-white shadow-2xl ring-1 ring-stone-900/5 overflow-hidden"
                     style={{ top: anchor?.top ?? 0, left: anchor?.left ?? 0, width: anchor?.width ?? 0 }}
                   >
                     {menuLoading ? (
-                      <div className="px-3 py-2 flex items-center gap-2 text-xs text-stone-500">
-                        <div className="w-3 h-3 rounded-full border-2 border-stone-300 border-t-amber-600 animate-spin" />
+                      <div className="px-3 py-2 flex items-center gap-2 text-xs text-stone-soft">
+                        <div className="w-3 h-3 rounded-full border-2 border-stone-soft border-t-maroon animate-spin" />
                         <span>Searching dishes…</span>
                       </div>
                     ) : searchResults.length === 0 ? (
-                      <div className="px-3 py-2 text-xs text-stone-500">No dishes found</div>
+                      <div className="px-3 py-2 text-xs text-stone-soft">No dishes found</div>
                     ) : (
                       <>
-                        <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-400">
+                        <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-soft">
                           Matching dishes
                         </div>
                         {searchResults.map((item, idx) => {
@@ -320,38 +318,38 @@ export const Header: React.FC<HeaderProps> = ({
                               className={`
                                 w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors
                                 ${highlightedIndex === idx
-                                  ? 'bg-amber-50 text-stone-900'
-                                  : 'bg-white text-stone-700 hover:bg-stone-50'}
+                                  ? 'bg-gold/10 text-stone-900'
+                                  : 'bg-white text-stone-soft hover:bg-stone-soft/50'}
                               `}
                             >
                               {item.image ? (
                                 <img
                                   src={item.image}
                                   alt={item.name}
-                                  className="w-8 h-8 rounded-lg object-cover bg-stone-100"
+                                  className="w-8 h-8 rounded-lg object-cover bg-stone-soft/50"
                                   loading="lazy"
                                   onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
                                 />
                               ) : (
-                                <div className="w-8 h-8 rounded-lg bg-stone-100 flex items-center justify-center">
-                                  <UtensilsCrossed className="w-4 h-4 text-stone-400" />
+                                <div className="w-8 h-8 rounded-lg bg-stone-soft/50 flex items-center justify-center">
+                                  <UtensilsCrossed className="w-4 h-4 text-stone-soft" />
                                 </div>
                               )}
                               <div className="flex-1 min-w-0">
                                 <div className="text-sm font-medium text-stone-900 truncate">{item.name}</div>
-                                <div className="text-[10px] text-stone-500 truncate">
+                                <div className="text-[10px] text-stone-soft truncate">
                                   {catName} • {formatINR(item.price)}
                                 </div>
                               </div>
-                              <ChevronRight className="w-3 h-3 text-stone-400 flex-shrink-0" />
+                              <ChevronRight className="w-3 h-3 text-stone-soft flex-shrink-0" />
                             </motion.button>
                           );
                         })}
-                        <div className="border-t border-stone-100 bg-stone-50 px-3 py-2">
+                        <div className="border-t border-stone-soft bg-stone-soft/30 px-3 py-2">
                           <button
                             type="button"
                             onClick={(e) => { e.preventDefault(); e.stopPropagation(); closeSearch(); setSearchQuery(''); onNavigate('/menu'); }}
-                            className="w-full text-xs font-medium text-amber-600 hover:text-amber-700 py-1.5"
+                            className="w-full text-xs font-medium text-maroon hover:text-maroon/80 py-1.5"
                           >
                             View all results &rarr;
                           </button>
@@ -366,14 +364,14 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenLocation()}
-                className="flex items-center justify-center w-9 h-9 rounded-lg border border-amber-100 bg-white hover:bg-amber-50 text-amber-600 font-medium text-xs shadow-sm transition-all whitespace-nowrap"
+                className="flex items-center justify-center w-9 h-9 rounded-lg border border-gold/20 bg-white hover:bg-gold/50 text-maroon font-medium text-xs shadow-sm transition-all whitespace-nowrap"
                 aria-label="Restaurant location"
               >
                 <svg
                   viewBox="0 0 24 24"
                   className="w-5 h-5"
                   fill="none"
-                  stroke="#F59E0B"
+                  stroke="#7B2026"
                   strokeWidth="1.8"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -386,11 +384,10 @@ export const Header: React.FC<HeaderProps> = ({
             )}
           </div>
 
-          {/* Zone 3: Actions - SINGLE set for all screens */}
+          {/* Zone 3: Actions */}
           <div className="flex items-center gap-2 shrink-0">
             {isCustomer && (
               <>
-                {/* Hamburger - visible on ALL screens */}
                 <button
                   type="button"
                   onClick={() => {
@@ -400,41 +397,39 @@ export const Header: React.FC<HeaderProps> = ({
                       setMobileMenuOpen(true);
                     }
                   }}
-                  className="p-2.5 text-stone-600 hover:text-stone-900 rounded-md hover:bg-stone-100"
+                  className="p-2.5 text-stone-soft hover:text-stone-900 rounded-md hover:bg-stone-soft/50"
                   aria-label="Open navigation menu"
                 >
                   <MenuIcon className="w-5 h-5" />
                 </button>
 
-                {/* Wishlist icon */}
                 <motion.button
                   type="button"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => onOpenWishlist()}
-                  className="p-2.5 text-stone-600 hover:text-stone-900 rounded-md hover:bg-stone-100 transition-colors"
+                  className="p-2.5 text-stone-soft hover:text-stone-900 rounded-md hover:bg-stone-soft/50 transition-colors"
                   aria-label="Wishlist"
                 >
                   <Heart className="w-5 h-5" />
                 </motion.button>
 
-                {/* My Order button - SINGLE instance */}
                 <motion.button
                   type="button"
                   whileHover={{ scale: 1.02, y: -1 }}
                   whileTap={{ scale: 0.97 }}
-                  className="relative flex items-center gap-2 px-3.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white font-medium text-sm shadow-sm transition-colors whitespace-nowrap"
+                  className="relative flex items-center gap-2 px-3.5 py-2 rounded-lg bg-maroon hover:bg-maroon/90 active:bg-maroon/80 text-white font-medium text-sm shadow-sm shadow-maroon/20 transition-colors whitespace-nowrap"
                   onClick={() => onOpenCart()}
                 >
                   <ShoppingBag className="w-4 h-4" />
                   <span>My Order</span>
                   {cartCount > 0 && (
-                    <span className="px-1.5 py-0.5 rounded-full bg-white text-amber-700 font-bold text-xs tabular-nums">
+                    <span className="px-1.5 py-0.5 rounded-full bg-white text-maroon font-bold text-xs tabular-nums">
                       {cartCount}
                     </span>
                   )}
                   {cartTotal > 0 && (
-                    <span className="hidden lg:inline border-l border-amber-500/40 pl-2 font-semibold tabular-nums">
+                    <span className="hidden lg:inline border-l border-maroon/30 pl-2 font-semibold tabular-nums">
                       {formatINR(cartTotal)}
                     </span>
                   )}
@@ -444,7 +439,7 @@ export const Header: React.FC<HeaderProps> = ({
             {isStaff && isAuthenticated && (
               <button
                 onClick={onLogout}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-stone-300 text-stone-700 hover:bg-stone-50 text-xs font-semibold whitespace-nowrap"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-stone-soft text-stone-soft hover:bg-stone-soft/50 text-xs font-semibold whitespace-nowrap"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Sign Out</span>
@@ -472,20 +467,20 @@ export const Header: React.FC<HeaderProps> = ({
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-              className="fixed inset-y-0 left-0 z-50 w-[220px] max-w-[85vw] bg-[#FFF1E0] shadow-xl flex flex-col overflow-x-hidden"
+              className="fixed inset-y-0 left-0 z-50 w-[220px] max-w-[85vw] bg-white shadow-xl flex flex-col overflow-x-hidden border-r border-stone-soft"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-center justify-between p-4 border-b border-amber-200/70">
+              <div className="flex items-center justify-between p-4 border-b border-gold/20">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-lg bg-amber-500/15 text-amber-700 flex items-center justify-center font-bold text-xl shadow-sm">भ</div>
+                  <div className="w-10 h-10 rounded-xl bg-maroon text-white flex items-center justify-center font-bold text-xl shadow-sm shadow-maroon/30">भ</div>
                   <div className="flex flex-col leading-tight">
                     <span className="text-base font-bold tracking-tight font-serif text-stone-900">
-                      Bhojan<span className="text-amber-700 font-sans font-extrabold">QR</span>
+                      Bhojan<span className="text-gold font-sans font-extrabold">QR</span>
                     </span>
-                    <span className="text-[10px] font-medium text-stone-500 uppercase tracking-wider mt-0.5">Digital Menu</span>
+                    <span className="text-[10px] font-medium text-stone-soft uppercase tracking-wider mt-0.5">Digital Menu</span>
                   </div>
                 </div>
-                <button type="button" onClick={() => setMobileMenuOpen(false)} className="text-stone-500 hover:text-stone-800 p-1 rounded-md hover:bg-amber-100/70 transition-colors" aria-label="Close menu">
+                <button type="button" onClick={() => setMobileMenuOpen(false)} className="text-stone-soft hover:text-stone-900 p-1 rounded-md hover:bg-stone-soft/50 transition-colors" aria-label="Close menu">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -513,28 +508,28 @@ export const Header: React.FC<HeaderProps> = ({
                       }}
                       className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
                         link.match
-                          ? 'bg-amber-500 text-white font-semibold shadow-md'
-                          : 'text-stone-700 hover:bg-amber-100/70'
+                          ? 'bg-maroon/10 text-maroon font-bold border border-maroon/20 shadow-sm'
+                          : 'text-stone-soft hover:bg-stone-soft/50 hover:text-stone-900'
                       }`}
                     >
-                      <Icon className={`w-5 h-5 ${link.match ? 'text-white' : 'text-stone-600'}`} strokeWidth={1.8} />
+                      <Icon className={`w-5 h-5 ${link.match ? 'text-maroon' : 'text-stone-soft'}`} strokeWidth={1.8} />
                       <span>{link.label}</span>
                     </button>
                   );
                 })}
                 {isCustomer && (
-                  <div className="mt-4 pt-3 border-t border-amber-200/70 space-y-1">
+                  <div className="mt-4 pt-3 border-t border-gold/20 space-y-1">
                     <button
                       type="button"
                       onClick={() => { setMobileMenuOpen(false); onOpenWishlist?.(); }}
-                      className="w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium text-stone-700 hover:bg-amber-100/70 transition-colors"
+                      className="w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium text-stone-soft hover:bg-stone-soft/50 transition-colors"
                     >
                       Wishlist
                     </button>
                     <button
                       type="button"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium text-stone-700 hover:bg-amber-100/70 transition-colors"
+                      className="w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium text-stone-soft hover:bg-stone-soft/50 transition-colors"
                     >
                       Table {activeTable}
                     </button>

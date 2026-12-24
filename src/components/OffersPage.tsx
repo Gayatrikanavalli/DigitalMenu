@@ -88,10 +88,10 @@ const OfferCard: React.FC<{
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35 }}
-      className="relative group bg-white rounded-xl border border-stone-200/80 p-2.5 shadow-sm hover:shadow-md transition-shadow h-full flex flex-col"
+      className="relative group bg-white rounded-xl border border-stone-soft/80 p-2.5 shadow-sm hover:shadow-md transition-shadow h-full flex flex-col"
     >
       <div
-        className="bq-menu-img-wrapper relative cursor-pointer"
+        className="bq-menu-img-wrapper relative aspect-[16/9] cursor-pointer"
         onClick={() => onQuickView?.(item)}
         role={onQuickView ? 'button' : undefined}
         tabIndex={onQuickView ? 0 : undefined}
@@ -105,18 +105,18 @@ const OfferCard: React.FC<{
             loading="lazy"
           />
         ) : (
-          <div className="bq-menu-img flex items-center justify-center bg-gradient-to-br from-stone-100 to-stone-200 text-stone-400">
+          <div className="bq-menu-img flex items-center justify-center bg-stone-soft text-stone-soft">
             <span className="text-2xl">🍽️</span>
           </div>
         )}
 
-        <div className="absolute top-2 left-2 inline-flex items-center gap-1 bg-amber-500 text-white px-2.5 py-1 rounded-md text-[10px] sm:text-xs font-bold uppercase tracking-wide shadow-sm z-10">
+        <div className="absolute top-2 left-2 inline-flex items-center gap-1 bg-maroon text-white px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wide shadow-sm z-10">
           <Tag className="w-3 h-3" /> {discountPercentage}% OFF
         </div>
 
         {soldOut && (
-          <div className="absolute inset-0 bg-white/80 flex items-center justify-center backdrop-blur-sm">
-            <span className="text-xs font-bold text-stone-600 bg-stone-100 px-3 py-1 rounded-lg border border-stone-200">Sold Out</span>
+          <div className="absolute inset-0 bg-white/80 flex items-center justify-center backdrop-blur-sm rounded-xl">
+            <span className="text-xs font-bold text-stone-soft bg-white px-3 py-1 rounded-lg border border-stone-soft">Sold Out</span>
           </div>
         )}
 
@@ -124,16 +124,16 @@ const OfferCard: React.FC<{
           type="button"
           onClick={(e) => { e.stopPropagation(); onToggleWishlist(item.id); }}
           aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-          className="absolute top-2 right-2 bg-white/95 backdrop-blur p-2 rounded-full text-stone-600 hover:text-red-600 hover:bg-red-50 transition-all shadow-sm"
+          className="absolute top-2 right-2 bg-white/95 backdrop-blur p-2 rounded-full text-stone-soft hover:text-maroon hover:bg-maroon/5 transition-all shadow-sm"
         >
-          <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-red-600 text-red-600' : 'text-stone-400'}`} />
+          <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-gold text-gold' : 'text-stone-soft'}`} />
         </button>
       </div>
 
       <div className="mt-2.5 px-0.5 flex flex-col flex-1">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-amber-700/90 line-clamp-1">{categoryLabel}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-maroon line-clamp-1">{categoryLabel}</p>
         <h3
-          className={`text-stone-900 font-bold text-sm sm:text-[15px] leading-snug line-clamp-1 mt-0.5 group-hover:text-amber-700 transition-colors ${onQuickView ? 'cursor-pointer' : ''}`}
+          className={`text-stone-900 font-bold text-sm sm:text-[15px] leading-snug line-clamp-1 mt-0.5 group-hover:text-maroon transition-colors ${onQuickView ? 'cursor-pointer' : ''}`}
           onClick={() => onQuickView?.(item)}
           role={onQuickView ? 'button' : undefined}
           tabIndex={onQuickView ? 0 : undefined}
@@ -142,7 +142,7 @@ const OfferCard: React.FC<{
           {item.name}
         </h3>
 
-        <div className="flex items-center gap-2 text-xs text-stone-500 mt-1 flex-wrap">
+        <div className="flex items-center gap-2 text-xs text-stone-soft mt-1 flex-wrap">
           {item.foodType === 'veg' ? (
             <span className="inline-flex items-center gap-1 text-emerald-600 font-semibold text-[11px]">
               <span className="w-3 h-3 rounded-[2px] border border-emerald-600 flex items-center justify-center"><span className="w-1.5 h-1.5 rounded-full bg-emerald-600" /></span>
@@ -156,30 +156,30 @@ const OfferCard: React.FC<{
           )}
         </div>
 
-        <p className="mt-1 text-xs text-stone-500 leading-relaxed line-clamp-2 min-h-[2.2rem]">
+        <p className="mt-1 text-xs text-stone-soft leading-relaxed line-clamp-2 min-h-[2.2rem]">
           {item.description || 'Special discounted offer on this dish.'}
         </p>
 
         <div className="mt-auto pt-2.5 flex items-end justify-between gap-2">
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="line-through text-stone-400 text-xs tabular-nums">{formatINR(originalPrice)}</span>
-              <span className="text-amber-600 font-bold text-sm sm:text-base tabular-nums">{formatINR(discountedPrice)}</span>
+              <span className="line-through text-stone-soft text-xs tabular-nums">{formatINR(originalPrice)}</span>
+              <span className="text-maroon font-bold text-sm sm:text-base tabular-nums">{formatINR(discountedPrice)}</span>
             </div>
-            <span className="inline-block mt-0.5 text-[10px] font-bold text-red-700 bg-red-50 px-1.5 py-0.5 rounded">Save {formatINR(savings)}</span>
+            <span className="inline-block mt-0.5 text-[10px] font-bold text-red-600 bg-red-50 px-1.5 py-0.5 rounded">Save {formatINR(savings)}</span>
           </div>
 
           <div className="flex items-center gap-1.5 flex-shrink-0">
             {soldOut ? (
-              <span className="text-xs text-stone-500 font-medium px-2">Unavailable</span>
+              <span className="text-xs text-stone-soft font-medium px-2">Unavailable</span>
             ) : cartQuantity > 0 ? (
-              <div className="flex items-center gap-1.5 bg-amber-50 border border-amber-200/70 rounded-lg p-1">
-                <button onClick={() => onUpdateQuantity(item.id, cartQuantity - 1)} className="w-7 h-7 rounded-md bg-white hover:bg-stone-50 text-amber-700 flex items-center justify-center border border-amber-200/50" aria-label="Decrease quantity"><Minus className="w-3.5 h-3.5" /></button>
-                <span className="w-5 text-center text-xs font-bold text-amber-800 tabular-nums">{cartQuantity}</span>
-                <button onClick={() => onUpdateQuantity(item.id, cartQuantity + 1)} className="w-7 h-7 rounded-md bg-amber-600 hover:bg-amber-700 text-white flex items-center justify-center" aria-label="Increase quantity"><Plus className="w-3.5 h-3.5" /></button>
+              <div className="flex items-center gap-1.5 bg-gold/10 border border-gold/20 rounded-lg p-1">
+                <button onClick={() => onUpdateQuantity(item.id, cartQuantity - 1)} className="w-7 h-7 rounded-md bg-white hover:bg-stone-soft text-maroon flex items-center justify-center border border-gold/20" aria-label="Decrease quantity"><Minus className="w-3.5 h-3.5" /></button>
+                <span className="w-5 text-center text-xs font-bold text-maroon tabular-nums">{cartQuantity}</span>
+                <button onClick={() => onUpdateQuantity(item.id, cartQuantity + 1)} className="w-7 h-7 rounded-md bg-maroon hover:bg-maroon/90 text-white flex items-center justify-center" aria-label="Increase quantity"><Plus className="w-3.5 h-3.5" /></button>
               </div>
             ) : (
-              <button type="button" onClick={() => onAddToCart(item)} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white text-xs font-bold transition-colors shadow-sm">
+              <button type="button" onClick={() => onAddToCart(item)} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-maroon hover:bg-maroon/90 active:bg-maroon/80 text-white text-xs font-bold transition-colors shadow-sm">
                 <Plus className="w-3.5 h-3.5" /><span>Add</span>
               </button>
             )}
@@ -268,9 +268,9 @@ export const OffersPage: React.FC<OffersPageProps> = ({
         transition={{ delay: 0.05 + index * 0.03 }}
         type="button"
         onClick={onSelect}
-        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${isActive ? 'bg-[#FFF3E0] text-[#B45309] font-semibold shadow-sm' : 'text-stone-700 hover:bg-amber-100/70'}`}
+        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${isActive ? 'bg-maroon/10 text-maroon font-bold border border-maroon/20 shadow-sm' : 'text-stone-soft hover:bg-stone-soft/50'}`}
       >
-        <img src={CATEGORY_IMAGES[slug] || CATEGORY_IMAGES.all} alt={label} className="w-7 h-7 rounded-md object-cover flex-shrink-0 ring-1 ring-amber-200/70" loading="lazy" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = CATEGORY_IMAGES.all; }} />
+        <img src={CATEGORY_IMAGES[slug] || CATEGORY_IMAGES.all} alt={label} className="w-7 h-7 rounded-md object-cover flex-shrink-0 ring-1 ring-maroon/20/70" loading="lazy" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = CATEGORY_IMAGES.all; }} />
         <span className="truncate">{label}</span>
       </motion.button>
     );
@@ -278,12 +278,12 @@ export const OffersPage: React.FC<OffersPageProps> = ({
 
   const sidebarContent = (onSelectDone?: () => void) => (
     <>
-      <div className="p-5 border-b border-amber-200/70">
+      <div className="p-5 border-b border-gold/20">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-amber-500/15 text-amber-700 flex items-center justify-center font-bold text-xl shadow-sm">भ</div>
+          <div className="w-10 h-10 rounded-lg bg-maroon text-white flex items-center justify-center font-bold text-xl shadow-sm shadow-maroon/30">भ</div>
           <div className="flex flex-col leading-tight">
-            <span className="text-base font-bold tracking-tight font-serif text-stone-900">Bhojan<span className="text-amber-700 font-sans font-extrabold">QR</span></span>
-            <span className="text-[10px] font-medium text-stone-500 uppercase tracking-wider mt-0.5">Digital Menu</span>
+            <span className="text-base font-bold tracking-tight font-serif text-stone-900">Bhojan<span className="text-gold font-sans font-extrabold">QR</span></span>
+            <span className="text-[10px] font-medium text-stone-soft uppercase tracking-wider mt-0.5">Digital Menu</span>
           </div>
         </div>
       </div>
@@ -291,35 +291,40 @@ export const OffersPage: React.FC<OffersPageProps> = ({
         {categoryButton('all', 'All Offers', 0, () => { setSelectedCategory('all'); onSelectDone?.(); })}
         {sidebarCategories.map((cat, index) => categoryButton(cat.slug, cat.name, index + 1, () => { setSelectedCategory(cat.slug); onSelectDone?.(); }))}
       </nav>
-      <div className="p-4 border-t border-amber-200/70">
-        <button onClick={() => { onOpenTableModal(); onSelectDone?.(); }} className="w-full text-left px-2 py-2 text-xs text-stone-600 underline underline-offset-2 hover:text-stone-900 transition-colors">Change Table</button>
-        <p className="text-[10px] text-stone-500 mt-2">Order from your table</p>
+      <div className="p-4 border-t border-gold/20">
+        <button onClick={() => { onOpenTableModal(); onSelectDone?.(); }} className="w-full text-left px-2 py-2 text-xs text-stone-soft underline underline-offset-2 hover:text-stone-900 transition-colors">Change Table</button>
+        <p className="text-[10px] text-stone-soft mt-2">Order from your table</p>
       </div>
     </>
   );
 
   return (
-    <div className="min-h-screen bg-[#FBFBF9] text-stone-900 flex flex-col overflow-x-hidden">
-      <div className="bg-amber-50 border-b border-amber-100 px-4 sm:px-6 lg:px-8 py-3 text-xs">
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.45 }}
+      className="min-h-screen bg-white text-stone-900 flex flex-col overflow-x-hidden"
+    >
+      <div className="bg-gold/5 border-b border-stone-soft px-4 sm:px-6 lg:px-8 py-3 text-xs">
         <div className="w-full flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-600" />
             <span className="font-medium text-stone-800">Ordering directly for <strong className="text-stone-900">Table {activeTable}</strong></span>
           </div>
-          <button onClick={() => onOpenTableModal()} className="text-amber-600 underline hover:text-amber-800 font-bold">Change Table</button>
+          <button onClick={() => onOpenTableModal()} className="text-maroon underline hover:text-maroon/80 font-bold">Change Table</button>
         </div>
       </div>
 
       <div className="flex-1 flex min-h-0">
-        <aside className="w-[220px] flex-shrink-0 bg-[#FFF1E0] flex-col hidden lg:flex min-h-full">{sidebarContent()}</aside>
+        <aside className="w-[220px] flex-shrink-0 bg-gold/10 flex-col hidden lg:flex min-h-full">{sidebarContent()}</aside>
 
         <AnimatePresence>
           {mobileSidebarOpen && (
             <>
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className="fixed inset-0 z-40 bg-stone-900/40 lg:hidden" onClick={() => setMobileSidebarOpen(false)} aria-hidden="true" />
-              <motion.aside initial={{ x: -220 }} animate={{ x: 0 }} exit={{ x: -220 }} transition={{ type: 'spring', stiffness: 300, damping: 30 }} className="fixed inset-y-0 left-0 z-50 w-[220px] bg-[#FFF1E0] shadow-xl lg:hidden flex flex-col" onClick={(e) => e.stopPropagation()}>
+              <motion.aside initial={{ x: -220 }} animate={{ x: 0 }} exit={{ x: -220 }} transition={{ type: 'spring', stiffness: 300, damping: 30 }} className="fixed inset-y-0 left-0 z-50 w-[220px] bg-gold/10 shadow-xl lg:hidden flex flex-col" onClick={(e) => e.stopPropagation()}>
                 <div className="absolute top-3 right-3">
-                  <button type="button" onClick={() => setMobileSidebarOpen(false)} className="text-stone-500 hover:text-stone-800 p-1 rounded-md hover:bg-amber-100/70" aria-label="Close"><X className="w-5 h-5" /></button>
+                  <button type="button" onClick={() => setMobileSidebarOpen(false)} className="text-stone-soft hover:text-stone-900 p-1 rounded-md hover:bg-gold/50" aria-label="Close"><X className="w-5 h-5" /></button>
                 </div>
                 {sidebarContent(() => setMobileSidebarOpen(false))}
               </motion.aside>
@@ -327,39 +332,39 @@ export const OffersPage: React.FC<OffersPageProps> = ({
           )}
         </AnimatePresence>
 
-        <main className="flex-1 min-w-0 overflow-y-auto bg-[#FBFBF9]">
+        <main className="flex-1 min-w-0 overflow-y-auto bg-white">
           <div className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
             <div className="w-full">
               <div className="flex items-center gap-3 mb-6 lg:hidden">
-                <button type="button" onClick={() => setMobileSidebarOpen(true)} className="p-2 -ml-2 text-stone-600 hover:text-stone-900 rounded-md hover:bg-stone-100" aria-label="Open categories"><MenuIcon className="w-5 h-5" /></button>
-                <span className="text-sm font-semibold text-stone-700">Categories</span>
+                <button type="button" onClick={() => setMobileSidebarOpen(true)} className="p-2 -ml-2 text-stone-soft hover:text-stone-900 rounded-md hover:bg-stone-soft/50" aria-label="Open categories"><MenuIcon className="w-5 h-5" /></button>
+                <span className="text-sm font-semibold text-stone-soft">Categories</span>
               </div>
 
               <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between mb-6">
                 <div>
-                  <button type="button" onClick={() => onNavigate('/')} className="flex items-center gap-2 text-amber-600 font-bold text-sm hover:text-amber-700 transition-colors"><ChevronLeft className="w-4 h-4" />Back to Home</button>
+                  <button type="button" onClick={() => onNavigate('/')} className="flex items-center gap-2 text-maroon font-bold text-sm hover:text-maroon/80 transition-colors"><ChevronLeft className="w-4 h-4" />Back to Home</button>
                   <h1 className="mt-2 text-2xl sm:text-3xl font-bold font-serif text-stone-900">Special Offers</h1>
-                  <p className="text-sm text-stone-500 mt-0.5">Discounted dishes from across our menu</p>
+                  <p className="text-sm text-stone-soft mt-0.5">Discounted dishes from across our menu</p>
                 </div>
                 <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 flex-wrap">
                   <div className="relative flex-1 sm:max-w-[320px] min-w-[200px]">
-                    <SearchIcon className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
-                    <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search offers..." className="w-full bg-white text-stone-900 text-sm pl-10 pr-4 py-2 rounded-lg border border-stone-200 focus:outline-none focus:border-amber-500 placeholder:text-stone-400" />
+                    <SearchIcon className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-stone-soft" />
+                    <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search offers..." className="w-full bg-white text-stone-900 text-sm pl-10 pr-4 py-2 rounded-lg border border-stone-soft focus:outline-none focus:border-maroon focus:ring-2 focus:ring-maroon/20 placeholder:text-stone-soft" />
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 p-1 bg-stone-50 rounded-lg border border-stone-200 shrink-0">
-                    <button onClick={() => setSortBy('newest')} className={`px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors ${sortBy === 'newest' ? 'bg-white text-stone-900 border border-stone-200 shadow-xs' : 'text-stone-500 hover:text-stone-900'}`}>Newest</button>
-                    <button onClick={() => setSortBy('price-low')} className={`px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors ${sortBy === 'price-low' ? 'bg-white text-stone-900 border border-stone-200 shadow-xs' : 'text-stone-500 hover:text-stone-900'}`}>Price: Low → High</button>
-                    <button onClick={() => setSortBy('price-high')} className={`px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors ${sortBy === 'price-high' ? 'bg-white text-stone-900 border border-stone-200 shadow-xs' : 'text-stone-500 hover:text-stone-900'}`}>Price: High → Low</button>
+                  <div className="flex flex-wrap items-center gap-2 p-1 bg-stone-soft/30 rounded-lg border border-stone-soft shrink-0">
+                    <button onClick={() => setSortBy('newest')} className={`px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors ${sortBy === 'newest' ? 'bg-white text-stone-900 border border-stone-soft shadow-xs' : 'text-stone-soft hover:text-stone-900'}`}>Newest</button>
+                    <button onClick={() => setSortBy('price-low')} className={`px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors ${sortBy === 'price-low' ? 'bg-white text-stone-900 border border-stone-soft shadow-xs' : 'text-stone-soft hover:text-stone-900'}`}>Price: Low → High</button>
+                    <button onClick={() => setSortBy('price-high')} className={`px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors ${sortBy === 'price-high' ? 'bg-white text-stone-900 border border-stone-soft shadow-xs' : 'text-stone-soft hover:text-stone-900'}`}>Price: High → Low</button>
                   </div>
-                  <span className="text-xs font-medium text-stone-600 bg-stone-100 px-3 py-1.5 rounded-full self-start sm:self-auto">{sortedItems.length} offer{sortedItems.length !== 1 ? 's' : ''}</span>
+                  <span className="text-xs font-medium text-stone-soft bg-stone-soft px-3 py-1.5 rounded-full self-start sm:self-auto">{sortedItems.length} offer{sortedItems.length !== 1 ? 's' : ''}</span>
                 </div>
               </div>
 
               {sortedItems.length === 0 ? (
-                <div className="text-center py-20 bg-white rounded-2xl border border-stone-200 shadow-sm">
-                  <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-amber-50 text-amber-500 flex items-center justify-center"><Tag className="w-8 h-8" /></div>
+                <div className="text-center py-20 bg-white rounded-2xl border border-stone-soft shadow-sm">
+                  <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-maroon/10 text-maroon flex items-center justify-center"><Tag className="w-8 h-8" /></div>
                   <h3 className="text-base font-bold text-stone-900 mb-2">No active offers</h3>
-                  <p className="text-sm text-stone-500 max-w-sm mx-auto">
+                  <p className="text-sm text-stone-soft max-w-sm mx-auto">
                     {activeOffers.length === 0
                       ? 'No offers are currently configured. Add a discount and activate an offer for any dish in the admin dashboard.'
                       : 'No offers match the selected category or search. Try a different filter.'}
@@ -390,8 +395,6 @@ export const OffersPage: React.FC<OffersPageProps> = ({
       </div>
 
       <Footer categories={categories} onNavigate={onNavigate} />
-    </div>
+    </motion.div>
   );
 };
-
-

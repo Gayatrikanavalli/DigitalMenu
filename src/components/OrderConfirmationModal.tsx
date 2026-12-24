@@ -88,7 +88,7 @@ export const OrderConfirmationModal: React.FC<OrderConfirmationModalProps> = ({
                       isPast
                         ? 'bg-emerald-600 text-white'
                         : isCurrent
-                        ? 'bg-amber-600 text-white ring-4 ring-amber-100'
+                        ? 'bg-maroon text-white ring-4 ring-maroon/20'
                         : 'bg-stone-100 text-stone-400 border border-stone-200'
                     }`}
                   >
@@ -163,14 +163,14 @@ export const OrderConfirmationModal: React.FC<OrderConfirmationModalProps> = ({
               onClick={onViewKitchen}
               className="flex-1 py-2.5 px-3 rounded-lg border border-stone-300 text-stone-700 hover:bg-stone-50 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
             >
-              <ChefHat className="w-4 h-4 text-amber-600" />
+                  <ChefHat className="w-4 h-4 text-maroon" />
               <span>Open Kitchen Display (Staff)</span>
             </button>
           )}
 
           <button
             onClick={onClose}
-            className="flex-1 py-2.5 px-4 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-xs transition-colors text-center"
+            className="flex-1 py-2.5 px-4 rounded-lg bg-maroon hover:bg-maroon/90 text-white text-xs font-bold shadow-xs transition-colors text-center"
           >
             Order More Food
           </button>
