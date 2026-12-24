@@ -103,7 +103,7 @@ const DiscountOfferCard: React.FC<DiscountOfferCardProps> = ({
             <motion.img
               src={item.image}
               alt={item.name}
-              className="bq-food-img"
+              className="bq-food-img w-full h-full object-cover"
               loading="lazy"
               whileHover={{ scale: 1.05 }}
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
@@ -326,17 +326,17 @@ export const HomePage: React.FC<HomePageProps> = ({
       >
         <div className="relative aspect-[16/9] overflow-hidden rounded-xl bg-stone-soft/30">
           {dish.image ? (
-              <motion.img
-                src={dish.image}
-                alt={dish.name}
-                className="bq-food-img"
-                loading="lazy"
-                whileHover={{ scale: 1.05 }}
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                onError={(e) => {
-                  (e.target as HTMLImageElement).src = '/src/assets/images/bhojan_dum_biryani_1792839056384.jpg';
-                }}
-              />
+                <motion.img
+                  src={dish.image}
+                  alt={dish.name}
+                  className="bq-food-img w-full h-full object-cover"
+                  loading="lazy"
+                  whileHover={{ scale: 1.05 }}
+                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src = '/src/assets/images/bhojan_dum_biryani_1792839056384.jpg';
+                  }}
+                />
           ) : (
             <div className="w-full h-full rounded-xl bg-stone-soft/30 flex items-center justify-center text-stone-soft">
               <span className="text-2xl">🍽️</span>
@@ -535,11 +535,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                     className="flex-shrink-0 flex flex-col items-center w-24 sm:w-28 snap-start focus:outline-none group"
                   >
                     <motion.div
-                      className="flex items-center justify-center bg-white"
+                      className="flex items-center justify-center bg-white group-hover:border-gold/50 transition-colors"
                       style={{ width: '100px', height: '100px', borderRadius: '50%', overflow: 'hidden', border: '2px solid', borderColor: 'transparent' }}
                       whileHover={{ scale: 1.06 }}
                       transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                      className="group-hover:border-gold/50 transition-colors"
                     >
                       <MindDishImage src={cat.image} alt={cat.label} />
                     </motion.div>

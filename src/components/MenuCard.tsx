@@ -53,7 +53,7 @@ export const MenuCard: React.FC<MenuCardProps> = ({
               img.style.display = 'none';
               img.parentElement?.querySelector('.bq-menu-img-fallback')?.classList.remove('hidden');
             }}
-            className="bq-menu-img"
+            className="bq-menu-img w-full h-full object-cover"
             loading="eager"
             decoding="async"
             whileHover={{ scale: 1.04 }}

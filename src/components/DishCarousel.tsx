@@ -82,7 +82,7 @@ export const DishCarousel: React.FC<DishCarouselProps> = ({ dishes, onAddToCart 
                     <motion.img
                       src={dish.image}
                       alt={dish.name}
-                      className="bq-food-img"
+                      className="bq-food-img w-full h-full object-cover"
                       loading="lazy"
                       whileHover={reduced ? {} : { scale: 1.08 }}
                       transition={{ duration: 0.35, ease: 'easeOut' }}

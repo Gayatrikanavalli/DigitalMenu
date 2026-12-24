@@ -33,7 +33,7 @@ const Card: React.FC<CardProps> = ({
           <img
             src={dish.image}
             alt={dish.name}
-            className="bq-food-img"
+            className="bq-food-img w-full h-full object-cover"
             loading="lazy"
           />
         ) : (
