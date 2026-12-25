@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, AlertCircle, Eye, EyeOff, Lock, User, UtensilsCrossed } from 'lucide-react';
+import { ArrowLeft, ArrowRight, AlertCircle, Eye, EyeOff, Lock, User, UtensilsCrossed } from 'lucide-react';
 
 export type LoginIntended = 'admin' | 'kitchen';
 
