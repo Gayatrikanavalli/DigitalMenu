@@ -28,6 +28,7 @@ import {
   saveCategories,
   saveTables,
   formatINR,
+  getEffectivePrice,
   resetDemoData,
   toggleMenuItemAvailability,
   clearCachedData,
@@ -376,7 +377,7 @@ export default function App() {
   }, [orders, isAuthenticated, isStaffView]);
 
   const cartCount = useMemo(() => cart.reduce((s, i) => s + i.quantity, 0), [cart]);
-  const cartTotal = useMemo(() => cart.reduce((s, i) => s + i.menuItem.price * i.quantity, 0), [cart]);
+  const cartTotal = useMemo(() => cart.reduce((s, i) => s + getEffectivePrice(i.menuItem) * i.quantity, 0), [cart]);
 
   const handleAddToCart = (item: MenuItem) => {
     if (item.isActive === false || item.isAvailable === false || item.isDeleted) return;
@@ -593,9 +594,9 @@ export default function App() {
                   initialDrawerOpen={categoryDrawerOpen}
                   initialCategory={menuCategory}
                 />
-              ) : path.startsWith('/menu/') ? (
+              ) : (path.startsWith('/menu/') || path.startsWith('/dish/')) ? (
                 <ProductDetailsPage
-                  productId={path.replace('/menu/', '').split('/')[0]}
+                  productId={path.startsWith('/dish/') ? path.replace('/dish/', '').split('/')[0] : path.replace('/menu/', '').split('/')[0]}
                   menuItems={menuItems}
                   categories={categories}
                   cart={cart}
@@ -604,6 +605,7 @@ export default function App() {
                   onUpdateQuantity={handleUpdateQuantity}
                   onToggleWishlist={toggleWishlist}
                   onNavigate={navigate}
+                  onOpenCart={() => setIsCartOpen(true)}
                 />
               ) : path === ROUTES.offers ? (
                 <OffersPage

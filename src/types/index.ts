@@ -30,6 +30,7 @@ export interface MenuItem {
   rating?: number;
   reviewCount?: number;
   discountPercentage?: number;
+  discountAmount?: number;
   offerActive?: boolean;
   offerStartDate?: string | null;
   offerEndDate?: string | null;

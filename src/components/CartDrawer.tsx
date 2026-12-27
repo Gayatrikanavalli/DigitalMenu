@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { X, Plus, Minus, Trash2, ArrowRight, Utensils, QrCode } from 'lucide-react';
 import { CartItem, Order } from '../types';
-import { formatINR } from '../lib/storage';
+import { formatINR, getEffectivePrice } from '../lib/storage';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -46,7 +46,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   if (!isOpen) return null;
 
   const subtotal = cartItems.reduce(
-    (sum, item) => sum + item.menuItem.price * item.quantity,
+    (sum, item) => sum + getEffectivePrice(item.menuItem) * item.quantity,
     0
   );
   const hasUnavailableItems = cartItems.some(
@@ -236,7 +236,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                           </h4>
                         </div>
                         <div className="mt-1 text-xs tabular-nums text-stone-soft">
-                          {formatINR(menuItem.price)} each
+                          {formatINR(getEffectivePrice(menuItem))} each
+                          {getEffectivePrice(menuItem) < menuItem.price && (
+                            <span className="ml-1.5 line-through text-stone-soft/70">{formatINR(menuItem.price)}</span>
+                          )}
                         </div>
                       </div>
 
@@ -266,7 +269,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
                         <div className="min-w-[4rem] shrink-0 text-right">
                           <span className="text-sm font-bold tabular-nums text-stone-900">
-                            {formatINR(menuItem.price * quantity)}
+                            {formatINR(getEffectivePrice(menuItem) * quantity)}
                           </span>
                         </div>
                       </div>

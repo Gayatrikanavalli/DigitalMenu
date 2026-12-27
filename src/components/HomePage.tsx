@@ -1,10 +1,11 @@
-﻿import React, { useRef, useMemo, useState, useEffect, useCallback } from 'react';
+import React, { useRef, useMemo, useState, useEffect, useCallback } from 'react';
 import { Footer } from './Footer';
+import { DishCard } from './DishCard';
 import { motion } from 'framer-motion';
-import { ArrowRight, Heart, ChevronLeft, ChevronRight, UtensilsCrossed, QrCode, Plus, Minus } from 'lucide-react';
+import { ArrowRight, Heart, ChevronLeft, ChevronRight, UtensilsCrossed, QrCode, Pause, Play, Search } from 'lucide-react';
 import { MenuItem, Category } from '../types';
-import { formatINR } from '../lib/storage';
 import { HERO_IMAGE } from '../lib/initialData';
+import { getEffectivePrice, hasActiveOffer } from '../lib/storage';
 
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
@@ -19,7 +20,67 @@ const staggerFast = {
   visible: { transition: { staggerChildren: 0.05 } },
 };
 
-// Separate plated-food assets for "What's on your mind?" carousel only (not menu product images)
+const contentVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { duration: 0.6 },
+  },
+};
+
+const lineVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: (i = 0) => ({
+    opacity: 1,
+    y: 0,
+    transition: { delay: i * 0.14, duration: 0.5, ease: [0.22, 1, 0.36, 1] },
+  }),
+};
+
+const HERO_SLIDES: Array<{
+  id: string;
+  image: string;
+  tag: string;
+  titleMain: string;
+  titleOrange: string;
+  line: string;
+}> = [
+  {
+    id: 'slide-1',
+    image: '/src/assets/images/bhojan_hero_spread_1792839055418.jpg',
+    tag: 'Signature Dum Biryani',
+    titleMain: 'Royal Flavors, Served to ',
+    titleOrange: 'Your Table',
+    line: 'Aged Basmati rice, whole spices, and royal recipes passed down through generations.',
+  },
+  {
+    id: 'slide-2',
+    image: '/src/assets/images/bhojan_dum_biryani_1792839056384.jpg',
+    tag: 'Dum Biryani',
+    titleMain: 'Slow-Cooked Dum Biryani, Layered with ',
+    titleOrange: 'Saffron',
+    line: 'Slow-cooked dum biryani layered with saffron, ghee, and whole spices.',
+  },
+  {
+    id: 'slide-3',
+    image: '/src/assets/images/bhojan_paneer_tikka_1792839057209.jpg',
+    tag: 'Tandoor Specials',
+    titleMain: 'Sizzling Tandoori, Straight from the ',
+    titleOrange: 'Fire',
+    line: 'Marinated in house-blended spices and cooked in our clay tandoor.',
+  },
+  {
+    id: 'slide-4',
+    image: '/src/assets/images/bhojan_commons_rasmalai.jpg',
+    tag: 'Sweet Endings',
+    titleMain: 'Sweet Endings, Chilled ',
+    titleOrange: 'Rasmalai',
+    line: 'Soft cheese dumplings soaked in chilled, creamy sweetened milk with cardamom.',
+  },
+];
+
+
+
 const MIND_CAROUSEL_IMAGES: Record<string, string> = {
   biryani: 'https://images.unsplash.com/photo-1589302168068-964664d93dc0?q=80&w=400&auto=format&fit=crop',
   starters: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?q=80&w=400&auto=format&fit=crop',
@@ -38,7 +99,6 @@ const MIND_CAROUSEL_IMAGES: Record<string, string> = {
   pizza: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?q=80&w=400&auto=format&fit=crop',
 };
 
-// Short display labels for "What's on your mind?" (DB category names/slugs unchanged)
 const MIND_DISPLAY_LABELS: Record<string, string> = {
   biryani: 'Biryani',
   starters: 'Samosa',
@@ -72,143 +132,6 @@ interface HomePageProps {
   onOpenWishlist: () => void;
 }
 
-interface DiscountOfferCardProps {
-  item: MenuItem;
-  discountPercentage: number;
-  cartQuantity: number;
-  onAddToCart: (item: MenuItem) => void;
-  onUpdateQuantity: (itemId: string, newQty: number) => void;
-  isWishlisted: boolean;
-  onToggleWishlist: (id: string) => void;
-}
-
-const DiscountOfferCard: React.FC<DiscountOfferCardProps> = ({
-  item,
-  discountPercentage,
-  cartQuantity,
-  onAddToCart,
-  onUpdateQuantity,
-  isWishlisted,
-  onToggleWishlist,
-}) => {
-  const originalPrice = item.price;
-  const discountAmount = Math.round((originalPrice * discountPercentage) / 100);
-  const discountedPrice = originalPrice - discountAmount;
-  const savings = Math.round((discountPercentage / 100) * originalPrice);
-
-  return (
-      <div className="group relative">
-        <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl bg-stone-soft/30">
-        {item.image ? (
-            <motion.img
-              src={item.image}
-              alt={item.name}
-              className="bq-food-img w-full h-full object-cover"
-              loading="lazy"
-              whileHover={{ scale: 1.05 }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            />
-        ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center p-4 bg-stone-soft text-stone-soft">
-            <span className="text-2xl">🍽️</span>
-          </div>
-        )}
-
-        <div className="absolute top-2 left-2 bg-maroon text-white px-2 py-1 rounded text-[10px] font-bold uppercase tracking-tighter shadow-sm">
-          {discountPercentage}% OFF
-        </div>
-
-        {(!item.isAvailable || item.isActive === false) && (
-          <div className="absolute inset-0 bg-white/80 flex items-center justify-center backdrop-blur-sm">
-            <span className="text-xs font-bold text-stone-soft bg-stone-soft px-3 py-1 rounded-lg border border-stone-soft">
-              Sold Out
-            </span>
-          </div>
-        )}
-      </div>
-
-      <div className="mt-3">
-        <h3 className="text-stone-900 font-bold text-base leading-snug line-clamp-1">{item.name}</h3>
-
-        <div className="flex items-center gap-2 text-xs text-stone-soft mt-1 flex-wrap">
-          {item.foodType === 'veg' ? (
-            <span className="inline-flex items-center gap-1 text-emerald-600 font-semibold text-[11px]">
-              <span className="w-3 h-3 rounded-[2px] border border-emerald-600 flex items-center justify-center">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-              </span>
-              Veg
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1 text-red-600 font-semibold text-[11px]">
-              <span className="w-3 h-3 rounded-[2px] border border-red-600 flex items-center justify-center">
-                <span className="w-0 h-0 border-l-[3px] border-l-transparent border-r-[3px] border-r-transparent border-b-[5px] border-b-red-600" />
-              </span>
-              Non-Veg
-            </span>
-          )}
-        </div>
-
-        <div className="mt-2 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-1">
-            <span className="line-through text-stone-soft text-xs">{formatINR(originalPrice)}</span>
-            <span className="text-maroon font-bold text-sm tabular-nums">{formatINR(discountedPrice)}</span>
-            <span className="text-[10px] font-bold text-red-600 bg-red-50 px-1.5 py-0.5 rounded">Save ₹{savings}</span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <motion.button
-              type="button"
-              onClick={() => onToggleWishlist(item.id)}
-              aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-              whileHover={{ scale: 1.08 }}
-              whileTap={{ scale: 0.9 }}
-              animate={isWishlisted ? { scale: [1, 1.25, 1] } : { scale: 1 }}
-              transition={{ duration: 0.25 }}
-              className="w-8 h-8 rounded-lg border border-stone-soft bg-white flex items-center justify-center hover:border-gold hover:text-gold transition-colors"
-            >
-              <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-gold text-gold' : 'text-stone-soft'}`} />
-            </motion.button>
-
-            {!item.isAvailable || item.isActive === false ? (
-              <span className="text-xs text-stone-soft font-medium">Unavailable</span>
-            ) : cartQuantity > 0 ? (
-              <div className="flex items-center gap-2 bg-gold/10 border border-gold/20 rounded-lg p-1">
-                <motion.button
-                  onClick={() => onUpdateQuantity(item.id, cartQuantity - 1)}
-                  whileTap={{ scale: 0.9 }}
-                  className="w-7 h-7 rounded-md bg-white hover:bg-stone-soft text-maroon flex items-center justify-center font-bold text-sm transition-colors border border-gold/20"
-                  aria-label="Decrease quantity"
-                >
-                  <Minus className="w-3.5 h-3.5" />
-                </motion.button>
-                <span className="w-6 text-center text-xs font-bold text-maroon tabular-nums">{cartQuantity}</span>
-                <motion.button
-                  onClick={() => onUpdateQuantity(item.id, cartQuantity + 1)}
-                  whileTap={{ scale: 0.9 }}
-                  className="w-7 h-7 rounded-md bg-maroon hover:bg-maroon/90 text-white flex items-center justify-center font-bold text-sm transition-colors"
-                  aria-label="Increase quantity"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                </motion.button>
-              </div>
-            ) : (
-              <motion.button
-                onClick={() => onAddToCart(item)}
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.96 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-maroon hover:bg-maroon/90 active:bg-maroon/80 text-white text-xs font-bold transition-colors shadow-sm"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Add</span>
-              </motion.button>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
-
 const MindDishImage: React.FC<{ src?: string; alt: string }> = ({ src, alt }) => {
   const [failed, setFailed] = useState(false);
   if (!src || failed) {
@@ -235,6 +158,153 @@ const MindDishImage: React.FC<{ src?: string; alt: string }> = ({ src, alt }) =>
   );
 };
 
+const HeroCarousel: React.FC<{ activeTable: string; onOpenTableModal: () => void; onNavigate: (view: string) => void }> = ({
+  activeTable,
+  onOpenTableModal,
+  onNavigate,
+}) => {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const intervalRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (isPaused) return;
+    intervalRef.current = window.setInterval(() => {
+      setActiveIndex((p) => (p + 1) % HERO_SLIDES.length);
+    }, 5000);
+    return () => {
+      if (intervalRef.current) window.clearInterval(intervalRef.current);
+    };
+  }, [isPaused]);
+
+  useEffect(() => {
+    if (isPaused) return;
+    let start = Date.now();
+    let raf: number;
+    const tick = () => {
+      const elapsed = Date.now() - start;
+      const p = Math.min((elapsed % 5000) / 5000, 1);
+      setProgress(p);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [isPaused]);
+
+  const goTo = (index: number) => {
+    setActiveIndex(index);
+    setProgress(0);
+    if (intervalRef.current) window.clearInterval(intervalRef.current);
+    intervalRef.current = window.setInterval(() => {
+      setActiveIndex((p) => (p + 1) % HERO_SLIDES.length);
+    }, 5000);
+  };
+
+  return (
+    <section className="w-full pt-4 sm:pt-6">
+      <div className="bq-hero-banner">
+        {HERO_SLIDES.map((slide, i) => (
+          <motion.div
+            key={slide.id}
+            className={`bq-hero-slide ${i === activeIndex ? 'active' : ''} absolute inset-0 w-full h-full`}
+            animate={{ opacity: i === activeIndex ? 1 : 0 }}
+            transition={{ duration: 0.9 }}
+          >
+            <motion.div
+              animate={{ scale: [1, 1.04, 1] }}
+              transition={{ duration: 14, repeat: Infinity, ease: 'linear' }}
+              className="w-full h-full"
+            >
+              <img src={slide.image} alt={slide.tag} className="w-full h-full object-cover" loading="lazy" />
+            </motion.div>
+            <div className="bq-hero-gradient" />
+            <motion.div
+              key={`${slide.id}-${activeIndex}`}
+              variants={contentVariants}
+              initial="hidden"
+              animate={i === activeIndex ? 'visible' : 'hidden'}
+              className="bq-hero-content-wrap"
+            >
+              <div className="bq-hero-text">
+                <motion.div variants={lineVariants} custom={0} initial="hidden" animate="visible" className="bq-hero-tag">
+                  {slide.tag}
+                </motion.div>
+                <motion.h1 variants={lineVariants} custom={1} initial="hidden" animate="visible" className="bq-hero-title">
+                  {slide.titleMain}<span className="bq-hero-word">{slide.titleOrange}</span>
+                </motion.h1>
+                <motion.p variants={lineVariants} custom={2} initial="hidden" animate="visible" className="bq-hero-line">
+                  {slide.line}
+                </motion.p>
+                <div className="bq-hero-actions">
+                  <motion.button
+                    type="button"
+                    onClick={() => onNavigate('menu')}
+                    whileHover={{ scale: 1.03, y: -2 }}
+                    whileTap={{ scale: 0.97 }}
+                    className="bq-hero-btn-explore"
+                  >
+                    Explore Menu <ArrowRight className="w-4 h-4" />
+                  </motion.button>
+                  <motion.button
+                    type="button"
+                    onClick={() => onNavigate('menu')}
+                    whileHover={{ scale: 1.03, y: -2 }}
+                    whileTap={{ scale: 0.97 }}
+                    className="bq-hero-btn-order"
+                  >
+                    Order Now <ArrowRight className="w-4 h-4" />
+                  </motion.button>
+                </div>
+                <div className="bq-hero-table">
+                  <motion.button
+                    type="button"
+                    onClick={onOpenTableModal}
+                    whileHover={{ scale: 1.02 }}
+                    className="bq-hero-table-btn"
+                  >
+                    <QrCode className="w-4 h-4 text-gold" />
+                    <span className="font-semibold text-white">Table <span className="text-gold">{activeTable}</span></span>
+                    <span className="text-white/70">·</span>
+                    <span className="text-gold font-semibold">Scan QR / Change Table</span>
+                  </motion.button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        ))}
+        <div className="bq-hero-nav">
+          <button type="button" onClick={() => goTo((activeIndex - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)} aria-label="Previous slide">
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+          <button type="button" onClick={() => goTo((activeIndex + 1) % HERO_SLIDES.length)} aria-label="Next slide">
+            <ChevronRight className="w-5 h-5" />
+          </button>
+        </div>
+        <div className="bq-hero-dots">
+          {HERO_SLIDES.map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={() => goTo(i)}
+              className={`bq-hero-dot ${i === activeIndex ? 'active' : ''}`}
+              aria-label={`Slide ${i + 1}`}
+            />
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={() => setIsPaused((p) => !p)}
+          aria-label={isPaused ? 'Resume autoplay' : 'Pause autoplay'}
+          className="bq-hero-pause"
+        >
+          {isPaused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
+        </button>
+      </div>
+    </section>
+  );
+};
+
 export const HomePage: React.FC<HomePageProps> = ({
   categories,
   menuItems,
@@ -254,6 +324,27 @@ export const HomePage: React.FC<HomePageProps> = ({
 
   const [mindCanScrollLeft, setMindCanScrollLeft] = useState(false);
   const [mindCanScrollRight, setMindCanScrollRight] = useState(false);
+  const [activeFilter, setActiveFilter] = useState<'all' | 'offers' | 'veg' | 'nonveg' | '199' | 'quick'>('all');
+  const [visibleFilterCount, setVisibleFilterCount] = useState(8);
+  const [mindPaused, setMindPaused] = useState(false);
+  const [mindInteracting, setMindInteracting] = useState(false);
+  const [mindSelected, setMindSelected] = useState<string | null>(null);
+  const [isHeroSearchFocused, setIsHeroSearchFocused] = useState(false);
+  const [heroSearchQuery, setHeroSearchQuery] = useState('');
+  const [heroPlaceholder, setHeroPlaceholder] = useState('Search Biryani…');
+  const heroPlaceholders = ['Search Biryani…', 'Search Dosa…', 'Search Paneer…', 'Search Tikka…'];
+  const heroPlaceholderRef = useRef(0);
+
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      heroPlaceholderRef.current = (heroPlaceholderRef.current + 1) % heroPlaceholders.length;
+      setHeroPlaceholder(heroPlaceholders[heroPlaceholderRef.current]);
+    }, 4000);
+    return () => window.clearInterval(interval);
+  }, []);
+  const mindAutoRef = useRef<number | null>(null);
+  const mindResumeTimeout = useRef<number | null>(null);
+  const mindLastTs = useRef<number | null>(null);
 
   const updateMindScrollState = useCallback(() => {
     const el = mindRef.current;
@@ -288,20 +379,94 @@ export const HomePage: React.FC<HomePageProps> = ({
     };
   }, [mindCategories, updateMindScrollState]);
 
+  useEffect(() => {
+    const el = mindRef.current;
+    if (!el) return;
+    const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return;
+    const step = (ts: number) => {
+      if (!mindLastTs.current) mindLastTs.current = ts;
+      const dt = Math.min(ts - mindLastTs.current, 48);
+      mindLastTs.current = ts;
+      const canAuto = !mindPaused && !mindInteracting && !mindSelected;
+      if (canAuto) {
+        const max = el.scrollWidth - el.clientWidth;
+        const half = el.scrollWidth / 2;
+        if (max > 2 && half > 0) {
+          const next = el.scrollLeft + (dt * 0.04); // ~40px/sec
+          if (next >= half) el.scrollLeft = next - half;
+          else el.scrollLeft = next;
+        }
+      }
+      mindAutoRef.current = window.requestAnimationFrame(step);
+    };
+    mindAutoRef.current = window.requestAnimationFrame(step);
+    return () => {
+      if (mindAutoRef.current) window.cancelAnimationFrame(mindAutoRef.current);
+      mindAutoRef.current = null;
+      mindLastTs.current = null;
+    };
+  }, [mindPaused, mindInteracting, mindSelected, mindCategories.length]);
+
+  const pauseMindAuto = useCallback(() => {
+    setMindInteracting(true);
+    if (mindResumeTimeout.current) window.clearTimeout(mindResumeTimeout.current);
+  }, []);
+
+  const resumeMindAutoSoon = useCallback(() => {
+    if (mindResumeTimeout.current) window.clearTimeout(mindResumeTimeout.current);
+    mindResumeTimeout.current = window.setTimeout(() => setMindInteracting(false), 900);
+  }, []);
+
+  useEffect(() => () => { if (mindResumeTimeout.current) window.clearTimeout(mindResumeTimeout.current); }, []);
+
+  const handleMindClick = useCallback((slug: string) => {
+    if (mindSelected) return;
+    setMindSelected(slug);
+    window.setTimeout(() => {
+      onNavigate('menu', slug);
+    }, 300);
+  }, [mindSelected, onNavigate]);
+
   const specials = useMemo(
     () => menuItems.filter((d) => d.isSpecial && d.isAvailable && d.isActive !== false),
     [menuItems]
   );
 
+  const activeMenuItems = useMemo(
+    () => menuItems.filter((d) => d.isAvailable && d.isActive !== false && d.isDeleted !== true),
+    [menuItems]
+  );
+
+  const filteredDishes = useMemo(() => {
+    switch (activeFilter) {
+      case 'offers':
+        return activeMenuItems.filter((d) => hasActiveOffer(d));
+      case 'veg':
+        return activeMenuItems.filter((d) => d.foodType === 'veg');
+      case 'nonveg':
+        return activeMenuItems.filter((d) => d.foodType === 'non-veg');
+      case '199':
+        return activeMenuItems.filter((d) => getEffectivePrice(d) <= 199);
+      case 'quick':
+        return activeMenuItems.filter((d) => typeof d.preparationTimeMins === 'number' && d.preparationTimeMins <= 15);
+      case 'all':
+      default:
+        return activeMenuItems;
+    }
+  }, [activeMenuItems, activeFilter]);
+
+  useEffect(() => { setVisibleFilterCount(8); }, [activeFilter]);
+
   const offerItems = useMemo(() => {
-    const OFFER_DISCOUNTS: Record<string, number> = {};
     return menuItems
       .filter((d) => d.isAvailable && d.isActive !== false)
-      .filter((d) => {
-        const disc = OFFER_DISCOUNTS[d.id];
-        return disc !== undefined && disc > 0;
-      })
-      .map((d) => ({ item: d, discountPercentage: OFFER_DISCOUNTS[d.id]! }));
+      .filter((d) => hasActiveOffer(d))
+      .map((d) => ({
+        item: d,
+        discountPercentage: Number((d as any).discountPercentage || 0),
+      }))
+      .slice(0, 8);
   }, [menuItems]);
 
   const getItemCartQty = (itemId: string) => {
@@ -310,188 +475,64 @@ export const HomePage: React.FC<HomePageProps> = ({
   };
 
   const scrollBy = (ref: React.RefObject<HTMLDivElement>, delta: number) => {
-    if (ref.current) ref.current.scrollBy({ left: delta, behavior: 'smooth' });
+    const el = ref.current;
+    if (!el) return;
+    const card = el.querySelector<HTMLElement>('.bq-specials-card');
+    const step = card ? card.offsetWidth + 24 : 340;
+    el.scrollBy({ left: delta < 0 ? -step : step, behavior: 'smooth' });
   };
 
-  const renderSpecialCard = (dish: MenuItem) => {
-    const isSoldOut = !dish.isAvailable || dish.isActive === false;
-    const cartQuantity = getItemCartQty(dish.id);
-    const isWishlisted = wishlist.includes(dish.id);
-    return (
-      <motion.div
-        key={dish.id}
-        variants={fadeUp}
-        whileHover={{ y: -6, transition: { duration: 0.25 } }}
-        className="group w-full min-w-0"
-      >
-        <div className="relative aspect-[16/9] overflow-hidden rounded-xl bg-stone-soft/30">
-          {dish.image ? (
-                <motion.img
-                  src={dish.image}
-                  alt={dish.name}
-                  className="bq-food-img w-full h-full object-cover"
-                  loading="lazy"
-                  whileHover={{ scale: 1.05 }}
-                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src = '/src/assets/images/bhojan_dum_biryani_1792839056384.jpg';
-                  }}
-                />
-          ) : (
-            <div className="w-full h-full rounded-xl bg-stone-soft/30 flex items-center justify-center text-stone-soft">
-              <span className="text-2xl">🍽️</span>
-            </div>
-          )}
-          {isSoldOut && (
-            <div className="absolute inset-0 bg-white/80 flex items-center justify-center backdrop-blur-sm rounded-xl">
-              <span className="text-xs font-bold text-stone-soft bg-stone-soft px-3 py-1 rounded-lg border border-stone-soft">Sold Out</span>
-            </div>
-          )}
-        </div>
-        <div className="mt-2">
-          <h3 className="text-stone-900 font-bold text-base leading-snug line-clamp-1">{dish.name}</h3>
-          <p className="mt-1 text-xs text-stone-soft leading-relaxed line-clamp-2">{dish.description}</p>
-          <div className="mt-2 flex items-center justify-between gap-3">
-            <span className="text-maroon font-bold text-base tabular-nums">{formatINR(dish.price)}</span>
-            <div className="flex items-center gap-2">
-              <motion.button
-                type="button"
-                onClick={() => onToggleWishlist(dish.id)}
-                aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-                whileHover={{ scale: 1.08 }}
-                whileTap={{ scale: 0.9 }}
-                animate={isWishlisted ? { scale: [1, 1.25, 1] } : { scale: 1 }}
-                transition={{ duration: 0.25 }}
-                className="w-8 h-8 rounded-lg border border-stone-soft bg-white flex items-center justify-center hover:border-gold hover:text-gold transition-colors"
-              >
-                <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-gold text-gold' : 'text-stone-soft'}`} />
-              </motion.button>
-              {isSoldOut ? (
-                <span className="text-xs text-stone-soft font-medium">Unavailable</span>
-              ) : cartQuantity > 0 ? (
-                <div className="flex items-center gap-2 bg-gold/10 border border-gold/20 rounded-lg p-1">
-                  <motion.button
-                    onClick={() => onUpdateQuantity(dish.id, cartQuantity - 1)}
-                    whileTap={{ scale: 0.9 }}
-                    className="w-7 h-7 rounded-md bg-white hover:bg-stone-soft text-maroon flex items-center justify-center font-bold text-sm transition-colors border border-gold/20"
-                    aria-label="Decrease quantity"
-                  >
-                    <Minus className="w-3.5 h-3.5" />
-                  </motion.button>
-                  <span className="w-6 text-center text-xs font-bold text-maroon tabular-nums">{cartQuantity}</span>
-                  <motion.button
-                    onClick={() => onUpdateQuantity(dish.id, cartQuantity + 1)}
-                    whileTap={{ scale: 0.9 }}
-                    className="w-7 h-7 rounded-md bg-maroon hover:bg-maroon/90 text-white flex items-center justify-center font-bold text-sm transition-colors"
-                    aria-label="Increase quantity"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                  </motion.button>
-                </div>
-              ) : (
-                <motion.button
-                  onClick={() => onAddToCart(dish)}
-                  whileHover={{ scale: 1.03 }}
-                  whileTap={{ scale: 0.96 }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-maroon hover:bg-maroon/90 active:bg-maroon/80 text-white text-xs font-bold transition-colors shadow-sm"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Add</span>
-                </motion.button>
-              )}
-            </div>
-          </div>
-        </div>
-      </motion.div>
-    );
+  const scrollMind = (delta: number) => {
+    const el = mindRef.current;
+    if (!el) return;
+    pauseMindAuto();
+    const half = el.scrollWidth / 2;
+    if (half > 0) {
+      if (delta > 0 && el.scrollLeft >= half - 2) el.scrollLeft = el.scrollLeft - half;
+      if (delta < 0 && el.scrollLeft <= 2) el.scrollLeft = el.scrollLeft + half;
+    }
+    el.scrollBy({ left: delta, behavior: 'smooth' });
+    resumeMindAutoSoon();
   };
 
   return (
     <div className="min-h-screen bg-white text-stone-900 flex flex-col">
-      <main className="flex-1">
-        {/* Hero Banner */}
-        <motion.section
-          initial="hidden"
-          animate="visible"
-          variants={stagger}
-          className="w-full px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6"
-        >
-          <motion.div variants={fadeUp} className="relative w-full min-h-[400px] sm:min-h-[480px] lg:min-h-[520px] rounded-3xl overflow-hidden border border-stone-soft">
-            <motion.img
-              src={HERO_IMAGE}
-              alt="Delicious restaurant dishes"
-              className="absolute inset-0 w-full h-full object-cover"
-              initial={{ scale: 1.05, opacity: 0.9 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-white/80 via-white/40 to-transparent" />
-            <div className="relative z-10 h-full min-h-[400px] sm:min-h-[480px] lg:min-h-[520px] flex flex-col justify-center px-6 sm:px-10 lg:px-14 max-w-4xl">
-              <motion.div variants={fadeUp} className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold/10 text-maroon font-bold text-xs font-sans uppercase tracking-wider mb-6">
-                New Season • Fresh Ingredients
-              </motion.div>
-              <motion.h1 variants={fadeUp} className="text-4xl sm:text-5xl lg:text-6xl font-bold font-serif text-stone-900 leading-tight mb-6">
-                Royal Flavors,<br />
-                Served to Your Table
-              </motion.h1>
-              <motion.p variants={fadeUp} className="text-lg sm:text-xl text-stone-soft max-w-2xl mb-10 font-sans font-light leading-relaxed">
-                Experience the authentic taste of slow dum cooking. Every dish is crafted with care, using
-                aged Basmati rice, freshly ground whole spices, and time-honored royal recipes.
-              </motion.p>
-              <motion.div variants={fadeUp} className="mt-8 flex flex-wrap gap-3">
-                <motion.button
-                  type="button"
-                  onClick={() => onNavigate('menu')}
-                  whileHover={{ scale: 1.03, y: -2 }}
-                  whileTap={{ scale: 0.97 }}
-                  className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-maroon hover:bg-maroon/90 text-white font-semibold text-sm shadow-lg shadow-maroon/30 transition-colors"
-                >
-                  Explore Menu
-                  <ArrowRight className="w-4 h-4" />
-                </motion.button>
-                <motion.button
-                  type="button"
-                  onClick={() => onNavigate('menu')}
-                  whileHover={{ scale: 1.03, y: -2 }}
-                  whileTap={{ scale: 0.97 }}
-                  className="inline-flex items-center gap-2 px-8 py-4 rounded-xl border border-stone-soft bg-white hover:bg-stone-soft/50 text-stone-900 font-semibold text-sm transition-colors"
-                >
-                  Order Now
-                  <ArrowRight className="w-4 h-4" />
-                </motion.button>
-              </motion.div>
-              <motion.div variants={fadeUp} className="mt-8 flex items-center gap-6">
-                <button
-                  type="button"
-                  onClick={onOpenTableModal}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-stone-soft/50 text-stone-900 font-medium text-sm border border-stone-soft shadow-sm backdrop-blur-sm transition-colors"
-                >
-                  <QrCode className="w-4 h-4 text-maroon" />
-                  <span className="font-semibold text-stone-900">Table <span className="text-maroon">{activeTable}</span></span>
-                  <span className="text-stone-soft">·</span>
-                  <span className="text-maroon font-semibold">Scan QR / Change Table</span>
-                </button>
-              </motion.div>
-            </div>
-          </motion.div>
-        </motion.section>
+      <main className="flex-1 pb-24">
+        <section className="bq-container mt-5 mb-0">
+          <HeroCarousel
+            activeTable={activeTable}
+            onOpenTableModal={onOpenTableModal}
+            onNavigate={onNavigate}
+          />
+        </section>
 
-        {/* What's on your mind */}
-        {mindCategories.length > 0 && (
-          <motion.section
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
-            variants={fadeUp}
-            className="w-full px-4 sm:px-6 lg:px-8 py-12 sm:py-16"
-          >
-            <div className="flex items-center justify-between mb-8">
-              <motion.h2 variants={fadeUp} className="text-3xl sm:text-4xl font-bold font-serif text-stone-900">What&apos;s on your mind?</motion.h2>
-              <div className="hidden sm:flex items-center gap-2">
-              {mindCanScrollLeft && (
+        {/* Hero search bar overlapping bottom of banner */}
+        <div className="bq-container">
+          <div className="bq-hero-search-wrap">
+            <div className="bq-hero-search">
+              <Search className="search-icon" aria-hidden="true" />
+              <input
+                type="text"
+                placeholder={heroPlaceholder}
+                value={heroSearchQuery}
+                onChange={(e) => setHeroSearchQuery(e.target.value)}
+                onFocus={() => setIsHeroSearchFocused(true)}
+                onBlur={() => setIsHeroSearchFocused(false)}
+                className=""
+              />
+              <button type="button" onClick={() => { if (heroSearchQuery.trim()) onNavigate('menu', heroSearchQuery.trim()); }} className="bq-hero-search-btn">Find Food</button>
+            </div>
+          </div>
+        </div>
+
+        <section className="bq-section bq-container">
+          <div className="flex items-center justify-between mb-6">
+            <motion.h2 variants={fadeUp} className="text-3xl sm:text-4xl font-bold font-serif text-stone-900">What&apos;s on your mind?</motion.h2>
+            <div className="hidden sm:flex items-center gap-2">
+              {(mindCanScrollLeft || mindCategories.length > 4) && (
                 <motion.button
                   type="button"
-                  onClick={() => scrollBy(mindRef, -320)}
+                  onClick={() => scrollMind(-320)}
                   aria-label="Scroll left"
                   whileHover={{ scale: 1.08 }}
                   whileTap={{ scale: 0.92 }}
@@ -500,10 +541,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <ChevronLeft className="w-5 h-5" />
                 </motion.button>
               )}
-              {mindCanScrollRight && (
+              {(mindCanScrollRight || mindCategories.length > 4) && (
                 <motion.button
                   type="button"
-                  onClick={() => scrollBy(mindRef, 320)}
+                  onClick={() => scrollMind(320)}
                   aria-label="Scroll right"
                   whileHover={{ scale: 1.08 }}
                   whileTap={{ scale: 0.92 }}
@@ -512,72 +553,86 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <ChevronRight className="w-5 h-5" />
                 </motion.button>
               )}
-              </div>
             </div>
-            <div className="relative">
-              <motion.div
-                ref={mindRef}
-                variants={staggerFast}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.15 }}
-                className="flex gap-6 sm:gap-8 overflow-x-auto no-scrollbar scroll-smooth pb-2 snap-x snap-mandatory"
-                style={{ WebkitOverflowScrolling: 'touch' }}
-              >
-                {mindCategories.map((cat) => (
+          </div>
+          <div className="relative">
+            <motion.div
+              ref={mindRef}
+              variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.08, delayChildren: 0.02 } } }}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.15 }}
+              className="flex gap-6 sm:gap-8 overflow-x-auto overflow-y-hidden no-scrollbar pt-3 pb-2 snap-x snap-mandatory"
+              style={{ WebkitOverflowScrolling: 'touch' }}
+              onMouseEnter={() => setMindPaused(true)}
+              onMouseLeave={() => { setMindPaused(false); setMindInteracting(false); }}
+              onTouchStart={pauseMindAuto}
+              onTouchEnd={resumeMindAutoSoon}
+              onPointerDown={pauseMindAuto}
+              onPointerUp={resumeMindAutoSoon}
+              onPointerCancel={resumeMindAutoSoon}
+              onWheel={pauseMindAuto}
+            >
+              {[...mindCategories, ...mindCategories].map((cat, idx) => {
+                const isDup = idx >= mindCategories.length;
+                const selected = mindSelected === cat.slug;
+                return (
                   <motion.button
-                    key={cat.slug}
+                    key={`${cat.slug}-${idx}`}
                     type="button"
-                    variants={fadeUp}
-                    whileHover={{ y: -4 }}
-                    whileTap={{ scale: 0.97 }}
-                    onClick={() => onNavigate('menu', cat.slug)}
-                    className="flex-shrink-0 flex flex-col items-center w-24 sm:w-28 snap-start focus:outline-none group"
+                    variants={{ hidden: { opacity: 0, y: 18 }, visible: { opacity: 1, y: 0, transition: { duration: 0.38, ease: [0.22, 1, 0.36, 1] } } }}
+                    onClick={() => handleMindClick(cat.slug)}
+                    className={`bq-mind-item flex-shrink-0 flex flex-col items-center w-24 sm:w-28 snap-start focus:outline-none group ${selected ? 'bq-mind-bounce' : ''}`}
+                    aria-hidden={isDup ? true : undefined}
+                    tabIndex={isDup ? -1 : 0}
                   >
-                    <motion.div
-                      className="flex items-center justify-center bg-white group-hover:border-gold/50 transition-colors"
-                      style={{ width: '100px', height: '100px', borderRadius: '50%', overflow: 'hidden', border: '2px solid', borderColor: 'transparent' }}
-                      whileHover={{ scale: 1.06 }}
-                      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                    >
-                      <MindDishImage src={cat.image} alt={cat.label} />
-                    </motion.div>
-                    <motion.span
-                      initial={{ opacity: 0, y: 6 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.35 }}
-                      className="mt-3 text-xs sm:text-sm font-medium text-stone-soft text-center leading-snug line-clamp-2 group-hover:text-maroon transition-colors"
+                    <div className="bq-mind-float" style={{ animationDelay: `${(idx % mindCategories.length) * 0.18}s` }}>
+                      <div
+                        className="bq-mind-circle relative flex items-center justify-center bg-white"
+                        style={{ width: '100px', height: '100px', borderRadius: '50%', overflow: 'visible' }}
+                      >
+                        <div style={{ width: '100px', height: '100px', borderRadius: '50%', overflow: 'hidden', border: '2px solid transparent', position: 'relative' }}>
+                          <div className="bq-mind-photo" style={{ width: '100%', height: '100%' }}>
+                            <MindDishImage src={cat.image} alt={cat.label} />
+                          </div>
+                        </div>
+                        <span className={`bq-mind-ring ${selected ? 'is-active' : ''}`} />
+                      </div>
+                    </div>
+                    <span
+                      className={`mt-3 text-xs sm:text-sm font-medium text-center leading-snug line-clamp-2 transition-colors ${selected ? 'text-[#E8732A]' : 'text-stone-soft group-hover:text-maroon'}`}
+                      style={{ transition: 'color 180ms ease, opacity 180ms ease' }}
                     >
                       {cat.label}
-                    </motion.span>
+                    </span>
                   </motion.button>
-                ))}
-              </motion.div>
-            </div>
-          </motion.section>
-        )}
+                );
+              })}
+            </motion.div>
+          </div>
+        </section>
 
-        {/* Today's Chef Specials */}
+        <hr className="bq-divider" />
+
         <motion.div
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.15 }}
           variants={fadeUp}
-          className="w-full px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16 lg:pb-20"
+          className="bq-section bq-container"
         >
           {specials.length > 0 && (
-            <motion.section variants={stagger} className="mb-12 sm:mb-16 relative">
+            <motion.section variants={stagger} className="relative">
               <motion.div variants={fadeUp} className="flex items-center justify-between mb-6">
                 <div>
                   <div className="flex items-center gap-1.5 text-xs text-maroon font-bold uppercase tracking-[0.25em] mb-3">
                     <Heart className="w-3.5 h-3.5" />
-                    <span>Today&apos;s Chef Specials</span>
+                    <span>Featured</span>
                   </div>
                   <h2 className="text-3xl sm:text-4xl font-bold font-serif text-stone-900 leading-tight">Today&apos;s Chef Specials</h2>
                   <p className="text-sm text-stone-soft mt-2">Handpicked by our culinary team</p>
                 </div>
-                {specials.length > 3 && (
+                {specials.length > 1 && (
                   <div className="hidden sm:flex items-center gap-2">
                     <motion.button type="button" whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.92 }} onClick={() => scrollBy(specialsRef, -340)} aria-label="Scroll left" className="w-10 h-10 rounded-full border border-stone-soft bg-white hover:bg-maroon/10 text-stone-900 flex items-center justify-center shadow-sm"><ChevronLeft className="w-5 h-5" /></motion.button>
                     <motion.button type="button" whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.92 }} onClick={() => scrollBy(specialsRef, 340)} aria-label="Scroll right" className="w-10 h-10 rounded-full border border-stone-soft bg-white hover:bg-maroon/10 text-stone-900 flex items-center justify-center shadow-sm"><ChevronRight className="w-5 h-5" /></motion.button>
@@ -591,59 +646,28 @@ export const HomePage: React.FC<HomePageProps> = ({
                   initial="hidden"
                   whileInView="visible"
                   viewport={{ once: true, amount: 0.1 }}
-                  className="flex gap-6 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-4 scroll-smooth"
-                  style={{ WebkitOverflowScrolling: 'touch' }}
+                  className="bq-specials-carousel"
                 >
                   {specials.map((dish) => (
-                    <div key={dish.id} className="shrink-0 w-[260px] sm:w-[300px] lg:w-[340px] snap-start">
-                      {renderSpecialCard(dish)}
+                    <div key={dish.id} className="bq-specials-card">
+                      <DishCard
+                        item={dish}
+                        cartQuantity={getItemCartQty(dish.id)}
+                        onAddToCart={onAddToCart}
+                        onUpdateQuantity={onUpdateQuantity}
+                        isWishlisted={wishlist.includes(dish.id)}
+                        onToggleWishlist={onToggleWishlist}
+                        onNavigateToDetail={(item) => onNavigate(`/dish/${item.id}`)}
+                      />
                     </div>
-                ))}
+                  ))}
                 </motion.div>
               </div>
-            </motion.section>
-          )}
-
-          {/* Offers Preview */}
-          {offerItems.length > 0 && (
-            <motion.section
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.15 }}
-              variants={stagger}
-              className="relative mb-12 sm:mb-16"
-            >
-              <motion.div variants={fadeUp} className="flex items-center justify-between mb-6">
-                <div>
-                  <div className="flex items-center gap-1.5 text-xs text-maroon font-bold uppercase tracking-[0.25em] mb-3">
-                    <span>Special Offers</span>
-                  </div>
-                  <h2 className="text-3xl sm:text-4xl font-bold font-serif text-stone-900 leading-tight">Today&apos;s Offers</h2>
-                  <p className="text-sm text-stone-soft mt-2">Limited-time discounts on select dishes</p>
-                </div>
-                <motion.button whileHover={{ x: 3 }} onClick={() => onNavigate('offers')} className="text-xs font-bold text-maroon hover:text-maroon/80 transition-colors whitespace-nowrap">View All →</motion.button>
-              </motion.div>
-              <motion.div variants={staggerFast} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.1 }} className="flex gap-6 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-4 scroll-smooth">
-                {offerItems.map(({ item, discountPercentage }) => (
-                  <motion.div key={item.id} variants={fadeUp} whileHover={{ y: -6 }} className="shrink-0 w-[250px] sm:w-[280px] lg:w-[300px]">
-                    <DiscountOfferCard
-                      item={item}
-                      discountPercentage={discountPercentage}
-                      cartQuantity={getItemCartQty(item.id)}
-                      onAddToCart={onAddToCart}
-                      onUpdateQuantity={onUpdateQuantity}
-                      isWishlisted={wishlist.includes(item.id)}
-                      onToggleWishlist={onToggleWishlist}
-                    />
-                  </motion.div>
-                ))}
-              </motion.div>
             </motion.section>
           )}
         </motion.div>
       </main>
 
-      {/* Footer */}
       <Footer categories={categories} onNavigate={onNavigate} />
     </div>
   );

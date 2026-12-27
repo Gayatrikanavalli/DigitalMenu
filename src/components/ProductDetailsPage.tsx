@@ -1,9 +1,11 @@
-﻿import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Clock, Flame, Heart, Leaf, Minus, Plus, ShoppingBag, Star, Tag, UtensilsCrossed, Info } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Clock, Flame, Heart, Minus, Plus, ShoppingBag, Star, UtensilsCrossed } from 'lucide-react';
 import { Category, MenuItem } from '../types';
-import { formatINR } from '../lib/storage';
+import { formatINR, getEffectivePrice } from '../lib/storage';
 import { api } from '../lib/api';
+import { DishCard } from './DishCard';
+import { Footer } from './Footer';
 
 interface ProductDetailsPageProps {
   productId: string;
@@ -15,6 +17,7 @@ interface ProductDetailsPageProps {
   onUpdateQuantity: (itemId: string, newQty: number) => void;
   onToggleWishlist: (id: string) => void;
   onNavigate: (view: string, category?: string) => void;
+  onOpenCart?: () => void;
 }
 
 export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
@@ -27,6 +30,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
   onUpdateQuantity,
   onToggleWishlist,
   onNavigate,
+  onOpenCart,
 }) => {
   const cached = useMemo(
     () => menuItems.find((m) => String(m.id) === String(productId)) || null,
@@ -35,6 +39,10 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
   const [item, setItem] = useState<MenuItem | null>(cached);
   const [loading, setLoading] = useState(!cached);
   const [error, setError] = useState<string | null>(null);
+  const [qty, setQty] = useState(1);
+  const [activeImg, setActiveImg] = useState(0);
+
+  useEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: 'auto' }); }, [productId]);
 
   useEffect(() => {
     let mounted = true;
@@ -49,20 +57,19 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
       try {
         const fetched = await api.menu.get(productId);
         if (!mounted) return;
-        if (fetched) {
-          setItem(fetched);
-        } else if (!cached) {
-          setItem(null);
-        }
+        if (fetched) setItem(fetched);
+        else if (!cached) setItem(null);
       } catch (e: any) {
         if (!mounted) return;
-        if (!cached) setError(e?.message || 'Failed to load product details.');
+        if (!cached) setError(e?.message || 'Failed to load dish details.');
       } finally {
         if (mounted) setLoading(false);
       }
     })();
     return () => { mounted = false; };
   }, [productId, cached]);
+
+  useEffect(() => { setQty(1); setActiveImg(0); }, [productId]);
 
   const categoryName = useMemo(() => {
     if (!item) return '';
@@ -73,31 +80,53 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
   const cartQty = item ? (cart.find((c) => c.menuItem.id === item.id)?.quantity || 0) : 0;
   const isWishlisted = item ? wishlist.includes(item.id) : false;
   const isSoldOut = !!item && (!item.isAvailable || item.isActive === false);
-  const discount = item?.discountPercentage && item.discountPercentage > 0 ? item.discountPercentage : 0;
-  const originalPrice = item ? item.price : 0;
-  const currentPrice = discount ? Math.max(0, Math.round(originalPrice * (100 - discount)) / 100) : originalPrice;
+
+  const originalPrice = item ? Number(item.price || 0) : 0;
+  const effectivePrice = item ? getEffectivePrice(item) : 0;
+  const hasOffer = !!item && effectivePrice < originalPrice;
+  const pct = Math.min(99, Math.max(0, Number(item?.discountPercentage || 0)));
+  const flat = Math.max(0, Number((item as any)?.discountAmount || 0));
+  const offerLabel = hasOffer ? (pct > 0 ? `${pct}% OFF` : flat > 0 ? `₹${flat} OFF` : 'OFFER') : null;
+
+  const images = useMemo(() => {
+    const arr = (item as any)?.images;
+    const list = Array.isArray(arr) ? arr.filter((x: any) => typeof x === 'string' && x.trim()) : [];
+    if (list.length > 0) return list;
+    return item?.image ? [item.image] : [];
+  }, [item]);
+
+  const related = useMemo(() => {
+    if (!item) return [];
+    return menuItems
+      .filter((m) => m.id !== item.id && String(m.category) === String(item.category) && m.isAvailable && m.isActive !== false && m.isDeleted !== true)
+      .slice(0, 4);
+  }, [menuItems, item]);
+
+  const getItemCartQty = (id: string) => cart.find((c) => c.menuItem.id === id)?.quantity || 0;
 
   const goBack = () => {
     if (typeof window !== 'undefined' && window.history.length > 1) window.history.back();
     else onNavigate('/menu');
   };
 
+  const addToOrder = () => {
+    if (!item || isSoldOut) return;
+    for (let i = 0; i < qty; i++) onAddToCart(item);
+  };
+
+  const rating = typeof item?.rating === 'number' ? item.rating : null;
+  const reviewCount = typeof item?.reviewCount === 'number' ? item.reviewCount : 0;
+  const hasRealRating = rating !== null && reviewCount > 0;
+  const reviews = Array.isArray((item as any)?.reviews) ? (item as any).reviews : [];
+
   if (loading) {
     return (
-      <div className="min-h-screen bg-white text-stone-900">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <button onClick={goBack} className="inline-flex items-center gap-2 text-sm font-medium text-stone-soft hover:text-maroon mb-6 transition-colors">
-            <ArrowLeft className="w-4 h-4" /> Back
-          </button>
-          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,420px)_1fr] gap-8 animate-pulse">
-            <div className="aspect-[16/9] rounded-2xl bg-stone-soft max-w-md w-full mx-auto lg:mx-0" />
-            <div className="space-y-4">
-              <div className="h-4 w-24 bg-stone-soft rounded" />
-              <div className="h-8 w-3/4 bg-stone-soft rounded" />
-              <div className="h-6 w-40 bg-stone-soft rounded" />
-              <div className="h-24 w-full bg-stone-soft rounded" />
-              <div className="h-12 w-48 bg-stone-soft rounded" />
-            </div>
+      <div className="min-h-screen bg-[#FAF8F5] text-stone-900 flex flex-col">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full">
+          <button onClick={goBack} className="inline-flex items-center gap-2 text-sm font-medium text-stone-500 hover:text-[#E8732A] mb-6"><ArrowLeft className="w-4 h-4" /> Back</button>
+          <div className="bg-white rounded-[22px] border border-[#f0e6de] p-6 animate-pulse grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div className="aspect-[4/3] rounded-2xl bg-stone-100" />
+            <div className="space-y-4"><div className="h-4 w-24 bg-stone-100 rounded" /><div className="h-8 w-3/4 bg-stone-100 rounded" /><div className="h-8 w-32 bg-stone-100 rounded" /><div className="h-24 w-full bg-stone-100 rounded" /></div>
           </div>
         </div>
       </div>
@@ -106,240 +135,181 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
 
   if (error || !item) {
     return (
-      <div className="min-h-screen bg-white text-stone-900">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-          <button onClick={goBack} className="inline-flex items-center gap-2 text-sm font-medium text-stone-soft hover:text-maroon mb-6 transition-colors">
-            <ArrowLeft className="w-4 h-4" /> Back to menu
-          </button>
-          <div className="bg-white border border-stone-soft rounded-2xl p-8 text-center shadow-sm">
-            <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-stone-soft text-stone-soft flex items-center justify-center">
-              <UtensilsCrossed className="w-7 h-7" />
-            </div>
-            <h1 className="text-xl font-bold text-stone-900 mb-2">{error ? 'Unable to load product' : 'Product unavailable'}</h1>
-            <p className="text-sm text-stone-soft mb-6">{error || 'This dish could not be found or is no longer available.'}</p>
-            <button onClick={() => onNavigate('/menu')} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-maroon hover:bg-maroon/90 text-white font-semibold text-sm transition-colors">
-              Browse Menu
-            </button>
+      <div className="min-h-screen bg-[#FAF8F5] text-stone-900 flex flex-col">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full">
+          <button onClick={goBack} className="inline-flex items-center gap-2 text-sm font-medium text-stone-500 hover:text-[#E8732A] mb-6"><ArrowLeft className="w-4 h-4" /> Back</button>
+          <div className="bg-white border border-[#f0e6de] rounded-[22px] p-10 text-center shadow-sm">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-[#FFF3EA] text-[#E8732A] flex items-center justify-center"><UtensilsCrossed className="w-8 h-8" /></div>
+            <h1 className="text-2xl font-bold text-stone-900 mb-2" style={{ fontFamily: 'var(--font-body, Outfit, sans-serif)' }}>Dish not found</h1>
+            <p className="text-sm text-stone-500 mb-6">{error || 'This dish could not be found or is no longer available.'}</p>
+            <button onClick={() => onNavigate('/menu')} className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#E8732A] hover:bg-[#d9651f] text-white font-semibold text-sm transition-colors">Browse Menu</button>
           </div>
         </div>
+        <Footer />
       </div>
     );
   }
 
-  const rating = typeof item.rating === 'number' ? item.rating : null;
-  const reviewCount = typeof item.reviewCount === 'number' ? item.reviewCount : 0;
-
-  const detailRows: { label: string; value: string }[] = [];
-  detailRows.push({ label: 'Category', value: categoryName });
-  detailRows.push({ label: 'Food type', value: item.foodType === 'veg' ? 'Vegetarian' : 'Non-vegetarian' });
-  detailRows.push({ label: 'Availability', value: isSoldOut ? 'Currently unavailable' : 'In stock' });
-  if (item.preparationTimeMins) detailRows.push({ label: 'Preparation time', value: `${item.preparationTimeMins} minutes` });
-  if (item.spiciness) detailRows.push({ label: 'Spice level', value: `${item.spiciness.charAt(0).toUpperCase()}${item.spiciness.slice(1)}` });
-  if (item.isSpecial) detailRows.push({ label: 'Highlight', value: "Chef's Special" });
-  else if (item.isPopular) detailRows.push({ label: 'Highlight', value: 'Popular choice' });
-  if (discount > 0) detailRows.push({ label: 'Offer', value: `${discount}% off` });
-
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.4 }}
-      className="min-h-screen bg-white text-stone-900"
-    >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <motion.button
-          onClick={goBack}
-          whileHover={{ x: -3 }}
-          whileTap={{ scale: 0.97 }}
-          className="inline-flex items-center gap-2 text-sm font-semibold text-stone-soft hover:text-stone-900 transition-colors mb-6"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back</span>
-        </motion.button>
+    <div className="min-h-screen bg-[#FAF8F5] text-stone-900 flex flex-col" style={{ fontFamily: '"Outfit", sans-serif' }}>
+      <main className="flex-1">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+          <button onClick={goBack} className="inline-flex items-center gap-2 text-sm font-semibold text-stone-500 hover:text-[#E8732A] transition-colors mb-6">
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back</span>
+          </button>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="bg-white border border-stone-soft rounded-2xl shadow-sm overflow-hidden"
-        >
-          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,400px)_1fr] xl:grid-cols-[minmax(0,440px)_1fr] gap-0 items-start">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-              className="p-4 sm:p-6 lg:p-8 bg-stone-soft/30 border-b lg:border-b-0 lg:border-r border-stone-soft"
-            >
-              <div className="w-full max-w-[340px] sm:max-w-[380px] lg:max-w-[420px] mx-auto">
-                <div className="aspect-[16/9] w-full rounded-2xl overflow-hidden bg-white border border-stone-soft flex items-center justify-center">
-                  {item.image ? (
-                    <motion.img
-                      src={item.image}
+          <div className="bg-white border border-[#f0e6de] rounded-[24px] shadow-[0_6px_24px_rgba(60,30,10,0.06)] overflow-hidden">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-0">
+              {/* LEFT: image */}
+              <div className="p-4 sm:p-6 lg:p-8 bg-white border-b lg:border-b-0 lg:border-r border-[#f0e6de]">
+                <div className="relative aspect-[4/3] w-full rounded-[20px] overflow-hidden bg-[#f7f3ef]">
+                  {images[activeImg] ? (
+                    <img
+                      src={images[activeImg]}
                       alt={item.name}
-                      className="w-full h-full object-cover"
-                      whileHover={{ scale: 1.03 }}
-                      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                      onError={(e) => {
-                        const img = e.target as HTMLImageElement;
-                        img.style.display = 'none';
-                        img.parentElement?.querySelector('.bq-detail-fallback')?.classList.remove('hidden');
-                      }}
+                      className="w-full h-full object-contain object-center bg-[#f7f3ef]"
+                      onError={(e) => { const t = e.target as HTMLImageElement; t.onerror = null; t.src = '/src/assets/images/farmhouse_pizza.jpg'; }}
                     />
-                  ) : null}
-                  <div className={`bq-detail-fallback w-full h-full flex flex-col items-center justify-center text-stone-soft bg-stone-soft ${item.image ? 'hidden' : ''}`}>
-                    <UtensilsCrossed className="w-12 h-12 text-stone-soft mb-2" />
-                    <span className="text-sm font-medium text-stone-soft px-4 text-center">{item.name}</span>
-                  </div>
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-stone-300"><UtensilsCrossed className="w-16 h-16" /></div>
+                  )}
+                  {images.length > 1 && (
+                    <>
+                      <button type="button" aria-label="Previous image" onClick={() => setActiveImg((i) => (i - 1 + images.length) % images.length)} className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 border border-[#f0e6de] shadow flex items-center justify-center text-stone-700 hover:text-[#E8732A]"><ChevronLeft className="w-5 h-5" /></button>
+                      <button type="button" aria-label="Next image" onClick={() => setActiveImg((i) => (i + 1) % images.length)} className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 border border-[#f0e6de] shadow flex items-center justify-center text-stone-700 hover:text-[#E8732A]"><ChevronRight className="w-5 h-5" /></button>
+                    </>
+                  )}
+                  {hasOffer && offerLabel && (
+                    <div className="absolute top-4 left-4 bg-[#E8732A] text-white text-xs font-extrabold px-3 py-1.5 rounded-full uppercase tracking-wide">{offerLabel}</div>
+                  )}
                 </div>
-              </div>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-              className="p-5 sm:p-7 lg:p-8 xl:p-10 flex flex-col min-w-0"
-            >
-              <div className="flex items-start justify-between gap-4">
-                <div className="min-w-0">
-                  <p className="text-xs font-bold uppercase tracking-wider text-maroon mb-2">{categoryName}</p>
-                  <h1 className="text-2xl sm:text-3xl font-bold text-stone-900 font-serif leading-tight">{item.name}</h1>
-                </div>
-                <motion.button
-                  type="button"
-                  onClick={() => onToggleWishlist(item.id)}
-                  aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-                  whileHover={{ scale: 1.08 }}
-                  whileTap={{ scale: 0.9 }}
-                  animate={isWishlisted ? { scale: [1, 1.2, 1] } : { scale: 1 }}
-                  transition={{ duration: 0.25 }}
-                  className="w-10 h-10 rounded-full border border-stone-soft bg-white flex items-center justify-center hover:border-gold hover:text-gold transition-colors flex-shrink-0"
-                >
-                  <Heart className={`w-5 h-5 ${isWishlisted ? 'fill-gold text-gold' : 'text-stone-soft'}`} />
-                </motion.button>
-              </div>
-
-              <div className="mt-5 flex flex-wrap items-end gap-x-3 gap-y-2">
-                <span className="text-2xl sm:text-3xl font-bold text-maroon tabular-nums">{formatINR(currentPrice)}</span>
-                {discount > 0 && (
-                  <>
-                    <span className="text-base text-stone-soft line-through tabular-nums">{formatINR(originalPrice)}</span>
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-red-50 text-red-700 text-xs font-bold">
-                      <Tag className="w-3 h-3" /> {discount}% OFF
-                    </span>
-                  </>
-                )}
-              </div>
-
-              <div className="mt-5 flex flex-wrap gap-2.5">
-                <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border ${item.foodType === 'veg' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-red-50 text-red-700 border-red-200'}`}>
-                  <Leaf className="w-3.5 h-3.5" /> {item.foodType === 'veg' ? 'Vegetarian' : 'Non-Vegetarian'}
-                </span>
-                {item.preparationTimeMins ? (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-soft text-stone-soft border border-stone-soft">
-                    <Clock className="w-3.5 h-3.5" /> {item.preparationTimeMins} mins
-                  </span>
-                ) : null}
-                {item.spiciness ? (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-maroon/10 text-maroon border border-maroon/20 capitalize">
-                    <Flame className="w-3.5 h-3.5" /> {item.spiciness} spice
-                  </span>
-                ) : null}
-                {(item.isSpecial || item.isPopular) ? (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-gold/10 text-stone-900 border border-gold/20">
-                    <Star className="w-3.5 h-3.5" /> {item.isSpecial ? "Chef's Special" : 'Popular'}
-                  </span>
-                ) : null}
-              </div>
-
-              <div className="mt-6">
-                {isSoldOut ? (
-                  <span className="inline-flex items-center px-3.5 py-1.5 rounded-lg bg-stone-soft text-stone-soft text-sm font-semibold border border-stone-soft">Currently unavailable</span>
-                ) : (
-                  <span className="inline-flex items-center px-3.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-sm font-semibold border border-emerald-200">In stock</span>
-                )}
-              </div>
-
-              <div className="mt-6">
-                <h2 className="text-sm font-bold text-stone-900 uppercase tracking-wide mb-2">About this dish</h2>
-                <p className="text-sm sm:text-base text-stone-soft leading-7 whitespace-pre-line">
-                  {item.description || 'No description available for this dish.'}
-                </p>
-              </div>
-
-              <div className="mt-6">
-                <h2 className="text-sm font-bold text-stone-900 uppercase tracking-wide mb-3 flex items-center gap-2">
-                  <Info className="w-4 h-4 text-maroon" /> Dish details
-                </h2>
-                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
-                  {detailRows.map((row) => (
-                    <div key={row.label} className="flex flex-col">
-                      <dt className="text-stone-soft">{row.label}</dt>
-                      <dd className="font-medium text-stone-900 mt-0.5">{row.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-
-              <div className="mt-8 pt-6 border-t border-stone-soft">
-                {isSoldOut ? (
-                  <button disabled className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-stone-soft text-stone-soft font-bold cursor-not-allowed">
-                    Unavailable
-                  </button>
-                ) : cartQty > 0 ? (
-                  <div className="flex flex-wrap items-center gap-4">
-                    <div className="inline-flex items-center gap-3 bg-gold/10 border border-gold/20 rounded-xl p-1.5">
-                      <motion.button whileTap={{ scale: 0.9 }} onClick={() => onUpdateQuantity(item.id, cartQty - 1)} className="w-10 h-10 rounded-lg bg-white hover:bg-stone-soft text-maroon flex items-center justify-center border border-gold/20" aria-label="Decrease quantity"><Minus className="w-4 h-4" /></motion.button>
-                      <span className="w-8 text-center font-bold text-maroon tabular-nums">{cartQty}</span>
-                      <motion.button whileTap={{ scale: 0.9 }} onClick={() => onUpdateQuantity(item.id, cartQty + 1)} className="w-10 h-10 rounded-lg bg-maroon hover:bg-maroon/90 text-white flex items-center justify-center" aria-label="Increase quantity"><Plus className="w-4 h-4" /></motion.button>
-                    </div>
-                    <span className="text-sm text-stone-soft">Added to cart</span>
-                  </div>
-                ) : (
-                  <motion.button
-                    whileHover={{ scale: 1.02, y: -1 }}
-                    whileTap={{ scale: 0.97 }}
-                    onClick={() => onAddToCart(item)}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-maroon hover:bg-maroon/90 active:bg-maroon/80 text-white font-bold shadow-sm shadow-maroon/30 transition-colors"
-                  >
-                    <ShoppingBag className="w-5 h-5" /> Add to Cart
-                  </motion.button>
-                )}
-              </div>
-            </motion.div>
-          </div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.45 }}
-          className="mt-8 bg-white border border-stone-soft rounded-2xl shadow-sm p-5 sm:p-6 lg:p-8"
-        >
-          <h2 className="text-xl font-bold text-stone-900 font-serif mb-4">Customer Reviews</h2>
-          {rating ? (
-            <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-8">
-              <div className="flex items-center gap-3">
-                <div className="text-3xl font-bold text-stone-900">{rating.toFixed(1)}</div>
-                <div>
-                  <div className="flex items-center gap-0.5 text-maroon">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} className={`w-4 h-4 ${i < Math.round(rating) ? 'fill-maroon text-maroon' : 'text-stone-soft'}`} />
+                {images.length > 1 && (
+                  <div className="mt-4 flex gap-3 overflow-x-auto pb-1">
+                    {images.map((img, idx) => (
+                      <button key={idx} type="button" onClick={() => setActiveImg(idx)} className={`w-20 h-20 rounded-xl overflow-hidden border-2 shrink-0 ${idx === activeImg ? 'border-[#E8732A]' : 'border-[#f0e6de] hover:border-[#E8732A]/50'}`}>
+                        <img src={img} alt={`${item.name} ${idx + 1}`} className="w-full h-full object-cover" />
+                      </button>
                     ))}
                   </div>
-                  <p className="text-sm text-stone-soft mt-0.5">{reviewCount > 0 ? `${reviewCount} ratings` : 'Ratings'}</p>
+                )}
+              </div>
+
+              {/* RIGHT: details */}
+              <div className="p-5 sm:p-7 lg:p-8 flex flex-col min-w-0">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#E8732A] mb-2">{categoryName}</p>
+                <div className="flex items-start justify-between gap-4">
+                  <h1 className="text-2xl sm:text-3xl font-bold text-stone-900 leading-tight" style={{ fontFamily: '"Outfit", sans-serif' }}>{item.name}</h1>
+                  <button
+                    type="button"
+                    onClick={() => onToggleWishlist(item.id)}
+                    aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+                    className="w-11 h-11 rounded-full border border-[#f0e6de] bg-white flex items-center justify-center hover:border-[#E8732A] hover:text-[#E8732A] transition-colors shrink-0"
+                  >
+                    <Heart className={`w-5 h-5 ${isWishlisted ? 'fill-[#E8732A] text-[#E8732A]' : 'text-stone-400'}`} />
+                  </button>
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-end gap-x-3 gap-y-2">
+                  <span className="text-3xl font-bold text-[#E8732A] tabular-nums">{formatINR(effectivePrice)}</span>
+                  {hasOffer && <span className="text-lg text-stone-400 line-through tabular-nums">{formatINR(originalPrice)}</span>}
+                  {hasOffer && offerLabel && <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-red-50 text-red-600 text-xs font-bold">{offerLabel}</span>}
+                </div>
+
+                {hasRealRating && (
+                  <div className="mt-3 flex items-center gap-2 text-sm">
+                    <span className="inline-flex items-center gap-1 text-stone-900 font-semibold"><Star className="w-4 h-4 fill-amber-400 text-amber-400" /> {rating!.toFixed(1)}</span>
+                    <span className="text-stone-400">({reviewCount} reviews)</span>
+                  </div>
+                )}
+
+                <div className="mt-5 flex flex-wrap gap-2.5">
+                  <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border ${item.foodType === 'veg' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-red-50 text-red-700 border-red-200'}`}>
+                    <span className={`w-2 h-2 rounded-full ${item.foodType === 'veg' ? 'bg-emerald-600' : 'bg-red-600'}`} />
+                    {item.foodType === 'veg' ? 'Veg' : 'Non-Veg'}
+                  </span>
+                  {item.spiciness && (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#FFF3EA] text-[#C85A1A] border border-[#f0dccb] capitalize">
+                      <Flame className="w-3.5 h-3.5" /> {item.spiciness} spice
+                    </span>
+                  )}
+                  {item.preparationTimeMins ? (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-50 text-stone-600 border border-stone-200">
+                      <Clock className="w-3.5 h-3.5" /> {item.preparationTimeMins} mins
+                    </span>
+                  ) : null}
+                </div>
+
+                <div className="mt-6">
+                  <h2 className="text-sm font-bold text-stone-900 uppercase tracking-wide mb-2">Description</h2>
+                  <p className="text-[15px] text-stone-600 leading-7 whitespace-pre-line">{item.description || 'No description available for this dish.'}</p>
+                </div>
+
+                <div className="mt-8 pt-6 border-t border-[#f0e6de]">
+                  {isSoldOut ? (
+                    <div className="inline-flex items-center px-4 py-2 rounded-lg bg-stone-100 text-stone-500 font-semibold">Currently unavailable</div>
+                  ) : (
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                      <div className="inline-flex items-center self-start rounded-xl border border-[#f0dccb] bg-[#FFF9F5] overflow-hidden">
+                        <button type="button" aria-label="Decrease quantity" onClick={() => setQty((q) => Math.max(1, q - 1))} className="w-11 h-11 flex items-center justify-center text-[#E8732A] hover:bg-[#FFF3EA] font-bold"><Minus className="w-4 h-4" /></button>
+                        <span className="w-12 text-center font-bold text-stone-900 tabular-nums">{qty}</span>
+                        <button type="button" aria-label="Increase quantity" onClick={() => setQty((q) => q + 1)} className="w-11 h-11 flex items-center justify-center text-[#E8732A] hover:bg-[#FFF3EA] font-bold"><Plus className="w-4 h-4" /></button>
+                      </div>
+                      <button type="button" onClick={addToOrder} className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-[#E8732A] hover:bg-[#d9651f] text-white font-bold shadow-sm transition-colors">
+                        <ShoppingBag className="w-5 h-5" /> Add to Order
+                      </button>
+                      <button type="button" onClick={() => { onOpenCart?.(); }} className="inline-flex items-center justify-center gap-1 text-sm font-semibold text-stone-600 hover:text-[#E8732A] transition-colors sm:ml-auto">
+                        View Order <ChevronRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  )}
+                  {!isSoldOut && cartQty > 0 && <p className="mt-3 text-sm text-stone-500">{cartQty} already in your order.</p>}
                 </div>
               </div>
-              <div className="text-sm text-stone-soft">Customers enjoy this dish for its taste and quality. Detailed written reviews are not available yet.</div>
             </div>
-          ) : (
-            <div className="text-sm text-stone-soft bg-stone-soft/30 border border-stone-soft rounded-xl p-4">
-              No customer reviews yet. Be the first to try this dish and share your experience.
-            </div>
+          </div>
+
+          {related.length > 0 && (
+            <section className="mt-12">
+              <div className="mb-6">
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#E8732A] mb-2">More to try</p>
+                <h2 className="text-2xl sm:text-3xl font-bold text-stone-900">You may also like</h2>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {related.map((r) => (
+                  <DishCard
+                    key={r.id}
+                    item={r}
+                    cartQuantity={getItemCartQty(r.id)}
+                    onAddToCart={onAddToCart}
+                    onUpdateQuantity={onUpdateQuantity}
+                    onToggleWishlist={onToggleWishlist}
+                    isWishlisted={wishlist.includes(r.id)}
+                    onNavigateToDetail={(it) => onNavigate(`/dish/${it.id}`)}
+                    discountPercentage={Number(r.discountPercentage || 0)}
+                    discountAmount={Number((r as any).discountAmount || 0)}
+                  />
+                ))}
+              </div>
+            </section>
           )}
-        </motion.div>
-      </div>
-    </motion.div>
+
+          {reviews.length > 0 && (
+            <section className="mt-12 bg-white border border-[#f0e6de] rounded-[22px] p-6 sm:p-8">
+              <h2 className="text-2xl font-bold text-stone-900 mb-4">Customer Reviews</h2>
+              <div className="space-y-4">
+                {reviews.map((rv: any, i: number) => (
+                  <div key={i} className="border-b border-[#f0e6de] last:border-0 pb-4 last:pb-0">
+                    <div className="flex items-center gap-2 text-sm font-semibold text-stone-900">{rv.name || 'Customer'} {rv.rating ? <span className="text-amber-500">★ {rv.rating}</span> : null}</div>
+                    {rv.comment && <p className="text-sm text-stone-600 mt-1">{rv.comment}</p>}
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+      </main>
+      <Footer />
+    </div>
   );
 };

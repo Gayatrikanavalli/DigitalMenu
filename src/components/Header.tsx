@@ -1,6 +1,6 @@
-import React, { useEffect, useRef, useState, useMemo } from 'react';
+﻿import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ShoppingBag, Search, QrCode, LogOut, Heart, Menu as MenuIcon, X, Home, UtensilsCrossed, Tag, Info, Phone, ChevronRight } from 'lucide-react';
+import { ShoppingBag, Search, QrCode, LogOut, Heart, Menu as MenuIcon, X, Home, UtensilsCrossed, Tag, Info, Phone } from 'lucide-react';
 import { ActiveView, StaffUser, MenuItem, Category } from '../types';
 import { formatINR } from '../lib/storage';
 
@@ -73,15 +73,17 @@ export const Header: React.FC<HeaderProps> = ({
   const staffTitle = STAFF_TITLES[activeView];
   const isMenuPage = currentPath === '/menu';
 
+  const normalize = (s: string) => s.toLowerCase().replace(/\s+/g, ' ').trim();
   const trimmedQuery = searchQuery.trim();
+  const normalizedQuery = normalize(trimmedQuery);
+
   const searchResults = useMemo(() => {
-    if (!trimmedQuery) return [];
-    const q = trimmedQuery.toLowerCase();
+    if (!normalizedQuery) return [];
     return menuItems
       .filter((m) => m.isActive !== false && m.isAvailable !== false && m.isDeleted !== true)
-      .filter((m) => m.name.toLowerCase().includes(q))
-      .slice(0, 8);
-  }, [menuItems, trimmedQuery]);
+      .filter((m) => normalize(m.name).includes(normalizedQuery))
+      .slice(0, 6);
+  }, [menuItems, normalizedQuery]);
 
   const categoryBySlug = useMemo(() => {
     const map = new Map<string, string>();
@@ -109,22 +111,23 @@ export const Header: React.FC<HeaderProps> = ({
         return;
       }
       if (e.key === 'Enter') {
+        if (!normalizedQuery) return;
         e.preventDefault();
-        const target = searchResults[Math.max(0, highlightedIndex)];
+        const target = searchResults[highlightedIndex >= 0 ? highlightedIndex : 0];
         if (target) {
           closeSearch();
-          onNavigate(`/menu/${target.id}`);
+          onNavigate(`/dish/${target.id}`);
         }
         return;
       }
       if (e.key === 'ArrowDown') {
         e.preventDefault();
-        setHighlightedIndex((prev) => (prev + 1) % Math.max(1, searchResults.length));
+        setHighlightedIndex((prev) => (searchResults.length ? (prev + 1) % searchResults.length : -1));
         return;
       }
       if (e.key === 'ArrowUp') {
         e.preventDefault();
-        setHighlightedIndex((prev) => (prev - 1 + searchResults.length) % searchResults.length);
+        setHighlightedIndex((prev) => (searchResults.length ? (prev - 1 + searchResults.length) % searchResults.length : -1));
         return;
       }
     };
@@ -141,11 +144,11 @@ export const Header: React.FC<HeaderProps> = ({
       window.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('mousedown', onClickOutside);
     };
-  }, [isSearchOpen, searchResults, highlightedIndex]);
+  }, [isSearchOpen, searchResults, highlightedIndex, normalizedQuery, onNavigate]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
-    setSearchQuery(val);
+    setSearchQuery?.(val);
     setIsSearchOpen(true);
     setHighlightedIndex(-1);
   };
@@ -154,33 +157,36 @@ export const Header: React.FC<HeaderProps> = ({
     e.preventDefault();
     e.stopPropagation();
     closeSearch();
-    setSearchQuery(item.name);
-    onNavigate(`/menu/${item.id}`);
+    setSearchQuery?.(item.name);
+    onNavigate(`/dish/${item.id}`);
   };
 
   const handleClear = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    setSearchQuery('');
+    setSearchQuery?.('');
     closeSearch();
     if (inputRef.current) inputRef.current.focus();
   };
 
-  const [anchor, setAnchor] = useState<{ top: number; left: number; width: number } | null>(null);
-
-  useEffect(() => {
-    const el = inputRef.current;
-    if (!el || !isSearchOpen) { setAnchor(null); return; }
-    const rect = el.getBoundingClientRect();
-    setAnchor({ top: rect.bottom, left: rect.left, width: rect.width });
-  }, [searchQuery, isSearchOpen]);
+  const navBtn = (label: string, path: string, active: boolean) => (
+    <motion.button
+      key={label}
+      whileHover={{ y: -2 }}
+      whileTap={{ y: 0 }}
+      onClick={() => onNavigate(path)}
+      className={`pb-0.5 font-medium whitespace-nowrap transition-colors ${active ? 'text-maroon font-bold border-b-2 border-maroon' : 'text-stone-soft hover:text-stone-900'}`}
+    >
+      {label}
+    </motion.button>
+  );
 
   return (
-    <header className={`sticky top-0 z-40 border-b border-stone-soft bg-white shadow-sm`}>
-      <div className={`mx-auto px-4 sm:px-6 lg:px-8 h-14 ${isMenuPage ? 'max-w-none' : 'max-w-7xl'}`}>
-        <div className="flex items-center justify-between h-full">
+    <header className="sticky top-0 z-40 border-b border-stone-soft bg-white shadow-sm">
+      <div className="bq-container">
+        <div className="flex items-center justify-between min-h-14 gap-2 lg:gap-3 flex-wrap lg:flex-nowrap py-2 lg:py-0">
 
-          {/* Zone 1: Brand */}
+          {/* Brand */}
           <motion.div
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -206,208 +212,123 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           </motion.div>
 
-          {/* Zone 2: Navigation & Search */}
-          <div className="hidden lg:flex items-center gap-4 flex-1 max-w-[560px] shrink-0">
-            {!(isMenuPage && isCustomer) && (
-              <nav className="hidden lg:flex items-center gap-5 text-sm font-medium text-stone-soft">
-                {isCustomer && (
-                  <>
-                    <motion.button
-                      whileHover={{ y: -2 }}
-                      whileTap={{ y: 0 }}
-                      onClick={() => onNavigate('customer')}
-                      className={`pb-0.5 font-medium whitespace-nowrap transition-colors ${currentPath === '/' || currentPath === '/customer' ? 'text-maroon font-bold border-b-2 border-maroon' : 'text-stone-soft hover:text-stone-900'}`}
-                    >
-                      Home
-                    </motion.button>
-                    <motion.button
-                      whileHover={{ y: -2 }}
-                      whileTap={{ y: 0 }}
-                      onClick={() => onNavigate('menu')}
-                      className={`pb-0.5 font-medium whitespace-nowrap transition-colors ${currentPath === '/menu' || currentPath.startsWith('/menu/') ? 'text-maroon font-bold border-b-2 border-maroon' : 'text-stone-soft hover:text-stone-900'}`}
-                    >
-                      Menu
-                    </motion.button>
-                    <motion.button
-                      whileHover={{ y: -2 }}
-                      whileTap={{ y: 0 }}
-                      onClick={() => onNavigate('offers')}
-                      className={`pb-0.5 font-medium whitespace-nowrap transition-colors ${currentPath === '/offers' ? 'text-maroon font-bold border-b-2 border-maroon' : 'text-stone-soft hover:text-stone-900'}`}
-                    >
-                      Offers
-                    </motion.button>
-                    <motion.button
-                      whileHover={{ y: -2 }}
-                      whileTap={{ y: 0 }}
-                      onClick={() => onNavigate('/my-orders')}
-                      className={`pb-0.5 font-medium whitespace-nowrap transition-colors ${currentPath === '/my-orders' ? 'text-maroon font-bold border-b-2 border-maroon' : 'text-stone-soft hover:text-stone-900'}`}
-                    >
-                      My Orders
-                    </motion.button>
-                    <motion.button
-                      whileHover={{ y: -2 }}
-                      whileTap={{ y: 0 }}
-                      onClick={() => onNavigate('about')}
-                      className={`pb-0.5 font-medium whitespace-nowrap transition-colors ${currentPath === '/about' ? 'text-maroon font-bold border-b-2 border-maroon' : 'text-stone-soft hover:text-stone-900'}`}
-                    >
-                      About
-                    </motion.button>
-                    <motion.button
-                      whileHover={{ y: -2 }}
-                      whileTap={{ y: 0 }}
-                      onClick={() => onNavigate('contact')}
-                      className={`pb-0.5 font-medium whitespace-nowrap transition-colors ${currentPath === '/contact' ? 'text-maroon font-bold border-b-2 border-maroon' : 'text-stone-soft hover:text-stone-900'}`}
-                    >
-                      Contact
-                    </motion.button>
-                  </>
-                )}
-              </nav>
-            )}
-            {!(isMenuPage && isCustomer) && (
-              <div className="relative flex-1">
-                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-stone-soft" />
-                <input
-                  ref={inputRef}
-                  type="text"
-                  value={searchQuery || ''}
-                  onChange={handleInputChange}
-                  onFocus={openSearch}
-                  placeholder="Search dishes…"
-                  className="w-full bg-white text-stone-900 text-xs sm:text-sm pl-10 pr-10 py-2 sm:py-2.5 rounded-lg border border-stone-soft focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/20 placeholder:text-stone-soft transition-colors"
-                />
-                {trimmedQuery && (
-                  <button
-                    type="button"
-                    onClick={handleClear}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-soft hover:text-stone-900"
-                    aria-label="Clear search"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                )}
-                {isSearchOpen && trimmedQuery && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    ref={dropdownRef}
-                    className="fixed z-50 mt-1 w-full max-w-xs rounded-xl border border-stone-soft bg-white shadow-2xl ring-1 ring-stone-900/5 overflow-hidden"
-                    style={{ top: anchor?.top ?? 0, left: anchor?.left ?? 0, width: anchor?.width ?? 0 }}
-                  >
-                    {menuLoading ? (
-                      <div className="px-3 py-2 flex items-center gap-2 text-xs text-stone-soft">
-                        <div className="w-3 h-3 rounded-full border-2 border-stone-soft border-t-maroon animate-spin" />
-                        <span>Searching dishes…</span>
+          {/* Nav links */}
+          {!(isMenuPage && isCustomer) && isCustomer && (
+            <nav className="hidden lg:flex items-center gap-4 text-sm font-medium text-stone-soft shrink-0">
+              {navBtn('Home', 'customer', currentPath === '/' || currentPath === '/customer')}
+              {navBtn('Menu', 'menu', currentPath === '/menu' || currentPath.startsWith('/menu/'))}
+              {navBtn('Offers', 'offers', currentPath === '/offers')}
+              {navBtn('My Orders', '/my-orders', currentPath === '/my-orders')}
+              {navBtn('About', 'about', currentPath === '/about')}
+              {navBtn('Contact', 'contact', currentPath === '/contact')}
+            </nav>
+          )}
+
+          {/* Search: desktop inline, mobile full-width row */}
+          {!(isMenuPage && isCustomer) && isCustomer && (
+            <div className="relative order-3 w-full lg:order-none lg:flex-1 lg:min-w-[220px] lg:max-w-[420px]">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-stone-soft pointer-events-none" />
+              <input
+                ref={inputRef}
+                type="text"
+                value={searchQuery || ''}
+                onChange={handleInputChange}
+                onFocus={openSearch}
+                placeholder="Search dishes..."
+                className="w-full bg-white text-stone-900 text-sm pl-10 pr-10 py-2.5 rounded-lg border border-stone-soft focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/20 placeholder:text-stone-soft transition-colors"
+              />
+              {trimmedQuery && (
+                <button
+                  type="button"
+                  onClick={handleClear}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-soft hover:text-stone-900"
+                  aria-label="Clear search"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+              {isSearchOpen && trimmedQuery && (
+                <motion.div
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  ref={dropdownRef}
+                  className="absolute z-50 mt-1 left-0 right-0 rounded-xl border border-stone-soft bg-white shadow-2xl ring-1 ring-stone-900/5 overflow-hidden"
+                >
+                  {menuLoading ? (
+                    <div className="px-3 py-3 flex items-center gap-2 text-xs text-stone-soft">
+                      <div className="w-3 h-3 rounded-full border-2 border-stone-soft border-t-maroon animate-spin" />
+                      <span>Searching dishes...</span>
+                    </div>
+                  ) : searchResults.length === 0 ? (
+                    <div className="px-3 py-3 text-sm text-stone-soft">No dishes found</div>
+                  ) : (
+                    <>
+                      <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-soft">
+                        Matching dishes
                       </div>
-                    ) : searchResults.length === 0 ? (
-                      <div className="px-3 py-2 text-xs text-stone-soft">No dishes found</div>
-                    ) : (
-                      <>
-                        <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-soft">
-                          Matching dishes
-                        </div>
-                        {searchResults.map((item, idx) => {
-                          const catName = categoryBySlug.get(String(item.category)) || String(item.category);
-                          return (
-                            <motion.button
-                              key={item.id}
-                              whileHover={{ backgroundColor: 'rgba(234, 179, 8, 0.08)' }}
-                              onClick={(e) => handleResultClick(item, e)}
-                              onMouseMove={() => setHighlightedIndex(idx)}
-                              className={`
-                                w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors
-                                ${highlightedIndex === idx
-                                  ? 'bg-gold/10 text-stone-900'
-                                  : 'bg-white text-stone-soft hover:bg-stone-soft/50'}
-                              `}
-                            >
-                              {item.image ? (
-                                <img
-                                  src={item.image}
-                                  alt={item.name}
-                                  className="w-8 h-8 rounded-lg object-cover bg-stone-soft/50"
-                                  loading="lazy"
-                                  onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
-                                />
-                              ) : (
-                                <div className="w-8 h-8 rounded-lg bg-stone-soft/50 flex items-center justify-center">
-                                  <UtensilsCrossed className="w-4 h-4 text-stone-soft" />
-                                </div>
-                              )}
-                              <div className="flex-1 min-w-0">
-                                <div className="text-sm font-medium text-stone-900 truncate">{item.name}</div>
-                                <div className="text-[10px] text-stone-soft truncate">
-                                  {catName} • {formatINR(item.price)}
-                                </div>
-                              </div>
-                              <ChevronRight className="w-3 h-3 text-stone-soft flex-shrink-0" />
-                            </motion.button>
-                          );
-                        })}
-                        <div className="border-t border-stone-soft bg-stone-soft/30 px-3 py-2">
-                          <button
+                      {searchResults.map((item, idx) => {
+                        const catName = categoryBySlug.get(String(item.category)) || String(item.category);
+                        return (
+                          <motion.button
+                            key={item.id}
                             type="button"
-                            onClick={(e) => { e.preventDefault(); e.stopPropagation(); closeSearch(); setSearchQuery(''); onNavigate('/menu'); }}
-                            className="w-full text-xs font-medium text-maroon hover:text-maroon/80 py-1.5"
+                            whileHover={{ backgroundColor: 'rgba(234, 179, 8, 0.08)' }}
+                            onClick={(e) => handleResultClick(item, e)}
+                            onMouseMove={() => setHighlightedIndex(idx)}
+                            className={`w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors ${highlightedIndex === idx ? 'bg-gold/10 text-stone-900' : 'bg-white text-stone-soft hover:bg-stone-soft/50'}`}
                           >
-                            View all results &rarr;
-                          </button>
-                        </div>
-                      </>
-                    )}
-                  </motion.div>
-                )}
-              </div>
-            )}
-            {!(isMenuPage && isCustomer) && (
+                            {item.image ? (
+                              <img
+                                src={item.image}
+                                alt={item.name}
+                                className="w-10 h-10 rounded-lg object-cover bg-stone-soft/50 shrink-0"
+                                loading="lazy"
+                                onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
+                              />
+                            ) : (
+                              <div className="w-10 h-10 rounded-lg bg-stone-soft/50 flex items-center justify-center shrink-0">
+                                <UtensilsCrossed className="w-4 h-4 text-stone-soft" />
+                              </div>
+                            )}
+                            <div className="flex-1 min-w-0">
+                              <div className="text-sm font-medium text-stone-900 truncate">{item.name}</div>
+                              <div className="text-[11px] text-stone-soft truncate">{catName}</div>
+                            </div>
+                            <div className="text-sm font-semibold text-maroon tabular-nums shrink-0">{formatINR(item.price)}</div>
+                          </motion.button>
+                        );
+                      })}
+                    </>
+                  )}
+                </motion.div>
+              )}
+            </div>
+          )}
+
+          {/* Actions */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-auto lg:ml-0">
+            {isCustomer && !(isMenuPage && isCustomer) && (
               <button
                 type="button"
-                onClick={() => onOpenLocation()}
-                className="flex items-center justify-center w-9 h-9 rounded-lg border border-gold/20 bg-white hover:bg-gold/50 text-maroon font-medium text-xs shadow-sm transition-all whitespace-nowrap"
+                onClick={() => onOpenLocation?.()}
+                className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-lg border border-gold/20 bg-white hover:bg-gold/50 text-maroon shadow-sm transition-all"
                 aria-label="Restaurant location"
+                title="Location"
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  className="w-5 h-5"
-                  fill="none"
-                  stroke="#7B2026"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
+                <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="#7B2026" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
                   <circle cx="12" cy="10" r="2.5" />
                 </svg>
               </button>
             )}
-          </div>
-
-          {/* Zone 3: Actions */}
-          <div className="flex items-center gap-2 shrink-0">
             {isCustomer && (
               <>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (currentPath === '/menu') {
-                      onOpenCategoryDrawer?.();
-                    } else {
-                      setMobileMenuOpen(true);
-                    }
-                  }}
-                  className="p-2.5 text-stone-soft hover:text-stone-900 rounded-md hover:bg-stone-soft/50"
-                  aria-label="Open navigation menu"
-                >
-                  <MenuIcon className="w-5 h-5" />
-                </button>
-
                 <motion.button
                   type="button"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  onClick={() => onOpenWishlist()}
+                  onClick={() => onOpenWishlist?.()}
                   className="p-2.5 text-stone-soft hover:text-stone-900 rounded-md hover:bg-stone-soft/50 transition-colors"
                   aria-label="Wishlist"
                 >
@@ -418,18 +339,18 @@ export const Header: React.FC<HeaderProps> = ({
                   type="button"
                   whileHover={{ scale: 1.02, y: -1 }}
                   whileTap={{ scale: 0.97 }}
-                  className="relative flex items-center gap-2 px-3.5 py-2 rounded-lg bg-maroon hover:bg-maroon/90 active:bg-maroon/80 text-white font-medium text-sm shadow-sm shadow-maroon/20 transition-colors whitespace-nowrap"
+                  className="relative flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-lg bg-maroon hover:bg-maroon/90 active:bg-maroon/80 text-white font-medium text-sm shadow-sm shadow-maroon/20 transition-colors whitespace-nowrap"
                   onClick={() => onOpenCart()}
                 >
                   <ShoppingBag className="w-4 h-4" />
-                  <span>My Order</span>
+                  <span className="hidden sm:inline">My Order</span>
                   {cartCount > 0 && (
                     <span className="px-1.5 py-0.5 rounded-full bg-white text-maroon font-bold text-xs tabular-nums">
                       {cartCount}
                     </span>
                   )}
                   {cartTotal > 0 && (
-                    <span className="hidden lg:inline border-l border-maroon/30 pl-2 font-semibold tabular-nums">
+                    <span className="hidden xl:inline border-l border-maroon/30 pl-2 font-semibold tabular-nums">
                       {formatINR(cartTotal)}
                     </span>
                   )}
@@ -445,6 +366,22 @@ export const Header: React.FC<HeaderProps> = ({
                 <span className="hidden sm:inline">Sign Out</span>
               </button>
             )}
+            <button
+              type="button"
+              onClick={() => {
+                if (isCustomer && currentPath === '/menu') {
+                  onOpenCategoryDrawer?.();
+                } else {
+                  setMobileMenuOpen((v) => !v);
+                }
+              }}
+              className="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-maroon hover:bg-maroon/90 active:bg-maroon/80 text-white shadow-sm shadow-maroon/20 transition-colors shrink-0"
+              aria-label="Open navigation menu"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="bq-nav-drawer"
+            >
+              <MenuIcon className="w-5 h-5" />
+            </button>
           </div>
         </div>
       </div>
@@ -467,6 +404,7 @@ export const Header: React.FC<HeaderProps> = ({
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+              id="bq-nav-drawer"
               className="fixed inset-y-0 left-0 z-50 w-[220px] max-w-[85vw] bg-white shadow-xl flex flex-col overflow-x-hidden border-r border-stone-soft"
               onClick={(e) => e.stopPropagation()}
             >
@@ -500,11 +438,7 @@ export const Header: React.FC<HeaderProps> = ({
                       type="button"
                       onClick={() => {
                         setMobileMenuOpen(false);
-                        if (link.path === 'orders') {
-                          onOpenCart();
-                        } else {
-                          onNavigate(link.path);
-                        }
+                        onNavigate(link.path);
                       }}
                       className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
                         link.match
@@ -519,6 +453,13 @@ export const Header: React.FC<HeaderProps> = ({
                 })}
                 {isCustomer && (
                   <div className="mt-4 pt-3 border-t border-gold/20 space-y-1">
+                    <button
+                      type="button"
+                      onClick={() => { setMobileMenuOpen(false); onOpenLocation?.(); }}
+                      className="w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium text-stone-soft hover:bg-stone-soft/50 transition-colors"
+                    >
+                      Location
+                    </button>
                     <button
                       type="button"
                       onClick={() => { setMobileMenuOpen(false); onOpenWishlist?.(); }}

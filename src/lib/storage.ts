@@ -134,6 +134,12 @@ const LEGACY_MENU_IMAGE_FIXES: Record<string, { from: string; to: string }> = {
   },
 };
 
+const SYNC_MASTER_IMAGE_IDS = new Set([
+  'dish-1','dish-2','dish-3','dish-4','dish-5','dish-6','dish-7',
+  'dish-9','dish-101','dish-103','dish-104','dish-106','dish-201','dish-202','dish-204','dish-206',
+  'dish-301','dish-302','dish-303','dish-304','dish-305','dish-401','dish-404','dish-405','dish-602','dish-605',
+]);
+
 const INITIAL_MENU_IMAGE_BY_ID = new Map(INITIAL_MENU_ITEMS.map(({ id, image }) => [id, image]));
 
 type Listener = () => void;
@@ -162,6 +168,36 @@ export function formatINR(amount: number): string {
   }).format(amount);
 }
 
+export function getEffectivePrice(item: Pick<MenuItem, 'price' | 'discountPercentage' | 'discountAmount' | 'offerActive' | 'isOfferActive' | 'offerStartDate' | 'offerEndDate'>): number {
+  const base = Number(item.price || 0);
+  if (base <= 0) return 0;
+  const explicitInactive = item.offerActive === false || item.isOfferActive === false;
+  if (explicitInactive) return base;
+
+  // Date window (only when dates are present and offer isn't explicitly forced active)
+  if (item.isOfferActive !== true && (item.offerStartDate || item.offerEndDate)) {
+    const today = new Date();
+    const ymd = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    if (item.offerStartDate && ymd < item.offerStartDate) return base;
+    if (item.offerEndDate && ymd > item.offerEndDate) return base;
+  }
+
+  const pct = Math.min(99, Math.max(0, Number(item.discountPercentage || 0)));
+  const flat = Math.max(0, Number(item.discountAmount || 0));
+  let discounted = base;
+  if (pct > 0) discounted = Math.round((base * (100 - pct)) / 100);
+  else if (flat > 0) discounted = Math.max(0, base - flat);
+
+  // If no discount value, no offer.
+  if (pct <= 0 && flat <= 0) return base;
+  // If offerActive is undefined but discount exists (seed data), treat as active.
+  return discounted;
+}
+
+export function hasActiveOffer(item: Pick<MenuItem, 'price' | 'discountPercentage' | 'discountAmount' | 'offerActive' | 'isOfferActive' | 'offerStartDate' | 'offerEndDate'>): boolean {
+  return getEffectivePrice(item) < Number(item.price || 0);
+}
+
 // Storage Helpers
 export function getCategories(): Category[] {
   try {
@@ -174,6 +210,15 @@ export function getCategories(): Category[] {
     if (!Array.isArray(parsed) || parsed.length === 0) {
       localStorage.setItem(KEYS.CATEGORIES, JSON.stringify(INITIAL_CATEGORIES));
       return INITIAL_CATEGORIES;
+    }
+    // Merge in any new master categories without overwriting existing entries.
+    const byId = new Set(parsed.map((c: Category) => String(c.id)));
+    const bySlug = new Set(parsed.map((c: Category) => String(c.slug).toLowerCase()));
+    const additions = INITIAL_CATEGORIES.filter((c) => !byId.has(String(c.id)) && !bySlug.has(String(c.slug).toLowerCase()));
+    if (additions.length > 0) {
+      const merged = [...parsed, ...additions];
+      localStorage.setItem(KEYS.CATEGORIES, JSON.stringify(merged));
+      return merged;
     }
     return parsed;
   } catch {
@@ -193,18 +238,44 @@ export function getMenuItems(): MenuItem[] {
       localStorage.setItem(KEYS.MENU_ITEMS, JSON.stringify(INITIAL_MENU_ITEMS));
       return INITIAL_MENU_ITEMS;
     }
-    const updated = parsed.map((item: MenuItem) => {
+    // Merge in any new master dishes by id (idempotent; never overwrites existing cached items).
+    const existingIds = new Set(parsed.map((item: MenuItem) => String(item.id)));
+    const missingFromMaster = INITIAL_MENU_ITEMS.filter((m) => !existingIds.has(String(m.id)));
+    const base: MenuItem[] = missingFromMaster.length > 0 ? [...parsed, ...missingFromMaster] : parsed;
+
+    const updated = base.map((item: MenuItem) => {
+      const masterImg = INITIAL_MENU_IMAGE_BY_ID.get(item.id);
       const fix = LEGACY_MENU_IMAGE_FIXES[item.id];
       let fixed = fix && item.image === fix.from
-        ? { ...item, image: INITIAL_MENU_IMAGE_BY_ID.get(item.id) ?? fix.to }
+        ? { ...item, image: masterImg ?? fix.to }
         : item;
       // Ensure every item has a valid image: fall back to initial data if empty/missing
       if (!fixed.image) {
-        fixed = { ...fixed, image: INITIAL_MENU_IMAGE_BY_ID.get(item.id) ?? fixed.image };
+        fixed = { ...fixed, image: masterImg ?? fixed.image };
+      }
+      // Sync corrected master images for known-duplicate/wrong-image dishes (idempotent, no other fields changed).
+      if (masterImg && SYNC_MASTER_IMAGE_IDS.has(String(item.id)) && fixed.image !== masterImg) {
+        fixed = { ...fixed, image: masterImg };
+      }
+      // Merge offer fields from initial data so Offers page displays dishes
+      const master = INITIAL_MENU_ITEMS.find((m) => m.id === item.id);
+      if (master && ((master.discountPercentage || 0) > 0 || (master.discountAmount || 0) > 0)) {
+        const existingHasOffer = (Number((fixed as any).discountPercentage || 0) > 0) || (Number((fixed as any).discountAmount || 0) > 0) || (fixed as any).offerActive === true || (fixed as any).isOfferActive === true;
+        if (!existingHasOffer) {
+          fixed = {
+            ...fixed,
+            discountPercentage: master.discountPercentage,
+            discountAmount: (master as any).discountAmount,
+            offerActive: master.offerActive,
+            ...(master.isOfferActive !== undefined && { isOfferActive: master.isOfferActive }),
+            ...(master.offerStartDate && { offerStartDate: master.offerStartDate }),
+            ...(master.offerEndDate && { offerEndDate: master.offerEndDate }),
+          };
+        }
       }
       return fixed;
     });
-    if (updated.some((item: MenuItem, index: number) => item !== parsed[index])) {
+    if (missingFromMaster.length > 0 || updated.some((item: MenuItem, index: number) => item !== base[index])) {
       localStorage.setItem(KEYS.MENU_ITEMS, JSON.stringify(updated));
     }
     return updated;
@@ -337,11 +408,12 @@ export function createOrder({
   const orderItems: OrderItem[] = cartItems.map((ci) => {
     // Look up trusted price from master menu
     const masterDish = dishMap.get(ci.menuItem.id) || ci.menuItem;
+    const unitPrice = getEffectivePrice(masterDish);
     return {
       id: `oi-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
       menuItemId: masterDish.id,
       name: masterDish.name,
-      price: masterDish.price,
+      price: unitPrice,
       quantity: ci.quantity,
       foodType: masterDish.foodType,
       specialNotes: ci.specialNotes || '',

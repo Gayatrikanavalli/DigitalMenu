@@ -1,0 +1,12 @@
+﻿FROM digital-menu-frontend:latest
+WORKDIR /app
+# Replace source and prebuilt Next output with verified local build artifacts.
+RUN rm -rf /app/frontend/.next /app/src /app/frontend/public/assets/images /app/frontend/public/src/assets/images
+COPY src/ ./src/
+COPY frontend/.next ./frontend/.next
+RUN mkdir -p /app/frontend/public/assets/images /app/frontend/public/src/assets/images && \
+    cp -r /app/src/assets/images/* /app/frontend/public/assets/images/ && \
+    cp -r /app/src/assets/images/* /app/frontend/public/src/assets/images/
+WORKDIR /app/frontend
+EXPOSE 3000
+CMD ["npm", "run", "start"]

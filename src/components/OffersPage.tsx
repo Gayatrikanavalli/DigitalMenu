@@ -2,8 +2,8 @@
 import { Footer } from './Footer';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MenuItem, Category } from '../types';
-import { formatINR } from '../lib/storage';
-import { Search as SearchIcon, X, ChevronLeft, Heart, Plus, Minus, Menu as MenuIcon, Tag } from 'lucide-react';
+import { DishCard } from './DishCard';
+import { Search as SearchIcon, X, ChevronLeft, Menu as MenuIcon, Tag } from 'lucide-react';
 
 // Category thumbnail images for the sidebar
 const CATEGORY_IMAGES: Record<string, string> = {
@@ -22,6 +22,11 @@ const CATEGORY_IMAGES: Record<string, string> = {
   pasta: 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?q=80&w=300&auto=format&fit=crop',
   'ice-cream': 'https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?q=80&w=300&auto=format&fit=crop',
   pizza: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?q=80&w=300&auto=format&fit=crop',
+  'thalis-combos': 'https://images.pexels.com/photos/32797056/pexels-photo-32797056.jpeg?auto=compress&cs=tinysrgb&w=300',
+  'chaat-street-food': 'https://images.pexels.com/photos/13063302/pexels-photo-13063302.jpeg?auto=compress&cs=tinysrgb&w=300',
+  soups: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?q=80&w=300&auto=format&fit=crop',
+  'rolls-wraps': 'https://images.unsplash.com/photo-1626700051175-6818013e1d4f?q=80&w=300&auto=format&fit=crop',
+  momos: 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?q=80&w=300&auto=format&fit=crop',
   all: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=300&auto=format&fit=crop',
 };
 
@@ -50,145 +55,15 @@ const isDateActive = (item: MenuItem) => {
 const isConfiguredOffer = (item: MenuItem) => {
   if (item.isDeleted || item.isActive === false || item.isAvailable === false) return false;
   const discount = Number(item.discountPercentage || 0);
-  if (discount <= 0) return false;
+  const flat = Number((item as any).discountAmount || 0);
+  if (discount <= 0 && flat <= 0) return false;
   if (item.offerActive === false) return false;
   if (item.isOfferActive === true) return true;
   if (item.isOfferActive === false) return false;
-  return item.offerActive === true ? isDateActive(item) : discount > 0;
+  return item.offerActive === true ? isDateActive(item) : (discount > 0 || flat > 0);
 };
 
-const OfferCard: React.FC<{
-  item: MenuItem;
-  discountPercentage: number;
-  cartQuantity: number;
-  onAddToCart: (item: MenuItem) => void;
-  onUpdateQuantity: (itemId: string, newQty: number) => void;
-  isWishlisted: boolean;
-  onToggleWishlist: (id: string) => void;
-  onQuickView?: (item: MenuItem) => void;
-  categoryLabel: string;
-}> = ({
-  item,
-  discountPercentage,
-  cartQuantity,
-  onAddToCart,
-  onUpdateQuantity,
-  isWishlisted,
-  onToggleWishlist,
-  onQuickView,
-  categoryLabel,
-}) => {
-  const originalPrice = item.price;
-  const discountedPrice = Math.round((originalPrice * (100 - discountPercentage)) / 100);
-  const savings = Math.max(0, originalPrice - discountedPrice);
-  const soldOut = !item.isAvailable || item.isActive === false;
 
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35 }}
-      className="relative group bg-white rounded-xl border border-stone-soft/80 p-2.5 shadow-sm hover:shadow-md transition-shadow h-full flex flex-col"
-    >
-      <div
-        className="bq-menu-img-wrapper relative aspect-[16/9] cursor-pointer"
-        onClick={() => onQuickView?.(item)}
-        role={onQuickView ? 'button' : undefined}
-        tabIndex={onQuickView ? 0 : undefined}
-        onKeyDown={(e) => { if (onQuickView && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onQuickView(item); } }}
-      >
-        {item.image ? (
-          <img
-            src={item.image}
-            alt={item.name}
-            className="bq-menu-img w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-            loading="lazy"
-          />
-        ) : (
-          <div className="bq-menu-img flex items-center justify-center bg-stone-soft text-stone-soft">
-            <span className="text-2xl">🍽️</span>
-          </div>
-        )}
-
-        <div className="absolute top-2 left-2 inline-flex items-center gap-1 bg-maroon text-white px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wide shadow-sm z-10">
-          <Tag className="w-3 h-3" /> {discountPercentage}% OFF
-        </div>
-
-        {soldOut && (
-          <div className="absolute inset-0 bg-white/80 flex items-center justify-center backdrop-blur-sm rounded-xl">
-            <span className="text-xs font-bold text-stone-soft bg-white px-3 py-1 rounded-lg border border-stone-soft">Sold Out</span>
-          </div>
-        )}
-
-        <button
-          type="button"
-          onClick={(e) => { e.stopPropagation(); onToggleWishlist(item.id); }}
-          aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-          className="absolute top-2 right-2 bg-white/95 backdrop-blur p-2 rounded-full text-stone-soft hover:text-maroon hover:bg-maroon/5 transition-all shadow-sm"
-        >
-          <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-gold text-gold' : 'text-stone-soft'}`} />
-        </button>
-      </div>
-
-      <div className="mt-2.5 px-0.5 flex flex-col flex-1">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-maroon line-clamp-1">{categoryLabel}</p>
-        <h3
-          className={`text-stone-900 font-bold text-sm sm:text-[15px] leading-snug line-clamp-1 mt-0.5 group-hover:text-maroon transition-colors ${onQuickView ? 'cursor-pointer' : ''}`}
-          onClick={() => onQuickView?.(item)}
-          role={onQuickView ? 'button' : undefined}
-          tabIndex={onQuickView ? 0 : undefined}
-          onKeyDown={(e) => { if (onQuickView && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onQuickView(item); } }}
-        >
-          {item.name}
-        </h3>
-
-        <div className="flex items-center gap-2 text-xs text-stone-soft mt-1 flex-wrap">
-          {item.foodType === 'veg' ? (
-            <span className="inline-flex items-center gap-1 text-emerald-600 font-semibold text-[11px]">
-              <span className="w-3 h-3 rounded-[2px] border border-emerald-600 flex items-center justify-center"><span className="w-1.5 h-1.5 rounded-full bg-emerald-600" /></span>
-              Veg
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1 text-red-600 font-semibold text-[11px]">
-              <span className="w-3 h-3 rounded-[2px] border border-red-600 flex items-center justify-center"><span className="w-0 h-0 border-l-[3px] border-l-transparent border-r-[3px] border-r-transparent border-b-[5px] border-b-red-600" /></span>
-              Non-Veg
-            </span>
-          )}
-        </div>
-
-        <p className="mt-1 text-xs text-stone-soft leading-relaxed line-clamp-2 min-h-[2.2rem]">
-          {item.description || 'Special discounted offer on this dish.'}
-        </p>
-
-        <div className="mt-auto pt-2.5 flex items-end justify-between gap-2">
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="line-through text-stone-soft text-xs tabular-nums">{formatINR(originalPrice)}</span>
-              <span className="text-maroon font-bold text-sm sm:text-base tabular-nums">{formatINR(discountedPrice)}</span>
-            </div>
-            <span className="inline-block mt-0.5 text-[10px] font-bold text-red-600 bg-red-50 px-1.5 py-0.5 rounded">Save {formatINR(savings)}</span>
-          </div>
-
-          <div className="flex items-center gap-1.5 flex-shrink-0">
-            {soldOut ? (
-              <span className="text-xs text-stone-soft font-medium px-2">Unavailable</span>
-            ) : cartQuantity > 0 ? (
-              <div className="flex items-center gap-1.5 bg-gold/10 border border-gold/20 rounded-lg p-1">
-                <button onClick={() => onUpdateQuantity(item.id, cartQuantity - 1)} className="w-7 h-7 rounded-md bg-white hover:bg-stone-soft text-maroon flex items-center justify-center border border-gold/20" aria-label="Decrease quantity"><Minus className="w-3.5 h-3.5" /></button>
-                <span className="w-5 text-center text-xs font-bold text-maroon tabular-nums">{cartQuantity}</span>
-                <button onClick={() => onUpdateQuantity(item.id, cartQuantity + 1)} className="w-7 h-7 rounded-md bg-maroon hover:bg-maroon/90 text-white flex items-center justify-center" aria-label="Increase quantity"><Plus className="w-3.5 h-3.5" /></button>
-              </div>
-            ) : (
-              <button type="button" onClick={() => onAddToCart(item)} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-maroon hover:bg-maroon/90 active:bg-maroon/80 text-white text-xs font-bold transition-colors shadow-sm">
-                <Plus className="w-3.5 h-3.5" /><span>Add</span>
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-    </motion.div>
-  );
-};
 
 export const OffersPage: React.FC<OffersPageProps> = ({
   menuItems,
@@ -268,17 +143,17 @@ export const OffersPage: React.FC<OffersPageProps> = ({
         transition={{ delay: 0.05 + index * 0.03 }}
         type="button"
         onClick={onSelect}
-        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${isActive ? 'bg-maroon/10 text-maroon font-bold border border-maroon/20 shadow-sm' : 'text-stone-soft hover:bg-stone-soft/50'}`}
+        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${isActive ? 'bg-[#FFE8D5] text-[#E87524] font-bold border border-[#E87524] shadow-sm' : 'text-stone-soft hover:bg-[#FFE8D5] hover:text-[#E87524]'}`}
       >
         <img src={CATEGORY_IMAGES[slug] || CATEGORY_IMAGES.all} alt={label} className="w-7 h-7 rounded-md object-cover flex-shrink-0 ring-1 ring-maroon/20/70" loading="lazy" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = CATEGORY_IMAGES.all; }} />
-        <span className="truncate">{label}</span>
+        <span className="whitespace-normal leading-snug">{label}</span>
       </motion.button>
     );
   };
 
   const sidebarContent = (onSelectDone?: () => void) => (
     <>
-      <div className="p-5 border-b border-gold/20">
+      <div className="p-5 border-b-[#F2C6A5]">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-lg bg-maroon text-white flex items-center justify-center font-bold text-xl shadow-sm shadow-maroon/30">भ</div>
           <div className="flex flex-col leading-tight">
@@ -291,7 +166,7 @@ export const OffersPage: React.FC<OffersPageProps> = ({
         {categoryButton('all', 'All Offers', 0, () => { setSelectedCategory('all'); onSelectDone?.(); })}
         {sidebarCategories.map((cat, index) => categoryButton(cat.slug, cat.name, index + 1, () => { setSelectedCategory(cat.slug); onSelectDone?.(); }))}
       </nav>
-      <div className="p-4 border-t border-gold/20">
+      <div className="p-4 border-t-[#F2C6A5]">
         <button onClick={() => { onOpenTableModal(); onSelectDone?.(); }} className="w-full text-left px-2 py-2 text-xs text-stone-soft underline underline-offset-2 hover:text-stone-900 transition-colors">Change Table</button>
         <p className="text-[10px] text-stone-soft mt-2">Order from your table</p>
       </div>
@@ -305,7 +180,7 @@ export const OffersPage: React.FC<OffersPageProps> = ({
       transition={{ duration: 0.45 }}
       className="min-h-screen bg-white text-stone-900 flex flex-col overflow-x-hidden"
     >
-      <div className="bg-gold/5 border-b border-stone-soft px-4 sm:px-6 lg:px-8 py-3 text-xs">
+      <div className="bg-[#FFF9E8] border-t-[#F3E4BF] border-b-[#F3E4BF] px-4 sm:px-6 lg:px-8 py-3 text-xs">
         <div className="w-full flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-600" />
@@ -315,14 +190,14 @@ export const OffersPage: React.FC<OffersPageProps> = ({
         </div>
       </div>
 
-      <div className="flex-1 flex min-h-0">
-        <aside className="w-[220px] flex-shrink-0 bg-gold/10 flex-col hidden lg:flex min-h-full">{sidebarContent()}</aside>
+      <div className="flex-1 flex min-h-0 items-start lg:items-stretch lg:h-[calc(100dvh-108px)] lg:overflow-hidden">
+        <aside className="w-[220px] flex-shrink-0 bg-[#FFF4E9] hidden lg:flex lg:flex-col lg:min-h-0 lg:overflow-hidden border-r-[1px] border-[#F2C6A5]">{sidebarContent()}</aside>
 
         <AnimatePresence>
           {mobileSidebarOpen && (
             <>
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className="fixed inset-0 z-40 bg-stone-900/40 lg:hidden" onClick={() => setMobileSidebarOpen(false)} aria-hidden="true" />
-              <motion.aside initial={{ x: -220 }} animate={{ x: 0 }} exit={{ x: -220 }} transition={{ type: 'spring', stiffness: 300, damping: 30 }} className="fixed inset-y-0 left-0 z-50 w-[220px] bg-gold/10 shadow-xl lg:hidden flex flex-col" onClick={(e) => e.stopPropagation()}>
+              <motion.aside initial={{ x: -220 }} animate={{ x: 0 }} exit={{ x: -220 }} transition={{ type: 'spring', stiffness: 300, damping: 30 }} className="fixed inset-y-0 left-0 z-50 w-[220px] bg-[#FFF4E9] shadow-xl lg:hidden flex flex-col min-h-0 overflow-hidden" onClick={(e) => e.stopPropagation()}>
                 <div className="absolute top-3 right-3">
                   <button type="button" onClick={() => setMobileSidebarOpen(false)} className="text-stone-soft hover:text-stone-900 p-1 rounded-md hover:bg-gold/50" aria-label="Close"><X className="w-5 h-5" /></button>
                 </div>
@@ -332,7 +207,7 @@ export const OffersPage: React.FC<OffersPageProps> = ({
           )}
         </AnimatePresence>
 
-        <main className="flex-1 min-w-0 overflow-y-auto bg-white">
+        <main className="flex-1 min-w-0 bg-white pb-24 lg:min-h-0 lg:overflow-y-auto">
           <div className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
             <div className="w-full">
               <div className="flex items-center gap-3 mb-6 lg:hidden">
@@ -351,10 +226,10 @@ export const OffersPage: React.FC<OffersPageProps> = ({
                     <SearchIcon className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-stone-soft" />
                     <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search offers..." className="w-full bg-white text-stone-900 text-sm pl-10 pr-4 py-2 rounded-lg border border-stone-soft focus:outline-none focus:border-maroon focus:ring-2 focus:ring-maroon/20 placeholder:text-stone-soft" />
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 p-1 bg-stone-soft/30 rounded-lg border border-stone-soft shrink-0">
-                    <button onClick={() => setSortBy('newest')} className={`px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors ${sortBy === 'newest' ? 'bg-white text-stone-900 border border-stone-soft shadow-xs' : 'text-stone-soft hover:text-stone-900'}`}>Newest</button>
-                    <button onClick={() => setSortBy('price-low')} className={`px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors ${sortBy === 'price-low' ? 'bg-white text-stone-900 border border-stone-soft shadow-xs' : 'text-stone-soft hover:text-stone-900'}`}>Price: Low → High</button>
-                    <button onClick={() => setSortBy('price-high')} className={`px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors ${sortBy === 'price-high' ? 'bg-white text-stone-900 border border-stone-soft shadow-xs' : 'text-stone-soft hover:text-stone-900'}`}>Price: High → Low</button>
+                  <div className="flex items-center gap-2 p-1 bg-[#FFF1D6] rounded-full border border-[#F2C6A5] shrink-0">
+                    <button onClick={() => setSortBy('newest')} className={`px-3 py-1.5 text-xs font-semibold rounded-full whitespace-nowrap transition-colors duration-200 ${sortBy === 'newest' ? 'bg-[#FFE0BD] text-[#E87524] font-bold shadow-xs' : 'text-stone-soft hover:text-[#E87524] hover:bg-[#FFE0BD]/30'}`}>Newest</button>
+                    <button onClick={() => setSortBy('price-low')} className={`px-3 py-1.5 text-xs font-semibold rounded-full whitespace-nowrap transition-colors duration-200 ${sortBy === 'price-low' ? 'bg-[#FFE0BD] text-[#E87524] font-bold shadow-xs' : 'text-stone-soft hover:text-[#E87524] hover:bg-[#FFE0BD]/30'}`}>Price: Low → High</button>
+                    <button onClick={() => setSortBy('price-high')} className={`px-3 py-1.5 text-xs font-semibold rounded-full whitespace-nowrap transition-colors duration-200 ${sortBy === 'price-high' ? 'bg-[#FFE0BD] text-[#E87524] font-bold shadow-xs' : 'text-stone-soft hover:text-[#E87524] hover:bg-[#FFE0BD]/30'}`}>Price: High → Low</button>
                   </div>
                   <span className="text-xs font-medium text-stone-soft bg-stone-soft px-3 py-1.5 rounded-full self-start sm:self-auto">{sortedItems.length} offer{sortedItems.length !== 1 ? 's' : ''}</span>
                 </div>
@@ -371,19 +246,19 @@ export const OffersPage: React.FC<OffersPageProps> = ({
                   </p>
                 </div>
               ) : (
-                <div className="bq-menu-grid">
+                <div className="bq-dish-grid">
                   {sortedItems.map((item) => (
                     <div key={item.id} className="w-full min-w-0">
-                      <OfferCard
+                      <DishCard
                         item={item}
-                        discountPercentage={Number(item.discountPercentage || 0)}
                         cartQuantity={getItemCartQty(item.id)}
                         onAddToCart={onAddToCart}
                         onUpdateQuantity={onUpdateQuantity}
                         isWishlisted={wishlist.includes(item.id)}
                         onToggleWishlist={onToggleWishlist}
-                        onQuickView={(it) => onNavigate(`/menu/${it.id}`)}
-                        categoryLabel={categoryNameBySlug[item.category] || item.category}
+                        onNavigateToDetail={(it) => onNavigate(`/dish/${it.id}`)}
+                        discountPercentage={Number(item.discountPercentage || 0)}
+                        discountAmount={Number((item as any).discountAmount || 0)}
                       />
                     </div>
                   ))}
@@ -398,3 +273,4 @@ export const OffersPage: React.FC<OffersPageProps> = ({
     </motion.div>
   );
 };
+

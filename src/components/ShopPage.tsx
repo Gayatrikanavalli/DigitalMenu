@@ -3,7 +3,7 @@ import { Footer } from './Footer';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MenuItem, Category, FoodType } from '../types';
 import { formatINR } from '../lib/storage';
-import { MenuCard } from './MenuCard';
+import { DishCard } from './DishCard';
 import { ArrowLeft, Heart, ShoppingBag, Search, UtensilsCrossed, Tag, Info, Phone, ChevronLeft, ChevronRight, X, Menu as MenuIcon } from 'lucide-react';
 
 interface ShopPageProps {
@@ -43,6 +43,11 @@ const CATEGORY_IMAGES: Record<string, string> = {
   'ice-cream': 'https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?q=80&w=300&auto=format&fit=crop',
   pizza: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?q=80&w=300&auto=format&fit=crop',
   eggs: 'https://images.unsplash.com/photo-1525351484163-7529414344d8?q=80&w=300&auto=format&fit=crop',
+  'thalis-combos': 'https://images.pexels.com/photos/32797056/pexels-photo-32797056.jpeg?auto=compress&cs=tinysrgb&w=300',
+  'chaat-street-food': 'https://images.pexels.com/photos/13063302/pexels-photo-13063302.jpeg?auto=compress&cs=tinysrgb&w=300',
+  soups: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?q=80&w=300&auto=format&fit=crop',
+  'rolls-wraps': 'https://images.unsplash.com/photo-1626700051175-6818013e1d4f?q=80&w=300&auto=format&fit=crop',
+  momos: 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?q=80&w=300&auto=format&fit=crop',
   all: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=300&auto=format&fit=crop',
 };
 
@@ -121,6 +126,14 @@ export const ShopPage: React.FC<ShopPageProps> = ({
   const totalItems = sortedDishes.length;
   const totalPages = Math.max(1, Math.ceil(totalItems / ITEMS_PER_PAGE));
   const safePage = Math.min(currentPage, totalPages);
+  const visiblePages = useMemo(() => {
+    if (totalPages <= 5) {
+      return Array.from({ length: totalPages }, (_, i) => i + 1);
+    }
+    let start = Math.max(1, Math.min(safePage - 2, totalPages - 4));
+    let end = Math.min(totalPages, start + 4);
+    return Array.from({ length: end - start + 1 }, (_, i) => start + i);
+  }, [totalPages, safePage]);
   const paginatedDishes = useMemo(() => {
     const start = (safePage - 1) * ITEMS_PER_PAGE;
     return sortedDishes.slice(start, start + ITEMS_PER_PAGE);
@@ -161,11 +174,11 @@ export const ShopPage: React.FC<ShopPageProps> = ({
 
   return (
     <div className="min-h-screen bg-white text-stone-900 flex flex-col">
-      <main className="flex-1 overflow-hidden bg-white">
-        <div className="flex min-h-screen">
+      <main className="flex-1 min-w-0 bg-white pb-24">
+        <div className="flex min-h-0 items-start lg:items-stretch lg:h-[100dvh] lg:overflow-hidden">
           {/* LEFT SIDEBAR - Navigation (Desktop: permanent, Mobile: drawer) */}
-          <aside data-sidebar="main" className="sticky top-0 z-20 self-start w-[220px] flex-shrink-0 bg-white border-r border-stone-soft flex flex-col hidden lg:flex max-h-screen">
-            <div className="p-5 border-b border-gold/20">
+          <aside data-sidebar="main" className="w-[220px] flex-shrink-0 bg-[#FFF4E9] border-r border-[#F2C6A5] hidden lg:flex lg:flex-col lg:min-h-0 lg:overflow-hidden">
+            <div className="p-5 border-b border-[#F2C6A5]">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-maroon text-white flex items-center justify-center font-bold text-xl shadow-sm shadow-maroon/30">भ</div>
                 <div className="flex flex-col leading-tight">
@@ -176,7 +189,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
                 </div>
               </div>
             </div>
-            <nav className="flex-1 overflow-y-auto py-5 px-3 space-y-1.5">
+            <nav className="flex-1 min-h-0 overflow-y-auto py-5 px-3 space-y-1.5">
               {NAV_LINKS.map((link, index) => {
                 const Icon = link.icon;
                 const currentPath = typeof window !== 'undefined' ? window.location.pathname : '/';
@@ -204,7 +217,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
                 );
               })}
             </nav>
-            <div className="p-4 border-t border-gold/20">
+            <div className="p-4 border-t border-[#F2C6A5]">
               <button onClick={() => onOpenTableModal()} className="w-full text-left px-2 py-2 text-xs text-stone-soft underline underline-offset-2 hover:text-stone-900 transition-colors">Change Table</button>
               <p className="text-[10px] text-stone-soft mt-2">Order from your table</p>
             </div>
@@ -212,7 +225,8 @@ export const ShopPage: React.FC<ShopPageProps> = ({
 
           {/* REMAINING CONTENT AREA */}
           <div className="flex-1 min-w-0 flex flex-col min-h-screen">
-            <div className="sticky top-0 z-30 h-14 bg-white border-b border-stone-soft px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+            <div className="bq-container w-full">
+              <div className="sticky top-0 z-30 h-14 bg-[#FFF9E8] border-t-[#F3E4BF] border-b-[#F3E4BF] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <button type="button" onClick={() => setMobileDrawerOpen(true)} className="lg:hidden p-2.5 -ml-2 text-stone-soft hover:text-stone-900 rounded-lg hover:bg-stone-soft/50" aria-label="Open menu">
                   <MenuIcon className="w-5 h-5" />
@@ -236,14 +250,14 @@ export const ShopPage: React.FC<ShopPageProps> = ({
                 <span>Back</span>
               </button>
             </div>
-            <div className="flex-1 min-w-0 flex bg-white">
+            <div className="flex-1 min-w-0 min-h-0 flex bg-white">
               {/* MIDDLE SECTION - Categories Panel */}
-              <aside className="w-[280px] flex-shrink-0 bg-white border-r border-stone-soft flex flex-col hidden lg:flex">
-                <div className="px-4 pt-2 pb-3 border-b border-stone-soft bg-white">
+              <aside className="w-[280px] flex-shrink-0 bg-[#FFF9F3] border-r-[1px] border-[#F2C6A5] hidden lg:flex lg:flex-col lg:min-h-0 lg:overflow-hidden">
+                <div className="px-4 pt-2 pb-3 border-b border-[#F2C6A5] bg-[#FFF9F3] shrink-0">
                   <h2 className="text-lg font-bold text-stone-900 font-serif">Categories</h2>
                 </div>
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="py-4 space-y-1 overflow-y-auto flex-1">
-                  <motion.button initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 }} type="button" onClick={() => handleCategorySelect('all')} className={`w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${selectedCategory === 'all' ? 'bg-maroon/10 text-maroon font-bold border border-maroon/20' : 'text-stone-soft hover:bg-stone-soft/50 hover:text-stone-900'}`}>
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="py-4 space-y-1 overflow-y-auto flex-1 min-h-0">
+                  <motion.button initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 }} type="button" onClick={() => handleCategorySelect('all')} className={`w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${selectedCategory === 'all' ? 'bg-[#FFE8D5] text-[#E87524] font-bold border border-[#E87524]' : 'text-stone-soft hover:bg-stone-soft/50 hover:text-stone-900'}`}>
                     <div className="flex items-center gap-3">
                       <img src={CATEGORY_IMAGES.all} alt="All Dishes" className="w-8 h-8 rounded-lg object-cover" loading="lazy" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = CATEGORY_IMAGES.all; }} />
                       <span>All Dishes</span>
@@ -252,10 +266,10 @@ export const ShopPage: React.FC<ShopPageProps> = ({
                   {sidebarCategories.map((cat, index) => {
                     const isActive = selectedCategory === cat.slug;
                     return (
-                      <motion.button key={cat.id} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 + index * 0.03 }} type="button" onClick={() => handleCategorySelect(cat.slug)} className={`w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${isActive ? 'bg-maroon/10 text-maroon font-bold border border-maroon/20' : 'text-stone-soft hover:bg-stone-soft/50 hover:text-stone-900'}`}>
+                      <motion.button key={cat.id} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 + index * 0.03 }} type="button" onClick={() => handleCategorySelect(cat.slug)} className={`w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${isActive ? 'bg-[#FFE8D5] text-[#E87524] font-bold border border-[#E87524]' : 'text-stone-soft hover:bg-stone-soft/50 hover:text-stone-900'}`}>
                         <div className="flex items-center gap-3">
                           <img src={CATEGORY_IMAGES[cat.slug] || CATEGORY_IMAGES.all} alt={cat.name} className="w-8 h-8 rounded-lg object-cover" loading="lazy" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = CATEGORY_IMAGES.all; }} />
-                          <span>{cat.name}</span>
+                          <span className="whitespace-normal leading-snug">{cat.name}</span>
                         </div>
                       </motion.button>
                     );
@@ -264,7 +278,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
               </aside>
 
               {/* RIGHT SECTION - Food Items */}
-              <div className="flex-1 min-w-0 overflow-y-auto bg-white">
+              <div className="flex-1 min-w-0 bg-white lg:min-h-0 lg:overflow-y-auto">
                 <div className="px-4 sm:px-6 lg:px-8 pt-3 pb-6">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                     <div className="relative flex-1 max-w-md sm:max-w-xs">
@@ -305,38 +319,64 @@ export const ShopPage: React.FC<ShopPageProps> = ({
                     </div>
                   ) : (
                     <>
-                      <div className="bq-menu-grid">
+                      <div className="bq-dish-grid">
                         {paginatedDishes.map((dish) => (
-                          <div key={dish.id} className="group w-full min-w-0">
-                            <MenuCard
-                              item={dish}
-                              cartQuantity={getItemCartQty(dish.id)}
-                              onAddToCart={onAddToCart}
-                              onUpdateQuantity={onUpdateQuantity}
-                              isWishlisted={wishlist.includes(dish.id)}
-                              onToggleWishlist={onToggleWishlist}
-                              onQuickView={(item) => onNavigate(`/menu/${item.id}`)}
-                            />
-                          </div>
+                          <DishCard
+                            key={dish.id}
+                            item={dish}
+                            cartQuantity={getItemCartQty(dish.id)}
+                            onAddToCart={onAddToCart}
+                            onUpdateQuantity={onUpdateQuantity}
+                            isWishlisted={wishlist.includes(dish.id)}
+                            onToggleWishlist={onToggleWishlist}
+                            onNavigateToDetail={(item) => onNavigate(`/dish/${item.id}`)}
+                          />
                         ))}
                       </div>
 
                       {totalPages > 1 && (
-                        <nav className="mt-8 flex flex-wrap items-center justify-center gap-2" aria-label="Pagination">
-                          <button type="button" onClick={() => setCurrentPage((p) => Math.max(1, p - 1))} disabled={safePage === 1} className="inline-flex items-center gap-1 px-4 py-2 rounded-lg border border-stone-soft bg-white text-sm font-medium text-stone-soft hover:bg-stone-soft/50 hover:border-maroon/30 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
-                            <ChevronLeft className="w-4 h-4" />
-                            <span>Previous</span>
-                          </button>
-                          <div className="flex flex-wrap items-center justify-center gap-1.5">
-                            {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                              <button key={page} type="button" onClick={() => setCurrentPage(page)} aria-current={page === safePage ? 'page' : undefined} className={`min-w-[36px] h-9 px-2 rounded-lg text-sm font-semibold transition-colors ${page === safePage ? 'bg-maroon text-white shadow-sm' : 'bg-white border border-stone-soft text-stone-soft hover:bg-maroon/10 hover:border-maroon/30 hover:text-maroon'}`}>{page}</button>
-                            ))}
+                        <>
+                          <div className="mt-4 flex items-center justify-center gap-2">
+                            <div className="flex items-center gap-2 px-5 py-2 bg-white rounded-full shadow-sm">
+                              <button
+                                type="button"
+                                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                                disabled={safePage === 1}
+                                className={`flex items-center gap-1 text-sm font-medium transition-colors ${safePage === 1 ? 'text-stone-soft/30' : 'text-stone-900 hover:text-maroon'}`}
+                              >
+                                <span>‹</span>
+                                <span>Prev</span>
+                              </button>
+
+                              <div className="flex flex-wrap items-center justify-center gap-2">
+                                {visiblePages.map((page) => (
+                                  <button
+                                    key={page}
+                                    type="button"
+                                    onClick={() => setCurrentPage(page)}
+                                    aria-current={page === safePage ? 'page' : undefined}
+                                    className={`w-11 h-11 rounded-full text-sm font-bold transition-colors ${page === safePage ? 'bg-gradient-to-r from-[#E8732A] to-[#E87524] text-white shadow-[0_0_10px_rgba(232,115,42,0.4)]' : 'text-stone-900 hover:bg-stone-soft/50 hover:text-maroon'}`}
+                                  >
+                                    {page}
+                                  </button>
+                                ))}
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                                disabled={safePage === totalPages}
+                                className={`flex items-center gap-1 text-sm font-medium transition-colors ${safePage === totalPages ? 'text-stone-soft/30' : 'text-stone-900 hover:text-maroon'}`}
+                              >
+                                <span>Next</span>
+                                <span>›</span>
+                              </button>
+                            </div>
                           </div>
-                          <button type="button" onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))} disabled={safePage === totalPages} className="inline-flex items-center gap-1 px-4 py-2 rounded-lg border border-stone-soft bg-white text-sm font-medium text-stone-soft hover:bg-stone-soft/50 hover:border-maroon/30 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
-                            <span>Next</span>
-                            <ChevronRight className="w-4 h-4" />
-                          </button>
-                        </nav>
+                          <p className="mt-2 text-center text-xs text-stone-soft">
+                            Page {safePage} of {totalPages} · {totalItems} dishes
+                          </p>
+                        </>
                       )}
                     </>
                   )}
@@ -345,6 +385,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
             </div>
           </div>
         </div>
+      </div>
       </main>
 
       <Footer categories={categories} onNavigate={onNavigate} />
@@ -354,7 +395,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
         {mobileDrawerOpen && (
           <>
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-40 bg-stone-900/30 lg:hidden" onClick={() => setMobileDrawerOpen(false)} aria-hidden="true" />
-            <motion.div initial={{ x: -220 }} animate={{ x: 0 }} exit={{ x: -220 }} transition={{ type: 'spring', stiffness: 300, damping: 30 }} className="fixed inset-y-0 left-0 z-50 w-[220px] max-w-[45vw] bg-white shadow-xl lg:hidden flex flex-col overflow-x-hidden border-r border-stone-soft" onClick={(e) => e.stopPropagation()}>
+            <motion.div initial={{ x: -220 }} animate={{ x: 0 }} exit={{ x: -220 }} transition={{ type: 'spring', stiffness: 300, damping: 30 }} className="fixed inset-y-0 left-0 z-50 w-[220px] max-w-[45vw] bg-[#FFF4E9] shadow-xl lg:hidden flex flex-col min-h-0 overflow-hidden border-r border-[#F2C6A5]" onClick={(e) => e.stopPropagation()}>
               <div className="flex items-center justify-between p-4 border-b border-gold/20">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-lg bg-maroon text-white flex items-center justify-center font-bold text-lg">भ</div>
@@ -395,7 +436,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
                   <button key={cat.id} type="button" onClick={() => handleCategorySelect(cat.slug)} className={`w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${selectedCategory === cat.slug ? 'bg-maroon/10 text-maroon font-bold border border-maroon/20' : 'text-stone-soft hover:bg-stone-soft/50 hover:text-stone-900'}`}>
                     <div className="flex items-center gap-3">
                       <img src={CATEGORY_IMAGES[cat.slug] || CATEGORY_IMAGES.all} alt={cat.name} className="w-8 h-8 rounded-lg object-cover" loading="lazy" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = CATEGORY_IMAGES.all; }} />
-                      <span>{cat.name}</span>
+                      <span className="whitespace-normal leading-snug">{cat.name}</span>
                     </div>
                   </button>
                 ))}
@@ -407,3 +448,4 @@ export const ShopPage: React.FC<ShopPageProps> = ({
     </div>
   );
 };
+
