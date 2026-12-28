@@ -53,6 +53,7 @@ import { OffersPage } from './components/OffersPage';
 import { PaymentPage } from './components/PaymentPage';
 import { AboutPage } from './components/AboutPage';
 import { ContactPage } from './components/ContactPage';
+import { BottomNav } from './components/BottomNav';
 
 const ROUTES = {
   customer: '/',
@@ -678,8 +679,17 @@ export default function App() {
             </>
           )}
 
-      {/* Kitchen Display */}
-      {activeView === 'kitchen' && isAuthenticated && (
+        {/* Bottom nav bar - customer only */}
+        {activeView === 'customer' && (
+          <BottomNav
+            currentPath={path}
+            onNavigate={navigate}
+            cartCount={cartCount}
+          />
+        )}
+
+        {/* Kitchen Display */}
+        {activeView === 'kitchen' && isAuthenticated && (
         <>
           {staffError && (
             <div className="p-3 rounded-lg bg-red-50 text-red-700 text-xs border border-red-200 mx-4 mb-4">

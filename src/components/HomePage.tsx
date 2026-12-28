@@ -550,16 +550,16 @@ export const HomePage: React.FC<HomePageProps> = ({
 
   return (
     <div className="min-h-screen bg-[#fff8f2] text-stone-900 flex flex-col">
-      <main className="flex-1 pb-8">
+      <main className="flex-1 pb-8 max-md:pb-88">
         <div className="bq-container">
-          <div className="flex items-center justify-between py-3 sm:pt-4 pb-2">
+          <div className="flex items-center justify-between py-3 sm:pt-4 pb-2 bq-mobile-greeting">
             <div className="flex items-center gap-3">
-              <span className="text-[20px] font-bold text-stone-900">{greeting.title}</span>
-              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-gradient-to-r from-[#E8732A] to-[#C85A1A] text-white text-xs sm:text-sm font-bold whitespace-nowrap">
+              <span className="text-[20px] font-bold text-stone-900 bq-greeting-title">{greeting.title}</span>
+              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-gradient-to-r from-[#E8732A] to-[#C85A1A] text-white text-xs sm:text-sm font-bold whitespace-nowrap bq-greeting-pill">
                 ✨ {greeting.pill}
               </span>
             </div>
-            <button type="button" onClick={() => onNavigate('menu')} className="text-xs sm:text-sm font-bold text-[#E8732A] hover:text-[#C85A1A] transition-colors flex items-center gap-1">
+            <button type="button" onClick={() => onNavigate('menu')} className="text-xs sm:text-sm font-bold text-[#E8732A] hover:text-[#C85A1A] transition-colors flex items-center gap-1 bq-quick-bites">
               Quick Bites <ArrowRight className="w-3 h-3" />
             </button>
           </div>
@@ -575,7 +575,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         {/* Filter tabs */}
         <section className="bq-section bq-container">
           <div className="border-b border-stone-200 mb-4">
-            <div className="flex items-end gap-10 overflow-x-auto no-scrollbar whitespace-nowrap pb-3">
+            <div className="flex items-end gap-10 overflow-x-auto no-scrollbar whitespace-nowrap bq-mobile-tabs-wrap pb-3">
               {([
                 { key: 'all', label: 'All' },
                 { key: 'offers', label: 'Offers' },
@@ -646,7 +646,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true, amount: 0.15 }}
-              className="flex gap-6 sm:gap-8 overflow-x-auto overflow-y-hidden no-scrollbar pt-3 pb-2 snap-x snap-mandatory"
+              className="bq-mobile-circles flex gap-6 sm:gap-8 overflow-x-auto overflow-y-hidden no-scrollbar snap-x snap-mandatory"
               style={{ WebkitOverflowScrolling: 'touch' }}
               onMouseEnter={() => setMindPaused(true)}
               onMouseLeave={() => { setMindPaused(false); setMindInteracting(false); }}

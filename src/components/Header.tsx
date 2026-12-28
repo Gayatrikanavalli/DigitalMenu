@@ -182,26 +182,27 @@ export const Header: React.FC<HeaderProps> = ({
   );
 
   return (
-    <header className="sticky top-0 z-40 border-b border-stone-soft bg-white shadow-sm">
-      <div className="bq-container">
-        <div className="flex items-center justify-between min-h-14 gap-2 lg:gap-3 flex-wrap lg:flex-nowrap py-2 lg:py-0">
+    <>
+    <header className="sticky top-0 z-40 border-b border-stone-soft bg-white shadow-sm max-md:bg-transparent max-md:border-0 max-md:shadow-none">
+      <div className="bq-container max-md:py-0 max-md:px-4">
+        <div className="flex items-center justify-between min-h-14 gap-2 lg:gap-3 flex-wrap lg:flex-nowrap py-2 lg:py-0 max-md:min-h-10 max-md:py-1 max-md:flex-nowrap">
 
           {/* Brand */}
           <motion.div
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className={`flex items-center gap-3 shrink-0 ${isMenuPage && isCustomer ? 'hidden lg:hidden' : ''}`}
+            className={`flex items-center gap-3 shrink-0 ${isMenuPage && isCustomer ? 'hidden lg:hidden' : ''} max-md:flex items-center max-md:gap-2 max-md:py-0.5`}
           >
             <div className="w-9 h-9 rounded-xl bg-maroon text-white flex items-center justify-center font-bold text-xl shadow-sm shadow-maroon/30">
               भ
             </div>
-            <div className="flex flex-col leading-tight">
-              <span className="text-lg font-bold tracking-tight font-serif text-stone-900">
+            <div className="flex flex-col leading-tight max-md:flex-row max-md:items-center max-md:gap-1 max-md:mt-0">
+              <span className="text-lg font-bold tracking-tight font-serif text-stone-900 max-md:text-base max-md:leading-none">
                 Bhojan<span className="text-gold font-sans font-extrabold">QR</span>
               </span>
               {isCustomer ? (
-                <span className="text-[10px] font-medium text-stone-soft uppercase tracking-wider mt-0.5">
+                <span className="text-[10px] font-medium text-stone-soft uppercase tracking-wider mt-0.5 bq-mobile-hide-subtitle">
                   BhojanQR Digital Menu
                 </span>
               ) : (
@@ -226,7 +227,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Search: desktop inline, mobile full-width row */}
           {!(isMenuPage && isCustomer) && isCustomer && (
-            <div className="relative order-3 w-full lg:order-none lg:flex-1 lg:min-w-[220px] lg:max-w-[420px]">
+            <div className="relative order-3 w-full lg:order-none lg:flex-1 lg:min-w-[220px] lg:max-w-[420px] max-md:hidden">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-stone-soft pointer-events-none" />
               <input
                 ref={inputRef}
@@ -482,5 +483,90 @@ export const Header: React.FC<HeaderProps> = ({
         )}
       </AnimatePresence>
     </header>
+
+      {/* Mobile search bar below header */}
+      <div className="max-md:block">
+        <div className="bq-mobile-search-wrap max-md:px-4 max-md:py-2 max-md:bg-white">
+          <div className="relative">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-stone-soft" />
+            <input
+              ref={inputRef}
+              type="text"
+              value={searchQuery || ''}
+              onChange={handleInputChange}
+              onFocus={openSearch}
+              placeholder="Search dishes..."
+              className="w-full bg-white text-stone-900 text-sm pl-10 pr-10 py-2.5 rounded-lg border border-stone-soft focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/20 placeholder:text-stone-soft"
+            />
+            {trimmedQuery && (
+              <button
+                type="button"
+                onClick={handleClear}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-soft hover:text-stone-900"
+                aria-label="Clear search"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+            {isSearchOpen && trimmedQuery && (
+              <motion.div
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                ref={dropdownRef}
+                className="absolute z-50 mt-1 left-0 right-0 rounded-xl border border-stone-soft bg-white shadow-2xl ring-1 ring-stone-900/5 overflow-hidden"
+              >
+                {menuLoading ? (
+                  <div className="px-3 py-3 flex items-center gap-2 text-xs text-stone-soft">
+                    <div className="w-3 h-3 rounded-full border-2 border-stone-soft border-t-maroon animate-spin" />
+                    <span>Searching dishes...</span>
+                  </div>
+                ) : searchResults.length === 0 ? (
+                  <div className="px-3 py-3 text-sm text-stone-soft">No dishes found</div>
+                ) : (
+                  <>
+                    <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-soft">
+                      Matching dishes
+                    </div>
+                    {searchResults.map((item, idx) => {
+                      const catName = categoryBySlug.get(String(item.category)) || String(item.category);
+                      return (
+                        <motion.button
+                          key={item.id}
+                          type="button"
+                          whileHover={{ backgroundColor: 'rgba(234, 179, 8, 0.08)' }}
+                          onClick={(e) => handleResultClick(item, e)}
+                          onMouseMove={() => setHighlightedIndex(idx)}
+                          className={`w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors ${highlightedIndex === idx ? 'bg-gold/10 text-stone-900' : 'bg-white text-stone-soft hover:bg-stone-soft/50'}`}
+                        >
+                          {item.image ? (
+                            <img
+                              src={item.image}
+                              alt={item.name}
+                              className="w-10 h-10 rounded-lg object-cover bg-stone-soft/50 shrink-0"
+                              loading="lazy"
+                              onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
+                            />
+                          ) : (
+                            <div className="w-10 h-10 rounded-lg bg-stone-soft/50 flex items-center justify-center shrink-0">
+                              <UtensilsCrossed className="w-4 h-4 text-stone-soft" />
+                            </div>
+                          )}
+                          <div className="flex-1 min-w-0">
+                            <div className="text-sm font-medium text-stone-900 truncate">{item.name}</div>
+                            <div className="text-[11px] text-stone-soft truncate">{catName}</div>
+                          </div>
+                          <div className="text-sm font-semibold text-maroon tabular-nums shrink-0">{formatINR(item.price)}</div>
+                        </motion.button>
+                      );
+                    })}
+                  </>
+                )}
+              </motion.div>
+            )}
+          </div>
+        </div>
+      </div>
+    </>
   );
 };

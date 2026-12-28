@@ -838,6 +838,504 @@
   border-radius: 999px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.06);
 }
+
+/* ===== MOBILE ONLY (max-width: 767px) ===== */
+@media (max-width: 767px) {
+  body {
+    overflow-x: hidden;
+  }
+
+  /* Bottom bar */
+  .bq-bottom-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 68px;
+    background: #fff;
+    border-top: 1px solid var(--bq-border-soft);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 60;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .bq-bottom-bar-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    color: #78716C;
+    font-size: 11px;
+    font-weight: 600;
+    width: 20%;
+    cursor: pointer;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .bq-bottom-bar-item.active {
+    color: #E8732A;
+  }
+  .bq-bottom-bar-item svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  /* Hero banner on mobile */
+  .bq-hero-banner {
+    height: 230px !important;
+    border-radius: 16px !important;
+  }
+  .bq-hero-content-wrap {
+    padding: 0 16px !important;
+  }
+  .bq-hero-text {
+    max-width: 80% !important;
+  }
+  .bq-hero-title {
+    font-size: 22px !important;
+    line-height: 1.2 !important;
+    margin-bottom: 8px !important;
+  }
+  .bq-hero-line {
+    font-size: 14px !important;
+    line-height: 1.4 !important;
+    margin-bottom: 10px !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .bq-hero-actions {
+    gap: 8px !important;
+    margin-bottom: 8px !important;
+  }
+  .bq-hero-btn-explore,
+  .bq-hero-btn-order {
+    padding: 8px 16px !important;
+    font-size: 12px !important;
+    border-radius: 10px !important;
+  }
+  .bq-hero-nav {
+    display: none !important;
+  }
+  .bq-hero-table {
+    display: none !important;
+  }
+  .bq-hero-pause {
+    display: none !important;
+  }
+  .bq-hero-dots {
+    bottom: 12px !important;
+    right: 12px !important;
+    gap: 6px !important;
+  }
+  .bq-hero-dot {
+    width: 32px !important;
+    height: 3px !important;
+  }
+  .bq-hero-dot.active {
+    width: 44px !important;
+  }
+
+  /* Mobile banner heading: 2-line, 22px, never cut off */
+  .bq-mobile-hero-title {
+    font-size: 22px !important;
+    line-height: 1.2 !important;
+    margin-bottom: 8px !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+    max-width: 85% !important;
+  }
+
+  /* Mobile hero buttons side by side */
+  .bq-mobile-hero-actions {
+    display: flex !important;
+    gap: 8px !important;
+    flex-wrap: nowrap !important;
+    margin-bottom: 8px !important;
+  }
+
+  /* Mobile tabs: swipe sideways */
+  .bq-mobile-tabs-wrap {
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    white-space: nowrap !important;
+    padding-bottom: 4px !important;
+  }
+  .bq-mobile-tabs-wrap::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  /* Mobile circles: 76px with names, swipe sideways */
+  .bq-mobile-circles {
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    padding-bottom: 4px !important;
+    white-space: nowrap !important;
+  }
+  .bq-mobile-circles::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  /* Mobile Chef Specials: card width 80% */
+  .bq-mobile-specials-card {
+    flex: 0 0 80% !important;
+    min-width: 0 !important;
+    max-width: 80% !important;
+  }
+  .bq-mobile-specials-carousel {
+    gap: 16px !important;
+    padding-bottom: 16px !important;
+  }
+
+  /* Mobile search full width */
+  .bq-mobile-search-wrap {
+    width: 100% !important;
+    max-width: none !important;
+  }
+  .bq-mobile-search input {
+    padding-left: 44px !important;
+    width: 100% !important;
+  }
+
+  /* Mobile filter pills: All/Veg/Non-Veg/Sort in one row */
+  .bq-mobile-filter-pills {
+    display: flex !important;
+    overflow-x: auto !important;
+    gap: 8px !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    white-space: nowrap !important;
+    padding-bottom: 4px !important;
+  }
+  .bq-mobile-filter-pills::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  /* Mobile dish list cards */
+  .bq-mobile-dish-list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    padding: 0 16px !important;
+  }
+  .bq-mobile-dish-card {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    background: #fff !important;
+    border: 1px solid var(--bq-border-soft) !important;
+    border-radius: 16px !important;
+    padding: 12px !important;
+    overflow: hidden !important;
+  }
+  .bq-mobile-dish-img {
+    width: 120px !important;
+    height: 90px !important;
+    border-radius: 12px !important;
+    object-fit: cover !important;
+    object-position: center !important;
+    flex: none !important;
+    background: var(--bq-bg-section-soft) !important;
+  }
+  .bq-mobile-dish-content {
+    flex: 1 !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+  }
+  .bq-mobile-dish-name {
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    color: var(--bq-text-primary) !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .bq-mobile-dish-meta {
+    font-size: 13px !important;
+    color: var(--bq-text-secondary) !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-wrap: wrap !important;
+  }
+  .bq-mobile-dish-price {
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    color: var(--bq-accent-primary) !important;
+    margin-left: auto !important;
+  }
+  .bq-mobile-dish-add {
+    background: #E8732A !important;
+    color: #fff !important;
+    border: none !important;
+    border-radius: 10px !important;
+    padding: 6px 14px !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    white-space: nowrap !important;
+  }
+
+  /* Greeting line on mobile */
+  .bq-mobile-greeting {
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+    align-items: center !important;
+  }
+  .bq-mobile-greeting .bq-greeting-title {
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 140px !important;
+  }
+  .bq-mobile-greeting .bq-greeting-pill {
+    display: none !important;
+  }
+  .bq-mobile-greeting .bq-quick-bites {
+    font-size: 13px !important;
+    white-space: nowrap !important;
+  }
+
+  /* Filter tabs on mobile */
+  .bq-mobile-tabs {
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    white-space: nowrap !important;
+    padding-bottom: 4px !important;
+  }
+  .bq-mobile-tabs::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  /* Circles on mobile */
+  .bq-mind-circle {
+    width: 76px !important;
+    height: 76px !important;
+    min-width: 76px !important;
+    min-height: 76px !important;
+  }
+  .bq-mind-circle img {
+    width: 76px !important;
+    height: 76px !important;
+  }
+  .bq-mind-item {
+    width: 76px !important;
+    flex: none !important;
+  }
+  .bq-mind-item span {
+    font-size: 11px !important;
+    line-height: 1.2 !important;
+    line-clamp: 1 !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 1 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+  }
+
+  /* Chef Specials on mobile */
+  .bq-specials-card {
+    flex: 0 0 80% !important;
+    min-width: 0 !important;
+    max-width: 80% !important;
+  }
+  .bq-specials-carousel {
+    gap: 16px !important;
+    padding-bottom: 16px !important;
+  }
+
+  /* Menu/Offers mobile: hide left sidebar */
+  .bq-mobile-sidebar-hide {
+    display: none !important;
+  }
+
+  /* Categories chips row on mobile */
+  .bq-mobile-cat-chips {
+    display: flex !important;
+    overflow-x: auto !important;
+    gap: 12px !important;
+    padding: 8px 16px !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    white-space: nowrap !important;
+    border-bottom: 1px solid var(--bq-border-soft) !important;
+  }
+  .bq-mobile-cat-chips::-webkit-scrollbar {
+    display: none !important;
+  }
+  .bq-mobile-cat-chip {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 6px 12px !important;
+    background: #fff !important;
+    border: 1px solid var(--bq-border-soft) !important;
+    border-radius: 999px !important;
+    flex: none !important;
+    cursor: pointer !important;
+    transition: all 0.2s !important;
+  }
+  .bq-mobile-cat-chip.active {
+    background: #FFE8D5 !important;
+    border-color: #E8732A !important;
+    color: #E8732A !important;
+    font-weight: 700 !important;
+  }
+  .bq-mobile-cat-chip img {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 50% !important;
+    object-fit: cover !important;
+  }
+  .bq-mobile-cat-chip span {
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    color: var(--bq-text-primary) !important;
+  }
+
+  /* Dish list cards on mobile */
+  .bq-dish-list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    padding: 0 16px !important;
+  }
+  .bq-dish-list-card {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    background: #fff !important;
+    border: 1px solid var(--bq-border-soft) !important;
+    border-radius: 16px !important;
+    padding: 12px !important;
+    overflow: hidden !important;
+  }
+  .bq-dish-list-img {
+    width: 120px !important;
+    height: 90px !important;
+    border-radius: 12px !important;
+    object-fit: cover !important;
+    object-position: center !important;
+    flex: none !important;
+    background: var(--bq-bg-section-soft) !important;
+  }
+  .bq-dish-list-content {
+    flex: 1 !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+  }
+  .bq-dish-list-name {
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    color: var(--bq-text-primary) !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .bq-dish-list-meta {
+    font-size: 13px !important;
+    color: var(--bq-text-secondary) !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-wrap: wrap !important;
+  }
+  .bq-dish-list-price {
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    color: var(--bq-accent-primary) !important;
+    margin-left: auto !important;
+  }
+  .bq-dish-list-add {
+    background: #E8732A !important;
+    color: #fff !important;
+    border: none !important;
+    border-radius: 10px !important;
+    padding: 6px 14px !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    white-space: nowrap !important;
+  }
+
+  /* Search on mobile */
+  .bq-mobile-search {
+    width: 100% !important;
+    max-width: none !important;
+  }
+  .bq-mobile-search input {
+    padding-left: 44px !important;
+  }
+
+  /* Filter pills on mobile */
+  .bq-mobile-filters {
+    display: flex !important;
+    gap: 8px !important;
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    white-space: nowrap !important;
+    padding-bottom: 4px !important;
+  }
+  .bq-mobile-filters::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  /* Bottom padding for bottom bar */
+  .bq-mobile-bottom-pad {
+    padding-bottom: 88px !important;
+  }
+
+  /* Hide desktop subtitle on mobile header */
+  .bq-mobile-hide-subtitle {
+    display: none !important;
+  }
+
+  /* Mobile header compact */
+  .bq-mobile-header {
+    height: 56px !important;
+    padding: 0 12px !important;
+  }
+  .bq-mobile-header .bq-container {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  /* Container adjustments for mobile */
+  .bq-container {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+
+  /* Categories header on mobile */
+  .bq-mobile-cats-header {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    padding: 0 16px !important;
+    margin-bottom: 8px !important;
+  }
+  .bq-mobile-cats-title {
+    font-size: 18px !important;
+    font-weight: 700 !important;
+    color: var(--bq-text-primary) !important;
+    font-family: 'Playfair Display', Georgia, serif !important;
+  }
+}
 .bq-pagination button {
   width: 34px;
   height: 34px;

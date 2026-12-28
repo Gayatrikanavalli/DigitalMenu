@@ -2,8 +2,9 @@
 import { Footer } from './Footer';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MenuItem, Category } from '../types';
+import { formatINR, getEffectivePrice } from '../lib/storage';
 import { DishCard } from './DishCard';
-import { Search as SearchIcon, X, ChevronLeft, Menu as MenuIcon, Tag } from 'lucide-react';
+import { Search as SearchIcon, X, ChevronLeft, Menu as MenuIcon, Tag, Plus } from 'lucide-react';
 
 // Category thumbnail images for the sidebar
 const CATEGORY_IMAGES: Record<string, string> = {
@@ -191,7 +192,7 @@ export const OffersPage: React.FC<OffersPageProps> = ({
       </div>
 
       <div className="flex-1 flex min-h-0 items-start lg:items-stretch lg:h-[calc(100dvh-108px)]">
-        <aside className="w-[220px] flex-shrink-0 bg-[#FFF4E9] hidden lg:flex lg:flex-col h-full overflow-hidden border-r-[1px] border-[#F2C6A5]">{sidebarContent()}</aside>
+        <aside className="w-[220px] flex-shrink-0 bg-[#FFF4E9] hidden lg:flex lg:flex-col h-full overflow-hidden border-r-[1px] border-[#F2C6A5] max-md:hidden">{sidebarContent()}</aside>
 
         <AnimatePresence>
           {mobileSidebarOpen && (
@@ -207,7 +208,23 @@ export const OffersPage: React.FC<OffersPageProps> = ({
           )}
         </AnimatePresence>
 
-        <main className="flex-1 min-w-0 bg-white pb-24 lg:min-h-0 lg:overflow-y-auto">
+        {/* Mobile categories chips row */}
+        <div className="max-md:block max-md:px-4 max-md:py-3 max-md:bg-white">
+          <div className="bq-mobile-cat-chips">
+            <button type="button" onClick={() => setSelectedCategory('all')} className={`bq-mobile-cat-chip ${selectedCategory === 'all' ? 'active' : ''}`}>
+              <img src={CATEGORY_IMAGES.all} alt="All Dishes" className="w-8 h-8 rounded-lg object-cover" loading="lazy" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = CATEGORY_IMAGES.all; }} />
+              <span>All Dishes</span>
+            </button>
+            {sidebarCategories.map((cat, index) => (
+              <button key={cat.id} type="button" onClick={() => setSelectedCategory(cat.slug)} className={`bq-mobile-cat-chip ${selectedCategory === cat.slug ? 'active' : ''}`}>
+                <img src={CATEGORY_IMAGES[cat.slug] || CATEGORY_IMAGES.all} alt={cat.name} className="w-8 h-8 rounded-lg object-cover" loading="lazy" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = CATEGORY_IMAGES.all; }} />
+                <span className="whitespace-normal leading-snug">{cat.name}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <main className="flex-1 min-w-0 bg-white pb-24 lg:min-h-0 lg:overflow-y-auto max-md:pb-88">
           <div className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
             <div className="w-full">
               <div className="flex items-center gap-3 mb-6 lg:hidden">
@@ -246,23 +263,47 @@ export const OffersPage: React.FC<OffersPageProps> = ({
                   </p>
                 </div>
               ) : (
-                <div className="bq-dish-grid">
-                  {sortedItems.map((item) => (
-                    <div key={item.id} className="w-full min-w-0">
-                      <DishCard
-                        item={item}
-                        cartQuantity={getItemCartQty(item.id)}
-                        onAddToCart={onAddToCart}
-                        onUpdateQuantity={onUpdateQuantity}
-                        isWishlisted={wishlist.includes(item.id)}
-                        onToggleWishlist={onToggleWishlist}
-                        onNavigateToDetail={(it) => onNavigate(`/dish/${it.id}`)}
-                        discountPercentage={Number(item.discountPercentage || 0)}
-                        discountAmount={Number((item as any).discountAmount || 0)}
-                      />
-                    </div>
-                  ))}
-                </div>
+                <>
+                  <div className="bq-dish-grid max-md:hidden">
+                    {sortedItems.map((item) => (
+                      <div key={item.id} className="w-full min-w-0">
+                        <DishCard
+                          item={item}
+                          cartQuantity={getItemCartQty(item.id)}
+                          onAddToCart={onAddToCart}
+                          onUpdateQuantity={onUpdateQuantity}
+                          isWishlisted={wishlist.includes(item.id)}
+                          onToggleWishlist={onToggleWishlist}
+                          onNavigateToDetail={(it) => onNavigate(`/dish/${it.id}`)}
+                          discountPercentage={Number(item.discountPercentage || 0)}
+                          discountAmount={Number((item as any).discountAmount || 0)}
+                        />
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Mobile dish list view */}
+                  <div className="max-md:bq-mobile-dish-list max-md:mt-4">
+                    {sortedItems.map((item) => (
+                      <div key={item.id} className="max-md:bq-mobile-dish-card">
+                        <img src={item.image} alt={item.name} className="max-md:bq-mobile-dish-img" loading="lazy" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/src/assets/images/farmhouse_pizza.jpg'; }} />
+                        <div className="max-md:bq-mobile-dish-content">
+                          <div className="max-md:bq-mobile-dish-name">{item.name}</div>
+                          <div className="max-md:bq-mobile-dish-meta flex items-center gap-2">
+                            <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-full border ${item.foodType === 'veg' ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-red-700 bg-red-50 border-red-200'}`}>
+                              <span className={`w-2 h-2 rounded-full ${item.foodType === 'veg' ? 'bg-emerald-600' : 'bg-red-600'}`} />
+                              {item.foodType === 'veg' ? 'Veg' : 'Non-Veg'}
+                            </span>
+                            <span className="max-md:bq-mobile-dish-price">{formatINR(getEffectivePrice(item))}</span>
+                          </div>
+                          <button type="button" onClick={(e) => { e.stopPropagation(); onAddToCart(item); }} className="max-md:bq-mobile-dish-add">
+                            <Plus className="w-4 h-4" /> Add
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </>
               )}
             </div>
           </div>

@@ -11,7 +11,7 @@ export const Footer: React.FC<FooterProps> = ({
   onNavigate,
 }) => {
   return (
-    <footer className="bq-footer bg-[#0B0B0C] text-white pt-6 pb-3">
+    <footer className="bq-footer bg-[#0B0B0C] text-white pt-6 pb-3 max-md:pb-24">
       <div className="bq-container">
         <div className="flex flex-col lg:flex-row gap-16 items-start justify-between">
           {/* Brand */}

@@ -2,9 +2,9 @@
 import { Footer } from './Footer';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MenuItem, Category, FoodType } from '../types';
-import { formatINR } from '../lib/storage';
+import { formatINR, getEffectivePrice } from '../lib/storage';
 import { DishCard } from './DishCard';
-import { ArrowLeft, Heart, ShoppingBag, Search, UtensilsCrossed, Tag, Info, Phone, ChevronLeft, ChevronRight, X, Menu as MenuIcon } from 'lucide-react';
+import { ArrowLeft, Heart, ShoppingBag, Search, UtensilsCrossed, Tag, Info, Phone, ChevronLeft, ChevronRight, X, Menu as MenuIcon, Plus } from 'lucide-react';
 
 interface ShopPageProps {
   categories: Category[];
@@ -177,7 +177,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
 
   return (
     <div className="min-h-screen bg-white text-stone-900 flex flex-col" style={{ '--sidebar-w': '220px' } as React.CSSProperties}>
-      <main className="flex-1 min-w-0 bg-white pb-8">
+      <main className="flex-1 min-w-0 bg-white pb-8 max-md:pb-88">
         {/* LEFT SIDEBAR - Navigation (Desktop: permanent, Mobile: drawer) */}
         <aside data-sidebar="main" className="w-[220px] fixed top-0 left-0 h-screen z-[60] flex-shrink-0 bg-[#FFF4E9] border-r border-[#F2C6A5] lg:flex lg:flex-col lg:overflow-hidden">
           <div className="p-5 border-b border-[#F2C6A5]">
@@ -321,7 +321,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
               </div>
 
               {sortedDishes.length === 0 ? (
-                <div className="text-center py-16 bg-stone-soft/30 rounded-2xl border border-stone-soft">
+                <div className="text-center py-16 max-md:py-8 bg-stone-soft/30 rounded-2xl border border-stone-soft">
                   <UtensilsCrossed className="w-12 h-12 text-stone-soft mx-auto mb-3" />
                   <h3 className="text-base font-bold text-stone-900">No dishes found</h3>
                   <p className="text-xs text-stone-soft mt-1 max-w-sm mx-auto">Try a different search term or clear your filters.</p>
@@ -341,6 +341,28 @@ export const ShopPage: React.FC<ShopPageProps> = ({
                         onToggleWishlist={onToggleWishlist}
                         onNavigateToDetail={(item) => onNavigate(`/dish/${item.id}`)}
                       />
+                    ))}
+                  </div>
+
+                  {/* Mobile dish list view */}
+                  <div className="max-md:bq-mobile-dish-list max-md:mt-4">
+                    {paginatedDishes.map((dish) => (
+                      <div key={dish.id} className="max-md:bq-mobile-dish-card">
+                        <img src={dish.image} alt={dish.name} className="max-md:bq-mobile-dish-img" loading="lazy" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/src/assets/images/farmhouse_pizza.jpg'; }} />
+                        <div className="max-md:bq-mobile-dish-content">
+                          <div className="max-md:bq-mobile-dish-name">{dish.name}</div>
+                          <div className="max-md:bq-mobile-dish-meta flex items-center gap-2">
+                            <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-full border ${dish.foodType === 'veg' ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-red-700 bg-red-50 border-red-200'}`}>
+                              <span className={`w-2 h-2 rounded-full ${dish.foodType === 'veg' ? 'bg-emerald-600' : 'bg-red-600'}`} />
+                              {dish.foodType === 'veg' ? 'Veg' : 'Non-Veg'}
+                            </span>
+                            <span className="max-md:bq-mobile-dish-price">{formatINR(getEffectivePrice(dish))}</span>
+                          </div>
+                          <button type="button" onClick={(e) => { e.stopPropagation(); onAddToCart(dish); }} className="max-md:bq-mobile-dish-add">
+                            <Plus className="w-4 h-4" /> Add
+                          </button>
+                        </div>
+                      </div>
                     ))}
                   </div>
 
