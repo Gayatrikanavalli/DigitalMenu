@@ -175,7 +175,7 @@ export const Header: React.FC<HeaderProps> = ({
       whileHover={{ y: -2 }}
       whileTap={{ y: 0 }}
       onClick={() => onNavigate(path)}
-      className={`pb-0.5 font-medium whitespace-nowrap transition-colors ${active ? 'text-maroon font-bold border-b-2 border-maroon' : 'text-stone-soft hover:text-stone-900'}`}
+      className={`pb-0.5 font-medium whitespace-nowrap transition-colors ${active ? 'text-[#E8732A] font-bold border-b-2 border-[#E8732A]' : 'text-stone-900 hover:text-[#E8732A]'}`}
     >
       {label}
     </motion.button>

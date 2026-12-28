@@ -42,7 +42,7 @@ export const DishCard: React.FC<DishCardProps> = ({
       : (item.tags && item.tags.length > 0 ? String(item.tags[0]).toUpperCase() : null);
   const showLabel = Boolean(label);
 
-  const showRating = typeof item.rating === 'number' && typeof item.reviewCount === 'number' && item.reviewCount > 0;
+  const showRating = typeof item.rating === 'number' && typeof item.reviewCount === 'number' && item.reviewCount > 0 && (item as any).reviews && (item as any).reviews.length > 0;
   const showPrep = typeof item.preparationTimeMins === 'number' && item.preparationTimeMins > 0;
   const metaParts = [item.category, item.spiciness ? `${item.spiciness} spice` : null].filter(Boolean);
 
@@ -61,7 +61,7 @@ export const DishCard: React.FC<DishCardProps> = ({
       <div className="bg-white rounded-[22px] p-[10px] border border-[#f0e6de] shadow-[0_6px_20px_rgba(60,30,10,0.07)] transition-all duration-300 hover:shadow-[0_10px_28px_rgba(60,30,10,0.12)] overflow-hidden h-full flex flex-col">
 
         {/* Image */}
-        <div className="relative w-full square-image rounded-[20px] overflow-hidden bg-[#f7f3ef]">
+        <div className="relative w-full bq-dish-img-wrap overflow-hidden bg-[#f7f3ef]">
           {item.image ? (
             <img
               src={item.image}
@@ -71,7 +71,17 @@ export const DishCard: React.FC<DishCardProps> = ({
               onError={(e) => {
                 const target = e.target as HTMLImageElement;
                 target.onerror = null;
-                target.src = '/src/assets/images/farmhouse_pizza.jpg';
+                const fallbackMap: Record<string, string> = {
+                  biryani: '/src/assets/images/biryani.jpg',
+                  curry: '/src/assets/images/curry.jpg',
+                  paneer: '/src/assets/images/paneer.jpg',
+                  dosa: '/src/assets/images/dosa.jpg',
+                  ice: '/src/assets/images/ice-cream.jpg',
+                  rasmalai: '/src/assets/images/rasmalai.jpg',
+                  tandoori: '/src/assets/images/tandoori.jpg',
+                };
+                const key = Object.keys(fallbackMap).find(k => item.name.toLowerCase().includes(k));
+                target.src = key ? fallbackMap[key] : '/src/assets/images/farmhouse_pizza.jpg';
               }}
             />
           ) : (
@@ -101,7 +111,7 @@ export const DishCard: React.FC<DishCardProps> = ({
 
           {/* Offer / tag label */}
           {showLabel && (
-            <div className="absolute bottom-3 left-3 text-white uppercase font-extrabold text-[20px] leading-none tracking-wide z-10 drop-shadow-[0_1px_2px_rgba(0,0,0,0.4)]">
+            <div className="absolute bottom-3 left-3 text-white uppercase font-bold text-[13px] leading-none tracking-tight z-10 drop-shadow-[0_1px_2px_rgba(0,0,0,0.4)]">
               {label}
             </div>
           )}
@@ -118,7 +128,7 @@ export const DishCard: React.FC<DishCardProps> = ({
           {/* Name + veg/non-veg */}
           <div className="flex items-start justify-between gap-2">
             <h3
-              className="text-[18px] font-bold leading-snug text-stone-900 truncate min-w-0 flex-1 group-hover:text-[#E8732A] transition-colors"
+              className="text-[16px] font-bold leading-[1.3] text-stone-900 line-clamp-2 min-w-0 flex-1 group-hover:text-[#E8732A] transition-colors"
               style={{ fontFamily: '"Outfit", sans-serif' }}
               onClick={() => onNavigateToDetail?.(item)}
               title={item.name}

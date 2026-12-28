@@ -153,16 +153,16 @@ export const OffersPage: React.FC<OffersPageProps> = ({
 
   const sidebarContent = (onSelectDone?: () => void) => (
     <>
-      <div className="p-5 border-b-[#F2C6A5]">
+      <div className="px-5 border-b-[#F2C6A5] shrink-0 sticky top-0 z-10 bg-[#FFF4E9]">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-maroon text-white flex items-center justify-center font-bold text-xl shadow-sm shadow-maroon/30">भ</div>
+          <div className="w-10 h-10 rounded-lg bg-[#E8732A] text-white flex items-center justify-center font-bold text-xl shadow-sm shadow-[#E8732A]/30">भ</div>
           <div className="flex flex-col leading-tight">
-            <span className="text-base font-bold tracking-tight font-serif text-stone-900">Bhojan<span className="text-gold font-sans font-extrabold">QR</span></span>
+            <span className="text-base font-bold tracking-tight font-serif text-stone-900">Bhojan<span className="text-[#E5AC42] font-sans font-extrabold">QR</span></span>
             <span className="text-[10px] font-medium text-stone-soft uppercase tracking-wider mt-0.5">Digital Menu</span>
           </div>
         </div>
       </div>
-      <nav className="flex-1 overflow-y-auto py-5 px-3 space-y-1.5">
+      <nav className="flex-1 overflow-y-auto overscroll-contain py-5 px-3 space-y-1.5 bq-cat-scrollbar pb-24">
         {categoryButton('all', 'All Offers', 0, () => { setSelectedCategory('all'); onSelectDone?.(); })}
         {sidebarCategories.map((cat, index) => categoryButton(cat.slug, cat.name, index + 1, () => { setSelectedCategory(cat.slug); onSelectDone?.(); }))}
       </nav>
@@ -190,14 +190,14 @@ export const OffersPage: React.FC<OffersPageProps> = ({
         </div>
       </div>
 
-      <div className="flex-1 flex min-h-0 items-start lg:items-stretch lg:h-[calc(100dvh-108px)] lg:overflow-hidden">
-        <aside className="w-[220px] flex-shrink-0 bg-[#FFF4E9] hidden lg:flex lg:flex-col lg:min-h-0 lg:overflow-hidden border-r-[1px] border-[#F2C6A5]">{sidebarContent()}</aside>
+      <div className="flex-1 flex min-h-0 items-start lg:items-stretch lg:h-[calc(100dvh-108px)]">
+        <aside className="w-[220px] flex-shrink-0 bg-[#FFF4E9] hidden lg:flex lg:flex-col h-full overflow-hidden border-r-[1px] border-[#F2C6A5]">{sidebarContent()}</aside>
 
         <AnimatePresence>
           {mobileSidebarOpen && (
             <>
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className="fixed inset-0 z-40 bg-stone-900/40 lg:hidden" onClick={() => setMobileSidebarOpen(false)} aria-hidden="true" />
-              <motion.aside initial={{ x: -220 }} animate={{ x: 0 }} exit={{ x: -220 }} transition={{ type: 'spring', stiffness: 300, damping: 30 }} className="fixed inset-y-0 left-0 z-50 w-[220px] bg-[#FFF4E9] shadow-xl lg:hidden flex flex-col min-h-0 overflow-hidden" onClick={(e) => e.stopPropagation()}>
+              <motion.aside initial={{ x: -220 }} animate={{ x: 0 }} exit={{ x: -220 }} transition={{ type: 'spring', stiffness: 300, damping: 30 }} className="fixed inset-y-0 left-0 z-50 w-[220px] bg-[#FFF4E9] shadow-xl lg:hidden flex flex-col min-h-0 overflow-y-auto" onClick={(e) => e.stopPropagation()}>
                 <div className="absolute top-3 right-3">
                   <button type="button" onClick={() => setMobileSidebarOpen(false)} className="text-stone-soft hover:text-stone-900 p-1 rounded-md hover:bg-gold/50" aria-label="Close"><X className="w-5 h-5" /></button>
                 </div>

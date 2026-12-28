@@ -153,7 +153,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-stone-900 flex flex-col" style={{ fontFamily: '"Outfit", sans-serif' }}>
       <main className="flex-1">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div className="bq-container py-6 sm:py-8">
           <button onClick={goBack} className="inline-flex items-center gap-2 text-sm font-semibold text-stone-500 hover:text-[#E8732A] transition-colors mb-6">
             <ArrowLeft className="w-4 h-4" />
             <span>Back</span>

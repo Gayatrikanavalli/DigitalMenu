@@ -2,7 +2,7 @@ import React, { useRef, useMemo, useState, useEffect, useCallback } from 'react'
 import { Footer } from './Footer';
 import { DishCard } from './DishCard';
 import { motion } from 'framer-motion';
-import { ArrowRight, Heart, ChevronLeft, ChevronRight, UtensilsCrossed, QrCode, Pause, Play, Search } from 'lucide-react';
+import { ArrowRight, Heart, ChevronLeft, ChevronRight, UtensilsCrossed, QrCode, Pause, Play } from 'lucide-react';
 import { MenuItem, Category } from '../types';
 import { HERO_IMAGE } from '../lib/initialData';
 import { getEffectivePrice, hasActiveOffer } from '../lib/storage';
@@ -321,30 +321,40 @@ export const HomePage: React.FC<HomePageProps> = ({
 }) => {
   const mindRef = useRef<HTMLDivElement>(null);
   const specialsRef = useRef<HTMLDivElement>(null);
+  const filteredRef = useRef<HTMLDivElement>(null);
+  const filteredSectionRef = useRef<HTMLDivElement>(null);
 
   const [mindCanScrollLeft, setMindCanScrollLeft] = useState(false);
   const [mindCanScrollRight, setMindCanScrollRight] = useState(false);
   const [activeFilter, setActiveFilter] = useState<'all' | 'offers' | 'veg' | 'nonveg' | '199' | 'quick'>('all');
-  const [visibleFilterCount, setVisibleFilterCount] = useState(8);
   const [mindPaused, setMindPaused] = useState(false);
+  const [filteredPaused, setFilteredPaused] = useState(false);
   const [mindInteracting, setMindInteracting] = useState(false);
   const [mindSelected, setMindSelected] = useState<string | null>(null);
-  const [isHeroSearchFocused, setIsHeroSearchFocused] = useState(false);
-  const [heroSearchQuery, setHeroSearchQuery] = useState('');
-  const [heroPlaceholder, setHeroPlaceholder] = useState('Search Biryani…');
-  const heroPlaceholders = ['Search Biryani…', 'Search Dosa…', 'Search Paneer…', 'Search Tikka…'];
-  const heroPlaceholderRef = useRef(0);
-
-  useEffect(() => {
-    const interval = window.setInterval(() => {
-      heroPlaceholderRef.current = (heroPlaceholderRef.current + 1) % heroPlaceholders.length;
-      setHeroPlaceholder(heroPlaceholders[heroPlaceholderRef.current]);
-    }, 4000);
-    return () => window.clearInterval(interval);
-  }, []);
   const mindAutoRef = useRef<number | null>(null);
   const mindResumeTimeout = useRef<number | null>(null);
   const mindLastTs = useRef<number | null>(null);
+  const [greeting, setGreeting] = useState({ title: '', pill: '' });
+
+  useEffect(() => {
+    const hour = new Date().getHours();
+    let title = '';
+    let pill = '';
+    if (hour >= 6 && hour < 11) {
+      title = 'Breakfast Time — Paratha & Chai';
+      pill = 'Morning Feast · at your table';
+    } else if (hour >= 11 && hour < 16) {
+      title = 'Lunch Hour — Dal & Roti';
+      pill = 'Peak Flavour · at your table';
+    } else if (hour >= 16 && hour < 19) {
+      title = 'Chai & Snacks — Samosas & Rolls';
+      pill = 'Tea Time · at your table';
+    } else {
+      title = 'Dinner Feast Ready — Piping Hot Kitchens';
+      pill = 'Peak Flavour Hour · at your table';
+    }
+    setGreeting({ title, pill });
+  }, []);
 
   const updateMindScrollState = useCallback(() => {
     const el = mindRef.current;
@@ -357,13 +367,17 @@ export const HomePage: React.FC<HomePageProps> = ({
     const activeSlugs = new Set(
       menuItems.filter((m) => m.isAvailable && m.isActive !== false).map((m) => String(m.category))
     );
-    return categories
+    const cats = categories
       .filter((c) => c.slug !== 'all' && activeSlugs.has(c.slug))
       .map((cat) => ({
         slug: cat.slug,
         label: MIND_DISPLAY_LABELS[cat.slug] || cat.name,
         image: MIND_CAROUSEL_IMAGES[cat.slug] || menuItems.find((m) => String(m.category) === cat.slug && m.image)?.image || HERO_IMAGE,
       }));
+    return [
+      { slug: 'all', label: 'All Food', image: HERO_IMAGE },
+      ...cats,
+    ];
   }, [categories, menuItems]);
 
   useEffect(() => {
@@ -418,7 +432,48 @@ export const HomePage: React.FC<HomePageProps> = ({
     mindResumeTimeout.current = window.setTimeout(() => setMindInteracting(false), 900);
   }, []);
 
+  const pauseFiltered = useCallback(() => setFilteredPaused(true), []);
+  const resumeFiltered = useCallback(() => setFilteredPaused(false), []);
+
   useEffect(() => () => { if (mindResumeTimeout.current) window.clearTimeout(mindResumeTimeout.current); }, []);
+
+  const filteredAutoRef = useRef<number | null>(null);
+  const filteredLastTs = useRef<number | null>(null);
+
+  useEffect(() => {
+    const el = filteredRef.current;
+    if (!el) return;
+    const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return;
+    const step = (ts: number) => {
+      if (!filteredLastTs.current) filteredLastTs.current = ts;
+      const dt = Math.min(ts - filteredLastTs.current, 48);
+      filteredLastTs.current = ts;
+      if (!filteredPaused) {
+        const max = el.scrollWidth - el.clientWidth;
+        const half = el.scrollWidth / 2;
+        if (max > 2 && half > 0) {
+          const next = el.scrollLeft + (dt * 0.05);
+          if (next >= half) el.scrollLeft = next - half;
+          else el.scrollLeft = next;
+        }
+      }
+      filteredAutoRef.current = window.requestAnimationFrame(step);
+    };
+    filteredAutoRef.current = window.requestAnimationFrame(step);
+    return () => {
+      if (filteredAutoRef.current) window.cancelAnimationFrame(filteredAutoRef.current);
+      filteredAutoRef.current = null;
+      filteredLastTs.current = null;
+    };
+  }, [filteredPaused]);
+
+  useEffect(() => {
+    if (activeFilter === 'all') return;
+    window.setTimeout(() => {
+      filteredSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  }, [activeFilter]);
 
   const handleMindClick = useCallback((slug: string) => {
     if (mindSelected) return;
@@ -455,8 +510,6 @@ export const HomePage: React.FC<HomePageProps> = ({
         return activeMenuItems;
     }
   }, [activeMenuItems, activeFilter]);
-
-  useEffect(() => { setVisibleFilterCount(8); }, [activeFilter]);
 
   const offerItems = useMemo(() => {
     return menuItems
@@ -496,9 +549,22 @@ export const HomePage: React.FC<HomePageProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-white text-stone-900 flex flex-col">
-      <main className="flex-1 pb-24">
-        <section className="bq-container mt-5 mb-0">
+    <div className="min-h-screen bg-[#fff8f2] text-stone-900 flex flex-col">
+      <main className="flex-1 pb-8">
+        <div className="bq-container">
+          <div className="flex items-center justify-between py-3 sm:pt-4 pb-2">
+            <div className="flex items-center gap-3">
+              <span className="text-[20px] font-bold text-stone-900">{greeting.title}</span>
+              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-gradient-to-r from-[#E8732A] to-[#C85A1A] text-white text-xs sm:text-sm font-bold whitespace-nowrap">
+                ✨ {greeting.pill}
+              </span>
+            </div>
+            <button type="button" onClick={() => onNavigate('menu')} className="text-xs sm:text-sm font-bold text-[#E8732A] hover:text-[#C85A1A] transition-colors flex items-center gap-1">
+              Quick Bites <ArrowRight className="w-3 h-3" />
+            </button>
+          </div>
+        </div>
+        <section className="bq-container mb-3">
           <HeroCarousel
             activeTable={activeTable}
             onOpenTableModal={onOpenTableModal}
@@ -506,27 +572,45 @@ export const HomePage: React.FC<HomePageProps> = ({
           />
         </section>
 
-        {/* Hero search bar overlapping bottom of banner */}
-        <div className="bq-container">
-          <div className="bq-hero-search-wrap">
-            <div className="bq-hero-search">
-              <Search className="search-icon" aria-hidden="true" />
-              <input
-                type="text"
-                placeholder={heroPlaceholder}
-                value={heroSearchQuery}
-                onChange={(e) => setHeroSearchQuery(e.target.value)}
-                onFocus={() => setIsHeroSearchFocused(true)}
-                onBlur={() => setIsHeroSearchFocused(false)}
-                className=""
-              />
-              <button type="button" onClick={() => { if (heroSearchQuery.trim()) onNavigate('menu', heroSearchQuery.trim()); }} className="bq-hero-search-btn">Find Food</button>
+        {/* Filter tabs */}
+        <section className="bq-section bq-container">
+          <div className="border-b border-stone-200 mb-4">
+            <div className="flex items-end gap-10 overflow-x-auto no-scrollbar whitespace-nowrap pb-3">
+              {([
+                { key: 'all', label: 'All' },
+                { key: 'offers', label: 'Offers' },
+                { key: 'veg', label: 'Pure Veg' },
+                { key: 'nonveg', label: 'Non-Veg' },
+                { key: '199', label: '₹199 Store' },
+                { key: 'quick', label: 'Quick Bites' },
+              ] as const).map((tab) => {
+                const active = activeFilter === tab.key;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => setActiveFilter(tab.key)}
+                    className={`relative pb-3 text-[15px] sm:text-base font-medium transition-colors shrink-0 ${active ? 'text-stone-900 font-semibold' : 'text-stone-800 hover:text-stone-900'}`}
+                    aria-pressed={active}
+                  >
+                    {tab.label}
+                    {active && <span className="absolute left-0 right-0 -bottom-px h-[3px] bg-[#E8732A] rounded-full" />}
+                  </button>
+                );
+              })}
             </div>
           </div>
-        </div>
+        </section>
 
-        <section className="bq-section bq-container">
-          <div className="flex items-center justify-between mb-6">
+        <motion.section
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.2 }}
+          variants={fadeUp}
+          className="bq-section bq-container"
+          style={{ paddingTop: 0, paddingBottom: 0 }}
+        >
+          <div className="flex items-center justify-between mb-3">
             <motion.h2 variants={fadeUp} className="text-3xl sm:text-4xl font-bold font-serif text-stone-900">What&apos;s on your mind?</motion.h2>
             <div className="hidden sm:flex items-center gap-2">
               {(mindCanScrollLeft || mindCategories.length > 4) && (
@@ -582,18 +666,23 @@ export const HomePage: React.FC<HomePageProps> = ({
                     type="button"
                     variants={{ hidden: { opacity: 0, y: 18 }, visible: { opacity: 1, y: 0, transition: { duration: 0.38, ease: [0.22, 1, 0.36, 1] } } }}
                     onClick={() => handleMindClick(cat.slug)}
-                    className={`bq-mind-item flex-shrink-0 flex flex-col items-center w-24 sm:w-28 snap-start focus:outline-none group ${selected ? 'bq-mind-bounce' : ''}`}
+                    className={`bq-mind-item flex-shrink-0 flex flex-col items-center snap-start focus:outline-none group ${selected ? 'bq-mind-bounce selected' : ''}`}
                     aria-hidden={isDup ? true : undefined}
                     tabIndex={isDup ? -1 : 0}
                   >
                     <div className="bq-mind-float" style={{ animationDelay: `${(idx % mindCategories.length) * 0.18}s` }}>
-                      <div
-                        className="bq-mind-circle relative flex items-center justify-center bg-white"
-                        style={{ width: '100px', height: '100px', borderRadius: '50%', overflow: 'visible' }}
-                      >
-                        <div style={{ width: '100px', height: '100px', borderRadius: '50%', overflow: 'hidden', border: '2px solid transparent', position: 'relative' }}>
-                          <div className="bq-mind-photo" style={{ width: '100%', height: '100%' }}>
-                            <MindDishImage src={cat.image} alt={cat.label} />
+                    <div
+                      className="bq-mind-circle relative flex items-center justify-center bg-white"
+                      style={{
+                        width: 'clamp(96px, 13vh, 125px)',
+                        height: 'clamp(96px, 13vh, 125px)',
+                        borderRadius: '50%',
+                        overflow: 'visible',
+                      }}
+                    >
+                      <div style={{ width: '100%', height: '100%', borderRadius: '50%', overflow: 'hidden', border: '2px solid transparent', position: 'relative' }}>
+                        <div className="bq-mind-photo" style={{ width: '100%', height: '100%' }}>
+                          <MindDishImage src={cat.image} alt={cat.label} />
                           </div>
                         </div>
                         <span className={`bq-mind-ring ${selected ? 'is-active' : ''}`} />
@@ -608,11 +697,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </motion.button>
                 );
               })}
-            </motion.div>
-          </div>
-        </section>
+              </motion.div>
+            </div>
+          </motion.section>
 
-        <hr className="bq-divider" />
+          <hr className="bq-divider" />
 
         <motion.div
           initial="hidden"
@@ -666,9 +755,95 @@ export const HomePage: React.FC<HomePageProps> = ({
             </motion.section>
           )}
         </motion.div>
-      </main>
 
-      <Footer categories={categories} onNavigate={onNavigate} />
-    </div>
+      {/* Tab carousel row below Chef Specials */}
+      {activeFilter !== 'all' && (
+        <motion.section
+          ref={filteredSectionRef}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="bq-section bq-container"
+          style={{ paddingTop: 0, paddingBottom: 0 }}
+        >
+          <div className="flex items-center justify-between mb-4">
+            <motion.h2 variants={fadeUp} className="text-xl sm:text-2xl font-bold font-serif text-stone-900">
+              {activeFilter === 'offers' ? 'Offers' : activeFilter === 'veg' ? 'Pure Veg' : activeFilter === 'nonveg' ? 'Non-Veg' : activeFilter === '199' ? '₹199 Store' : 'Quick Bites'}
+            </motion.h2>
+            <motion.button
+              type="button"
+              onClick={() => { setActiveFilter('all'); }}
+              whileHover={{ scale: 1.05 }}
+              className="text-xs sm:text-sm font-bold text-[#E8732A] hover:text-[#C85A1A] transition-colors flex items-center gap-1"
+            >
+              View all <ArrowRight className="w-3 h-3" />
+            </motion.button>
+          </div>
+          <div className="relative">
+            <motion.div
+              ref={filteredRef}
+              variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.06, delayChildren: 0.02 } } }}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.1 }}
+              className="flex gap-4 sm:gap-6 overflow-x-auto overflow-y-hidden no-scrollbar snap-x snap-mandatory pt-2 pb-8"
+              style={{ WebkitOverflowScrolling: 'touch' }}
+              onMouseEnter={pauseFiltered}
+              onMouseLeave={resumeFiltered}
+              onTouchStart={pauseFiltered}
+              onTouchEnd={resumeFiltered}
+              onPointerDown={pauseFiltered}
+              onPointerUp={resumeFiltered}
+              onPointerCancel={resumeFiltered}
+              onWheel={pauseFiltered}
+            >
+              {filteredDishes.length === 0 ? (
+                <div className="snap-start flex-shrink-0 px-4 py-8 text-center text-stone-soft">No dishes found</div>
+              ) : (
+                filteredDishes.slice(0, 6).map((dish) => (
+                  <div key={dish.id} className="bq-specials-card">
+                    <DishCard
+                      item={dish}
+                      cartQuantity={getItemCartQty(dish.id)}
+                      onAddToCart={onAddToCart}
+                      onUpdateQuantity={onUpdateQuantity}
+                      isWishlisted={wishlist.includes(dish.id)}
+                      onToggleWishlist={onToggleWishlist}
+                      onNavigateToDetail={(item) => onNavigate(`/dish/${item.id}`)}
+                    />
+                  </div>
+                ))
+              )}
+            </motion.div>
+            {filteredDishes.length > 0 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => { const el = filteredRef.current; if (el) el.scrollBy({ left: -320, behavior: 'smooth' }); }}
+                  className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full border border-stone-soft bg-white hover:bg-[#FAF5EC] text-stone-900 flex items-center justify-center shadow-sm transition-colors"
+                  aria-label="Scroll left"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { const el = filteredRef.current; if (el) el.scrollBy({ left: 320, behavior: 'smooth' }); }}
+                  className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full border border-stone-soft bg-white hover:bg-[#FAF5EC] text-stone-900 flex items-center justify-center shadow-sm transition-colors"
+                  aria-label="Scroll right"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              </>
+            )}
+          </div>
+        </motion.section>
+      )}
+
+      <hr className="bq-divider" />
+
+    </main>
+
+    <Footer categories={categories} onNavigate={onNavigate} />
+  </div>
   );
 };
