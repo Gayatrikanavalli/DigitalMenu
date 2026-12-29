@@ -3,9 +3,8 @@ import { Footer } from './Footer';
 import { LoadingState } from './LoadingState';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MenuItem, Category } from '../types';
-import { formatINR, getEffectivePrice } from '../lib/storage';
 import { DishCard } from './DishCard';
-import { Search as SearchIcon, X, ChevronLeft, Menu as MenuIcon, Tag, Plus } from 'lucide-react';
+import { Search as SearchIcon, X, ChevronLeft, Tag } from 'lucide-react';
 
 // Category thumbnail images for the sidebar
 const CATEGORY_IMAGES: Record<string, string> = {
@@ -86,12 +85,6 @@ export const OffersPage: React.FC<OffersPageProps> = ({
   error = null,
   onRetry,
 }) => {
-  if (loading) {
-    return <LoadingState loading={true} message="Loading offers…" />;
-  }
-  if (error) {
-    return <LoadingState loading={false} error={error} onRetry={onRetry ?? (() => window.location.reload())} />;
-  }
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [sortBy, setSortBy] = useState<string>('newest');
@@ -187,6 +180,12 @@ export const OffersPage: React.FC<OffersPageProps> = ({
     </>
   );
 
+  if (loading) {
+    return <LoadingState loading={true} message="Loading offers…" />;
+  }
+  if (error) {
+    return <LoadingState loading={false} error={error} onRetry={onRetry ?? (() => window.location.reload())} />;
+  }
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -204,7 +203,7 @@ export const OffersPage: React.FC<OffersPageProps> = ({
         </div>
       </div>
 
-      <div className="flex-1 flex min-h-0 items-start lg:items-stretch lg:h-[calc(100dvh-108px)]">
+      <div className="flex-1 flex flex-col lg:flex-row min-h-0 items-stretch lg:h-[calc(100dvh-108px)]">
         <aside className="w-[220px] flex-shrink-0 bg-[#FFF4E9] hidden lg:flex lg:flex-col h-full overflow-hidden border-r-[1px] border-[#F2C6A5] max-md:hidden">{sidebarContent()}</aside>
 
         <AnimatePresence>
@@ -221,30 +220,26 @@ export const OffersPage: React.FC<OffersPageProps> = ({
           )}
         </AnimatePresence>
 
-        {/* Mobile categories chips row */}
-        <div className="max-md:block max-md:px-4 max-md:py-3 max-md:bg-white">
-          <div className="bq-mobile-cat-chips">
-            <button type="button" onClick={() => setSelectedCategory('all')} className={`bq-mobile-cat-chip ${selectedCategory === 'all' ? 'active' : ''}`}>
-              <img src={CATEGORY_IMAGES.all} alt="All Dishes" className="w-8 h-8 rounded-lg object-cover" loading="lazy" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = CATEGORY_IMAGES.all; }} />
-              <span>All Dishes</span>
-            </button>
-            {sidebarCategories.map((cat, index) => (
-              <button key={cat.id} type="button" onClick={() => setSelectedCategory(cat.slug)} className={`bq-mobile-cat-chip ${selectedCategory === cat.slug ? 'active' : ''}`}>
-                <img src={CATEGORY_IMAGES[cat.slug] || CATEGORY_IMAGES.all} alt={cat.name} className="w-8 h-8 rounded-lg object-cover" loading="lazy" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = CATEGORY_IMAGES.all; }} />
-                <span className="whitespace-normal leading-snug">{cat.name}</span>
+        {/* Phone category chips: one swipeable row above the dishes */}
+        <div className="lg:hidden w-full min-w-0 bg-white px-3 py-3">
+          <div style={{ display: 'flex', flexWrap: 'nowrap', gap: 8, overflowX: 'auto' }}>
+            {[{ slug: 'all', name: 'All Offers' }, ...sidebarCategories].map((cat) => (
+              <button
+                key={cat.slug}
+                type="button"
+                onClick={() => { setSelectedCategory(cat.slug); setSearchQuery(''); }}
+                style={{ flex: '0 0 auto', display: 'flex', alignItems: 'center', gap: 8, padding: '6px 14px 6px 6px', borderRadius: 999, whiteSpace: 'nowrap', fontSize: 13, fontWeight: 600, border: selectedCategory === cat.slug ? '1px solid #E87524' : '1px solid #f0e6de', background: selectedCategory === cat.slug ? '#FFE8D5' : '#fff', color: selectedCategory === cat.slug ? '#E87524' : '#44403c' }}
+              >
+                <img src={CATEGORY_IMAGES[cat.slug] || CATEGORY_IMAGES.all} alt="" style={{ width: 32, height: 32, borderRadius: '50%', objectFit: 'cover' }} loading="lazy" />
+                <span>{cat.name}</span>
               </button>
             ))}
           </div>
         </div>
 
-        <main className="flex-1 min-w-0 bg-white pb-24 lg:min-h-0 lg:overflow-y-auto max-md-px-3 max-md:pb-88">
-          <div className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <main className="flex-1 w-full min-w-0 bg-white pb-24 lg:min-h-0 lg:overflow-y-auto">
+          <div className="px-3 sm:px-6 lg:px-8 py-4 sm:py-8">
             <div className="w-full">
-              <div className="flex items-center gap-3 mb-6 lg:hidden">
-                <button type="button" onClick={() => setMobileSidebarOpen(true)} className="p-2 -ml-2 text-stone-soft hover:text-stone-900 rounded-md hover:bg-stone-soft/50" aria-label="Open categories"><MenuIcon className="w-5 h-5" /></button>
-                <span className="text-sm font-semibold text-stone-soft">Categories</span>
-              </div>
-
               <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between mb-6">
                 <div>
                   <button type="button" onClick={() => onNavigate('/')} className="flex items-center gap-2 text-maroon font-bold text-sm hover:text-maroon/80 transition-colors"><ChevronLeft className="w-4 h-4" />Back to Home</button>
@@ -256,7 +251,7 @@ export const OffersPage: React.FC<OffersPageProps> = ({
                     <SearchIcon className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-stone-soft" />
                     <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search offers..." className="w-full bg-white text-stone-900 text-sm pl-10 pr-4 py-2 rounded-lg border border-stone-soft focus:outline-none focus:border-maroon focus:ring-2 focus:ring-maroon/20 placeholder:text-stone-soft" />
                   </div>
-                  <div className="flex items-center gap-2 p-1 bg-[#FFF1D6] rounded-full border border-[#F2C6A5] shrink-0">
+                  <div className="flex items-center gap-2 p-1 bg-[#FFF1D6] rounded-full border border-[#F2C6A5] shrink-0 max-w-full overflow-x-auto">
                     <button onClick={() => setSortBy('newest')} className={`px-3 py-1.5 text-xs font-semibold rounded-full whitespace-nowrap transition-colors duration-200 ${sortBy === 'newest' ? 'bg-[#FFE0BD] text-[#E87524] font-bold shadow-xs' : 'text-stone-soft hover:text-[#E87524] hover:bg-[#FFE0BD]/30'}`}>Newest</button>
                     <button onClick={() => setSortBy('price-low')} className={`px-3 py-1.5 text-xs font-semibold rounded-full whitespace-nowrap transition-colors duration-200 ${sortBy === 'price-low' ? 'bg-[#FFE0BD] text-[#E87524] font-bold shadow-xs' : 'text-stone-soft hover:text-[#E87524] hover:bg-[#FFE0BD]/30'}`}>Price: Low → High</button>
                     <button onClick={() => setSortBy('price-high')} className={`px-3 py-1.5 text-xs font-semibold rounded-full whitespace-nowrap transition-colors duration-200 ${sortBy === 'price-high' ? 'bg-[#FFE0BD] text-[#E87524] font-bold shadow-xs' : 'text-stone-soft hover:text-[#E87524] hover:bg-[#FFE0BD]/30'}`}>Price: High → Low</button>
@@ -277,7 +272,7 @@ export const OffersPage: React.FC<OffersPageProps> = ({
                 </div>
               ) : (
                 <>
-                  <div className="bq-dish-grid max-md:hidden">
+                  <div className="bq-dish-grid" style={{ display: 'grid', gap: 12 }}>
                     {sortedItems.map((item) => (
                       <div key={item.id} className="w-full min-w-0">
                         <DishCard
@@ -294,28 +289,6 @@ export const OffersPage: React.FC<OffersPageProps> = ({
                       </div>
                     ))}
                   </div>
-
-                  {/* Mobile dish list view */}
-                  <div className="bq-mobile-dish-list max-md:mt-4">
-                    {sortedItems.map((item) => (
-                      <div key={item.id} className="bq-mobile-dish-card">
-                        <img src={item.image} alt={item.name} className="bq-mobile-dish-img" loading="lazy" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/src/assets/images/farmhouse_pizza.jpg'; }} />
-                        <div className="bq-mobile-dish-content">
-                          <div className="bq-mobile-dish-name">{item.name}</div>
-                          <div className="bq-mobile-dish-meta flex items-center gap-2">
-                            <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-full border ${item.foodType === 'veg' ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-red-700 bg-red-50 border-red-200'}`}>
-                              <span className={`w-2 h-2 rounded-full ${item.foodType === 'veg' ? 'bg-emerald-600' : 'bg-red-600'}`} />
-                              {item.foodType === 'veg' ? 'Veg' : 'Non-Veg'}
-                            </span>
-                            <span className="bq-mobile-dish-price">{formatINR(getEffectivePrice(item))}</span>
-                          </div>
-                          <button type="button" onClick={(e) => { e.stopPropagation(); onAddToCart(item); }} className="bq-mobile-dish-add">
-                            <Plus className="w-4 h-4" /> Add
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
                 </>
               )}
             </div>
@@ -327,4 +300,3 @@ export const OffersPage: React.FC<OffersPageProps> = ({
     </motion.div>
   );
 };
-
