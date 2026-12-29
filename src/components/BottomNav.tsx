@@ -17,7 +17,8 @@ export const BottomNav: React.FC<{ currentPath: string; onNavigate: (view: strin
   };
 
   return (
-    <nav className="bq-bottom-bar max-md:block" style={{display:'flex', flexDirection:'row', flexWrap:'nowrap', alignItems:'center', justifyContent:'space-around', height:64}}>
+    <div className="md:hidden">
+      <nav className="bq-bottom-bar max-md:block" style={{display:'flex', flexDirection:'row', flexWrap:'nowrap', alignItems:'center', justifyContent:'space-around', height:64}}>
       {navItems.map((item) => {
         const active = isActive(item.label, item.path);
         const Icon: React.ElementType = item.icon;
@@ -38,6 +39,7 @@ export const BottomNav: React.FC<{ currentPath: string; onNavigate: (view: strin
           </button>
         );
       })}
-    </nav>
+      </nav>
+    </div>
   );
 };
