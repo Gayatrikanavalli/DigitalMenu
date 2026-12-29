@@ -118,10 +118,10 @@
   max-width: none;
 }
 
-/* Consistent food card image container - all customer-facing food cards - 4:3 aspect ratio */
+/* Consistent food card image container - all customer-facing food cards - 16:9 aspect ratio */
 .bq-food-img-wrap {
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: 12px;
   background: var(--bq-bg-section-soft);
@@ -133,6 +133,23 @@
   object-fit: cover;
   object-position: center;
   border-radius: 12px;
+  display: block;
+}
+
+/* Dish card image container used by DishCard component - 16:9 aspect ratio */
+.bq-dish-img-wrap {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #000;
+}
+
+.bq-dish-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
   display: block;
 }
 

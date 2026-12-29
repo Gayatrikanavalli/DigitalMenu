@@ -40,6 +40,10 @@ const nextConfig = {
   async rewrites() {
     return [
       {
+        source: '/api/:path*',
+        destination: 'https://digital-menu-la22.onrender.com/api/:path*',
+      },
+      {
         source: '/src/assets/images/:path*',
         destination: '/assets/images/:path*',
       },
