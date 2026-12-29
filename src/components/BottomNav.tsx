@@ -17,7 +17,7 @@ export const BottomNav: React.FC<{ currentPath: string; onNavigate: (view: strin
   };
 
   return (
-    <nav className="bq-bottom-bar max-md:block">
+    <nav className="bq-bottom-bar max-md:block" style={{display:'flex', flexDirection:'row', flexWrap:'nowrap', alignItems:'center', justifyContent:'space-around', height:64}}>
       {navItems.map((item) => {
         const active = isActive(item.label, item.path);
         const Icon: React.ElementType = item.icon;
@@ -27,6 +27,7 @@ export const BottomNav: React.FC<{ currentPath: string; onNavigate: (view: strin
             type="button"
             onClick={() => onNavigate(item.path)}
             className={`bq-bottom-bar-item ${active ? 'active' : ''} ${item.label === 'My Order' && cartCount > 0 ? 'relative' : ''}`}
+            style={{flex:'1 1 0', minWidth:0, display:'flex', flexDirection:'column', alignItems:'center'}}
             aria-label={item.label}
           >
             <Icon className="w-22 h-22" />
