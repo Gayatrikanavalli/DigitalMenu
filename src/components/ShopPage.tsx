@@ -3,9 +3,9 @@ import { Footer } from './Footer';
 import { LoadingState } from './LoadingState';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MenuItem, Category, FoodType } from '../types';
-import { formatINR, getEffectivePrice } from '../lib/storage';
+import { formatINR } from '../lib/storage';
 import { DishCard } from './DishCard';
-import { ArrowLeft, Heart, ShoppingBag, Search, UtensilsCrossed, Tag, Info, Phone, ChevronLeft, ChevronRight, X, Menu as MenuIcon, Plus } from 'lucide-react';
+import { ArrowLeft, Heart, ShoppingBag, Search, UtensilsCrossed, Tag, Info, Phone, ChevronLeft, ChevronRight, X, Menu as MenuIcon } from 'lucide-react';
 
 interface ShopPageProps {
   categories: Category[];
@@ -93,12 +93,6 @@ export const ShopPage: React.FC<ShopPageProps> = ({
   error = null,
   onRetry,
 }) => {
-  if (loading) {
-    return <LoadingState loading={true} message="Loading menu…" />;
-  }
-  if (error) {
-    return <LoadingState loading={false} error={error} onRetry={onRetry ?? (() => window.location.reload())} />;
-  }
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory || 'all');
   const [dietFilter, setDietFilter] = useState<'all' | FoodType>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -188,9 +182,15 @@ export const ShopPage: React.FC<ShopPageProps> = ({
     return [];
   }, [categories]);
 
+  if (loading) {
+    return <LoadingState loading={true} message="Loading menu…" />;
+  }
+  if (error) {
+    return <LoadingState loading={false} error={error} onRetry={onRetry ?? (() => window.location.reload())} />;
+  }
   return (
     <div className="min-h-screen bg-white text-stone-900 flex flex-col" style={{ '--sidebar-w': '220px' } as React.CSSProperties}>
-      <main className="flex-1 min-w-0 bg-white pb-8 max-md-px-3 max-md:pb-88">
+      <main className="flex-1 min-w-0 bg-white pb-8 max-md:pb-24">
         {/* LEFT SIDEBAR - Navigation (Desktop: permanent, Mobile: hidden - use drawer button) */}
         <aside data-sidebar="main" className="w-[220px] fixed top-0 left-0 h-screen z-[60] flex-shrink-0 bg-[#FFF4E9] border-r border-[#F2C6A5] max-md:hidden lg:flex lg:flex-col lg:overflow-hidden">
           <div className="p-5 border-b border-[#F2C6A5]">
@@ -220,11 +220,10 @@ export const ShopPage: React.FC<ShopPageProps> = ({
                     if (link.path === '/orders') { onOpenCart(); } else { onNavigate(link.path); }
                     setMobileDrawerOpen(false);
                   }}
-                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
-                    isCurrent
+                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${isCurrent
                       ? 'bg-[#FFE8D5] text-[#E87524] font-bold border border-[#E87524] shadow-sm'
                       : 'text-stone-soft hover:bg-stone-soft/50 hover:text-stone-900'
-                  }`}
+                    }`}
                 >
                   <Icon className={`w-5 h-5 ${isCurrent ? 'text-[#E8732A]' : 'text-stone-soft'}`} strokeWidth={1.8} />
                   <span>{link.label}</span>
@@ -239,12 +238,11 @@ export const ShopPage: React.FC<ShopPageProps> = ({
         </aside>
         {/* Header bar: starts after sidebar */}
         <div
-          className="fixed top-0 right-0 z-50 bg-[#FFF9E8] border-b border-[#F3E4BF] max-md:left-0"
-          style={{ left: typeof window !== 'undefined' && window.innerWidth <= 767 ? '0' : 'var(--sidebar-w)' }}
+          className="fixed top-0 right-0 left-0 md:left-[220px] z-50 bg-[#FFF9E8] border-b border-[#F3E4BF]"
         >
-          <div className="h-14 flex items-center justify-between gap-3 px-0 sm:px-0 lg:px-0">
+          <div className="h-14 flex items-center justify-between gap-3 px-3 md:px-0">
             <div className="flex items-center gap-2">
-              <button type="button" onClick={() => setMobileDrawerOpen(true)} className="lg:hidden p-2.5 -ml-2 text-stone-soft hover:text-stone-900 rounded-lg hover:bg-stone-soft/50" aria-label="Open menu">
+              <button type="button" onClick={() => setMobileDrawerOpen(true)} className="lg:hidden p-2.5 md:-ml-2 text-stone-soft hover:text-stone-900 rounded-lg hover:bg-stone-soft/50" aria-label="Open menu">
                 <MenuIcon className="w-5 h-5" />
               </button>
               <button type="button" onClick={() => onNavigate('/')} className="text-[16px] font-bold text-stone-900 hover:text-[#E8732A] transition-colors flex items-center gap-1">
@@ -264,13 +262,10 @@ export const ShopPage: React.FC<ShopPageProps> = ({
             </div>
           </div>
         </div>
-        <div className="h-[14px]"></div>
+        <div className="hidden md:block h-[14px]"></div>
 
         {/* Categories + Dishes wrapper: grid on desktop, mobile uses column layout */}
-        <div
-          className="pt-14 min-h-0 h-full max-md:pt-0 max-md:block max-md:ml-0 max-md:gap-0 max-md:grid-cols-none max-md:grid-rows-1 max-md:ml-0"
-          style={{ marginLeft: typeof window !== 'undefined' && window.innerWidth <= 767 ? '0' : 'var(--sidebar-w)', display: 'grid', gridTemplateColumns: '250px minmax(0,1fr)', columnGap: '24px' }}
-        >
+        <div className="pt-14 min-h-0 h-full w-full md:pl-[220px] lg:grid lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-x-6">
           {/* CATEGORIES COLUMN */}
           <aside className="hidden lg:flex bg-[#FFFDF8] border-l border-[#EFE7DC] sticky top-14 h-[calc(100vh-56px)] overflow-hidden lg:flex lg:flex-col">
             <div className="px-4 pt-2 pb-3 border-b border-[#EFE7DC] shrink-0 sticky top-0 z-10 bg-[#FFFDF8]">
@@ -299,18 +294,31 @@ export const ShopPage: React.FC<ShopPageProps> = ({
 
           {/* DISHES COLUMN */}
           <div className="min-w-0">
-            {/* Back button */}
-            <button type="button" onClick={() => { if (typeof window !== 'undefined' && window.history.length > 1) { window.history.back(); } else { onNavigate('/'); } }} className="px-4 py-2 text-sm font-medium text-stone-900 hover:text-[#E8732A] transition-colors">
-              ← Back
-            </button>
+            {/* Category chips for phones and tablets */}
+            <div className="lg:hidden w-full min-w-0 px-3 pt-3">
+              <div style={{ display: 'flex', flexWrap: 'nowrap', gap: 8, overflowX: 'auto' }}>
+                {[{ slug: 'all', name: 'All Dishes' }, ...sidebarCategories].map((cat) => (
+                  <button
+                    key={cat.slug}
+                    type="button"
+                    onClick={() => { handleCategorySelect(cat.slug); setSearchQuery(''); }}
+                    style={{ flex: '0 0 auto', display: 'flex', alignItems: 'center', gap: 8, padding: '6px 14px 6px 6px', borderRadius: 999, whiteSpace: 'nowrap', fontSize: 13, fontWeight: 600, border: selectedCategory === cat.slug ? '1px solid #E87524' : '1px solid #f0e6de', background: selectedCategory === cat.slug ? '#FFE8D5' : '#fff', color: selectedCategory === cat.slug ? '#E87524' : '#44403c' }}
+                  >
+                    <img src={CATEGORY_IMAGES[cat.slug] || CATEGORY_IMAGES.all} alt="" style={{ width: 32, height: 32, borderRadius: '50%', objectFit: 'cover' }} loading="lazy" />
+                    <span>{cat.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
             {/* Search, filters, sort */}
-            <div className="pt-3 pb-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-                <div className="relative flex-1 max-w-md sm:max-w-xs">
+            <div className="pt-3 pb-6 px-3 lg:pl-0 lg:pr-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 md:gap-4 mb-3 md:mb-6">
+                <div className="relative flex-1 w-full sm:max-w-xs">
                   <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-stone-soft" />
                   <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search dishes..." className="w-full bg-white text-stone-900 text-sm pl-10 pr-4 py-2.5 rounded-lg border border-stone-soft focus:outline-none focus:border-[#E8732A] focus:ring-2 focus:ring-[#E8732A]/20 placeholder:text-stone-soft transition-colors" />
                 </div>
-                <div className="flex items-center gap-2 p-1 bg-stone-soft/30 rounded-lg border border-stone-soft shrink-0 flex-wrap sm:flex-nowrap">
+                <div className="flex items-center gap-2 p-1 bg-stone-soft/30 rounded-lg border border-stone-soft shrink-0 flex-nowrap max-w-full overflow-x-auto">
                   <button onClick={() => setDietFilter('all')} className={`px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors ${dietFilter === 'all' ? 'bg-[#FFE8D5] text-[#E87524] font-bold shadow-xs' : 'text-stone-soft hover:text-stone-900'}`}>All</button>
                   <button onClick={() => setDietFilter('veg')} className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors ${dietFilter === 'veg' ? 'bg-white text-emerald-700 shadow-xs border border-emerald-100' : 'text-stone-soft hover:text-emerald-700'}`}>
                     <span className="w-3.5 h-3.5 rounded-[3px] border border-emerald-600 flex items-center justify-center bg-white"><span className="w-1.5 h-1.5 rounded-full bg-emerald-600" /></span>
@@ -344,7 +352,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
                 </div>
               ) : (
                 <>
-                  <div className="bq-dish-grid">
+                  <div className="bq-dish-grid" style={{ display: 'grid', gap: 12 }}>
                     {paginatedDishes.map((dish) => (
                       <DishCard
                         key={dish.id}
@@ -356,28 +364,6 @@ export const ShopPage: React.FC<ShopPageProps> = ({
                         onToggleWishlist={onToggleWishlist}
                         onNavigateToDetail={(item) => onNavigate(`/dish/${item.id}`)}
                       />
-                    ))}
-                  </div>
-
-                  {/* Mobile dish list view */}
-                  <div className="bq-mobile-dish-list max-md:mt-4">
-                    {paginatedDishes.map((dish) => (
-                      <div key={dish.id} className="bq-mobile-dish-card">
-                        <img src={dish.image} alt={dish.name} className="bq-mobile-dish-img" loading="lazy" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/src/assets/images/farmhouse_pizza.jpg'; }} />
-                        <div className="bq-mobile-dish-content">
-                          <div className="bq-mobile-dish-name">{dish.name}</div>
-                          <div className="bq-mobile-dish-meta flex items-center gap-2">
-                            <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-full border ${dish.foodType === 'veg' ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-red-700 bg-red-50 border-red-200'}`}>
-                              <span className={`w-2 h-2 rounded-full ${dish.foodType === 'veg' ? 'bg-emerald-600' : 'bg-red-600'}`} />
-                              {dish.foodType === 'veg' ? 'Veg' : 'Non-Veg'}
-                            </span>
-                            <span className="bq-mobile-dish-price">{formatINR(getEffectivePrice(dish))}</span>
-                          </div>
-                          <button type="button" onClick={(e) => { e.stopPropagation(); onAddToCart(dish); }} className="bq-mobile-dish-add">
-                            <Plus className="w-4 h-4" /> Add
-                          </button>
-                        </div>
-                      </div>
                     ))}
                   </div>
 
@@ -431,7 +417,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
         {mobileDrawerOpen && (
           <>
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-40 bg-stone-900/30 lg:hidden" onClick={() => setMobileDrawerOpen(false)} aria-hidden="true" />
-            <motion.div initial={{ x: -220 }} animate={{ x: 0 }} exit={{ x: -220 }} transition={{ type: 'spring', stiffness: 300, damping: 30 }} className="fixed inset-y-0 left-0 z-50 w-[220px] max-w-[45vw] bg-[#FFF4E9] shadow-xl lg:hidden flex flex-col min-h-0 overflow-hidden border-r border-[#F2C6A5]" onClick={(e) => e.stopPropagation()}>
+            <motion.div initial={{ x: -220 }} animate={{ x: 0 }} exit={{ x: -220 }} transition={{ type: 'spring', stiffness: 300, damping: 30 }} className="fixed inset-y-0 left-0 z-50 w-[220px] max-w-[75vw] bg-[#FFF4E9] shadow-xl lg:hidden flex flex-col min-h-0 overflow-hidden border-r border-[#F2C6A5]" onClick={(e) => e.stopPropagation()}>
               <div className="flex items-center justify-between p-4 border-b border-[#E5AC42]/20">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-xl bg-[#E8732A] text-white flex items-center justify-center font-bold text-lg">भ</div>
@@ -456,7 +442,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
                 </div>
               </div>
             </motion.div>
-            <motion.div initial={{ x: -500 }} animate={{ x: -220 }} exit={{ x: -500 }} transition={{ type: 'spring', stiffness: 300, damping: 30 }} className="fixed inset-y-0 left-[220px] z-50 w-[280px] bg-white border-r border-stone-soft shadow-xl lg:hidden flex flex-col" onClick={(e) => e.stopPropagation()}>
+            <motion.div initial={{ x: -500 }} animate={{ x: -220 }} exit={{ x: -500 }} transition={{ type: 'spring', stiffness: 300, damping: 30 }} className="fixed inset-y-0 left-[220px] z-50 w-[280px] bg-white border-r border-stone-soft shadow-xl max-md:hidden lg:hidden flex flex-col" onClick={(e) => e.stopPropagation()}>
               <div className="flex items-center justify-between p-4 border-b border-stone-soft bg-white">
                 <h2 className="text-lg font-bold text-stone-900 font-serif">Categories</h2>
                 <button type="button" onClick={() => setMobileDrawerOpen(false)} className="text-stone-soft hover:text-stone-900"><X className="w-5 h-5" /></button>
