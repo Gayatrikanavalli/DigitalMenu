@@ -355,20 +355,20 @@ export const ShopPage: React.FC<ShopPageProps> = ({
                   </div>
 
                   {/* Mobile dish list view */}
-                  <div className="max-md:bq-mobile-dish-list max-md:mt-4">
+                  <div className="bq-mobile-dish-list max-md:mt-4">
                     {paginatedDishes.map((dish) => (
-                      <div key={dish.id} className="max-md:bq-mobile-dish-card">
-                        <img src={dish.image} alt={dish.name} className="max-md:bq-mobile-dish-img" loading="lazy" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/src/assets/images/farmhouse_pizza.jpg'; }} />
-                        <div className="max-md:bq-mobile-dish-content">
-                          <div className="max-md:bq-mobile-dish-name">{dish.name}</div>
-                          <div className="max-md:bq-mobile-dish-meta flex items-center gap-2">
+                      <div key={dish.id} className="bq-mobile-dish-card">
+                        <img src={dish.image} alt={dish.name} className="bq-mobile-dish-img" loading="lazy" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/src/assets/images/farmhouse_pizza.jpg'; }} />
+                        <div className="bq-mobile-dish-content">
+                          <div className="bq-mobile-dish-name">{dish.name}</div>
+                          <div className="bq-mobile-dish-meta flex items-center gap-2">
                             <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-full border ${dish.foodType === 'veg' ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-red-700 bg-red-50 border-red-200'}`}>
                               <span className={`w-2 h-2 rounded-full ${dish.foodType === 'veg' ? 'bg-emerald-600' : 'bg-red-600'}`} />
                               {dish.foodType === 'veg' ? 'Veg' : 'Non-Veg'}
                             </span>
-                            <span className="max-md:bq-mobile-dish-price">{formatINR(getEffectivePrice(dish))}</span>
+                            <span className="bq-mobile-dish-price">{formatINR(getEffectivePrice(dish))}</span>
                           </div>
-                          <button type="button" onClick={(e) => { e.stopPropagation(); onAddToCart(dish); }} className="max-md:bq-mobile-dish-add">
+                          <button type="button" onClick={(e) => { e.stopPropagation(); onAddToCart(dish); }} className="bq-mobile-dish-add">
                             <Plus className="w-4 h-4" /> Add
                           </button>
                         </div>

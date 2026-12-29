@@ -192,7 +192,7 @@ export const FoodAssistant: React.FC<FoodAssistantProps> = ({ menuItems, categor
           exit={{ opacity: 0, scale: 0.85 }}
           onClick={() => setOpen(true)}
           aria-label="Open chat assistant"
-          className="fixed bottom-5 right-4 sm:right-5 z-50 w-14 h-14 rounded-full bg-maroon text-white shadow-lg shadow-maroon/30 flex items-center justify-center hover:bg-maroon/90 hover:shadow-xl hover:scale-105 transition-all duration-200"
+          className="fixed bottom-20 right-4 sm:right-5 z-50 w-14 h-14 rounded-full bg-maroon text-white shadow-lg shadow-maroon/30 flex items-center justify-center hover:bg-maroon/90 hover:shadow-xl hover:scale-105 transition-all duration-200"
         >
           <MessageCircle className="w-6 h-6" />
         </motion.button>
