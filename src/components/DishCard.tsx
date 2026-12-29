@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Heart, Plus, Minus, Star, UtensilsCrossed } from 'lucide-react';
 import { MenuItem } from '../types';
@@ -46,19 +46,86 @@ export const DishCard: React.FC<DishCardProps> = ({
   const showPrep = typeof item.preparationTimeMins === 'number' && item.preparationTimeMins > 0;
   const metaParts = [item.category, item.spiciness ? `${item.spiciness} spice` : null].filter(Boolean);
 
+  // Phone list layout is used only on the Menu and Offers pages
+  const [isListPage, setIsListPage] = useState(false);
+  useEffect(() => {
+    setIsListPage(/\/(menu|offers)/.test(window.location.pathname));
+  }, []);
+
+  const ellipsis: React.CSSProperties = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' };
+  const stop = (fn: () => void) => (e: React.MouseEvent) => { e.stopPropagation(); fn(); };
+  const qtyBtn: React.CSSProperties = { width: 24, height: 26, borderRadius: 6, border: 0, background: '#E8732A', color: '#fff', fontWeight: 700 };
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
-      className="group relative w-full min-w-0 h-full cursor-pointer"
+      className={`group relative w-full min-w-0 h-full cursor-pointer ${isListPage ? 'dcx-root' : ''}`}
       style={{ fontFamily: '"Outfit", sans-serif' }}
       role="link"
       tabIndex={0}
       onClick={() => onNavigateToDetail?.(item)}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onNavigateToDetail?.(item); } }}
     >
-      <div className="bg-white rounded-[22px] p-[10px] border border-[#f0e6de] shadow-[0_6px_20px_rgba(60,30,10,0.07)] transition-all duration-300 hover:shadow-[0_10px_28px_rgba(60,30,10,0.12)] overflow-hidden h-full flex flex-col">
+      {isListPage && (
+        <>
+          <style>{`
+            .dcx-phone { display: none; }
+            @media (max-width: 767px) {
+              .dcx-phone { display: flex; }
+              .dcx-root .dcx-desktop { display: none !important; }
+              div:has(> .dcx-root), div:has(> div > .dcx-root) { grid-template-columns: minmax(0, 1fr) !important; }
+              .dcx-root { width: 100% !important; max-width: none !important; }
+            }
+          `}</style>
+
+          {/* Phone card: image left, details right */}
+          <div className="dcx-phone" style={{ flexDirection: 'row', gap: 11, padding: 10, width: '100%', background: '#fff', border: '1px solid #f0e6de', borderRadius: 18, boxShadow: '0 4px 14px rgba(60,30,10,0.07)' }}>
+            <div style={{ position: 'relative', width: 117, height: 136, flexShrink: 0, borderRadius: 14, overflow: 'hidden', background: '#f7f3ef' }}>
+              {item.image && <img src={item.image} alt={item.name} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+              {showPrep && (
+                <span style={{ position: 'absolute', top: 6, left: 6, background: '#fff', borderRadius: 20, padding: '3px 6px', fontSize: 10, fontWeight: 700 }}>{item.preparationTimeMins} mins</span>
+              )}
+              <button type="button" onClick={stop(() => onToggleWishlist?.(item.id))} aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'} style={{ position: 'absolute', top: 4, right: 4, width: 28, height: 28, borderRadius: '50%', border: 0, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
+                <Heart size={14} color={isWishlisted ? '#E8732A' : '#78716c'} fill={isWishlisted ? '#E8732A' : 'none'} />
+              </button>
+              {showLabel && (
+                <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '20px 8px 7px', color: '#fff', fontWeight: 800, fontSize: 12, background: 'linear-gradient(transparent, rgba(0,0,0,0.78))' }}>{label}</div>
+              )}
+            </div>
+
+            <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                <span style={{ ...ellipsis, flex: 1, minWidth: 0, fontSize: 15, fontWeight: 700, color: '#1c1917' }} title={item.name}>{item.name}</span>
+                <span style={{ flexShrink: 0, fontSize: 9, fontWeight: 700, color: item.foodType === 'veg' ? '#047857' : '#b91c1c' }}>● {item.foodType === 'veg' ? 'VEG' : 'NON-VEG'}</span>
+              </div>
+              {showPrep && <div style={{ ...ellipsis, fontSize: 13, fontWeight: 600, color: '#292524' }}>{item.preparationTimeMins} mins{item.spiciness ? ` • ${item.spiciness} spice` : ''}</div>}
+              <div style={{ ...ellipsis, fontSize: 13, color: '#8a817a' }}>{item.category}</div>
+
+              <div style={{ marginTop: 'auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4, background: '#fff3ea', border: '1px solid #fbe0cc', borderRadius: 10, padding: '5px 5px 5px 8px' }}>
+                <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 4, minWidth: 0 }}>
+                  {hasOffer && <s style={{ color: '#a8a29e', fontSize: 11 }}>{formatINR(originalPrice)}</s>}
+                  <b style={{ color: '#E8732A', fontSize: 15 }}>{formatINR(hasOffer ? effectivePrice : originalPrice)}</b>
+                </span>
+                {isSoldOut ? (
+                  <span style={{ fontSize: 11, fontWeight: 700, color: '#a8a29e' }}>Sold Out</span>
+                ) : cartQuantity > 0 && onUpdateQuantity ? (
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+                    <button type="button" aria-label="Decrease quantity" style={qtyBtn} onClick={stop(() => onUpdateQuantity(item.id, cartQuantity - 1))}>−</button>
+                    <b style={{ fontSize: 13, color: '#E8732A' }}>{cartQuantity}</b>
+                    <button type="button" aria-label="Increase quantity" style={qtyBtn} onClick={stop(() => onUpdateQuantity(item.id, cartQuantity + 1))}>+</button>
+                  </span>
+                ) : (
+                  <button type="button" onClick={stop(() => onAddToCart(item))} style={{ flexShrink: 0, border: 0, borderRadius: 8, background: '#E8732A', color: '#fff', fontWeight: 700, fontSize: 13, padding: '6px 10px' }}>+ Add</button>
+                )}
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+
+      <div className="dcx-desktop bg-white rounded-[22px] p-[10px] border border-[#f0e6de] shadow-[0_6px_20px_rgba(60,30,10,0.07)] transition-all duration-300 hover:shadow-[0_10px_28px_rgba(60,30,10,0.12)] overflow-hidden h-full flex flex-col">
 
         {/* Image */}
         <div className="relative w-full bq-dish-img-wrap overflow-hidden bg-[#f7f3ef] bq-mobile-dish-img-wrap">
@@ -138,7 +205,7 @@ export const DishCard: React.FC<DishCardProps> = ({
             <span className={`shrink-0 whitespace-nowrap inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2 py-1 rounded-full border ${item.foodType === 'veg'
               ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
               : 'text-red-700 bg-red-50 border-red-200'
-            }`}>
+              }`}>
               <span className={`w-2 h-2 rounded-full ${item.foodType === 'veg' ? 'bg-emerald-600' : 'bg-red-600'}`} />
               {item.foodType === 'veg' ? 'Veg' : 'Non-Veg'}
             </span>
