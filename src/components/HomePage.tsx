@@ -1,6 +1,7 @@
 import React, { useRef, useMemo, useState, useEffect, useCallback } from 'react';
 import { Footer } from './Footer';
 import { DishCard } from './DishCard';
+import { LoadingState } from './LoadingState';
 import { motion } from 'framer-motion';
 import { ArrowRight, Heart, ChevronLeft, ChevronRight, UtensilsCrossed, QrCode, Pause, Play } from 'lucide-react';
 import { MenuItem, Category } from '../types';
@@ -305,7 +306,7 @@ const HeroCarousel: React.FC<{ activeTable: string; onOpenTableModal: () => void
   );
 };
 
-export const HomePage: React.FC<HomePageProps> = ({
+export const HomePage: React.FC<HomePageProps & { loading?: boolean; error?: string | null; onRetry?: () => void }> = ({
   categories,
   menuItems,
   cart,
@@ -318,7 +319,16 @@ export const HomePage: React.FC<HomePageProps> = ({
   onOpenTableModal,
   onOpenCart,
   onOpenWishlist,
+  loading = false,
+  error = null,
+  onRetry,
 }) => {
+  if (loading) {
+    return <LoadingState loading={true} message="Loading menu…" />;
+  }
+  if (error) {
+    return <LoadingState loading={false} error={error} onRetry={onRetry ?? (() => window.location.reload())} />;
+  }
   const mindRef = useRef<HTMLDivElement>(null);
   const specialsRef = useRef<HTMLDivElement>(null);
   const filteredRef = useRef<HTMLDivElement>(null);

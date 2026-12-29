@@ -1,5 +1,6 @@
 ﻿import React, { useState, useMemo, useCallback } from 'react';
 import { Footer } from './Footer';
+import { LoadingState } from './LoadingState';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MenuItem, Category } from '../types';
 import { formatINR, getEffectivePrice } from '../lib/storage';
@@ -43,6 +44,9 @@ interface OffersPageProps {
   activeTable: string;
   onOpenTableModal: () => void;
   onOpenCart: () => void;
+  loading?: boolean;
+  error?: string | null;
+  onRetry?: () => void;
 }
 
 const isDateActive = (item: MenuItem) => {
@@ -78,7 +82,16 @@ export const OffersPage: React.FC<OffersPageProps> = ({
   activeTable,
   onOpenTableModal,
   onOpenCart,
+  loading = false,
+  error = null,
+  onRetry,
 }) => {
+  if (loading) {
+    return <LoadingState loading={true} message="Loading offers…" />;
+  }
+  if (error) {
+    return <LoadingState loading={false} error={error} onRetry={onRetry ?? (() => window.location.reload())} />;
+  }
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [sortBy, setSortBy] = useState<string>('newest');

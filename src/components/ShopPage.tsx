@@ -1,5 +1,6 @@
 ﻿import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { Footer } from './Footer';
+import { LoadingState } from './LoadingState';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MenuItem, Category, FoodType } from '../types';
 import { formatINR, getEffectivePrice } from '../lib/storage';
@@ -23,6 +24,9 @@ interface ShopPageProps {
   cartTotal?: number;
   initialDrawerOpen?: boolean;
   initialCategory?: string;
+  loading?: boolean;
+  error?: string | null;
+  onRetry?: () => void;
 }
 
 const CATEGORY_IMAGES: Record<string, string> = {
@@ -85,7 +89,16 @@ export const ShopPage: React.FC<ShopPageProps> = ({
   cartTotal = 0,
   initialDrawerOpen,
   initialCategory,
+  loading = false,
+  error = null,
+  onRetry,
 }) => {
+  if (loading) {
+    return <LoadingState loading={true} message="Loading menu…" />;
+  }
+  if (error) {
+    return <LoadingState loading={false} error={error} onRetry={onRetry ?? (() => window.location.reload())} />;
+  }
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory || 'all');
   const [dietFilter, setDietFilter] = useState<'all' | FoodType>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');

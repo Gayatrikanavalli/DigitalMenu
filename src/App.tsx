@@ -85,6 +85,7 @@ export default function App() {
   const [categories, setCategories] = useState<Category[]>(getCategories());
   const [menuItems, setMenuItems] = useState<MenuItem[]>(getMenuItems());
   const [menuLoading, setMenuLoading] = useState<boolean>(getMenuItems().length === 0);
+  const [menuError, setMenuError] = useState<string | null>(null);
   const [tables, setTables] = useState<RestaurantTable[]>(getTables());
   const [orders, setOrders] = useState<Order[]>([]);
   const [activeTableNum, setActiveTableNum] = useState<string>(getActiveTable());
@@ -114,6 +115,7 @@ export default function App() {
     } catch (err) {
       console.warn('Failed to refresh menu/categories from server', err);
       setMenuLoading(false);
+      setMenuError(err instanceof Error ? err.message : 'Failed to load menu. Please try again.');
     }
   };
 
@@ -594,6 +596,9 @@ export default function App() {
                   cartTotal={cartTotal}
                   initialDrawerOpen={categoryDrawerOpen}
                   initialCategory={menuCategory}
+                  loading={menuLoading}
+                  error={menuError}
+                  onRetry={refreshMenuAndCategories}
                 />
               ) : (path.startsWith('/menu/') || path.startsWith('/dish/')) ? (
                 <ProductDetailsPage
@@ -621,6 +626,9 @@ export default function App() {
                   activeTable={activeTableNum}
                   onOpenTableModal={() => setIsTableModalOpen(true)}
                   onOpenCart={() => setIsCartOpen(true)}
+                  loading={menuLoading}
+                  error={menuError}
+                  onRetry={refreshMenuAndCategories}
                 />
               ) : path === '/payment' ? (
                 <PaymentPage
