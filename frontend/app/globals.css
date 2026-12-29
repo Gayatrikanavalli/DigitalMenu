@@ -1023,42 +1023,50 @@
     display: flex !important;
     flex-direction: column !important;
     gap: 12px !important;
-    padding: 0 16px !important;
+    padding: 0 12px !important;
   }
   .bq-mobile-dish-card {
     display: flex !important;
-    align-items: center !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
     gap: 12px !important;
     background: #fff !important;
     border: 1px solid var(--bq-border-soft) !important;
-    border-radius: 16px !important;
-    padding: 12px !important;
+    border-radius: 18px !important;
+    padding: 10px !important;
     overflow: hidden !important;
   }
   .bq-mobile-dish-img {
     width: 120px !important;
-    height: 90px !important;
-    border-radius: 12px !important;
+    height: 150px !important;
+    border-radius: 14px !important;
     object-fit: cover !important;
     object-position: center !important;
     flex: none !important;
     background: var(--bq-bg-section-soft) !important;
+  }
+  .bq-mobile-dish-img-wrap {
+    width: 120px !important;
+    height: 150px !important;
+    min-width: 120px !important;
+    flex-shrink: 0 !important;
   }
   .bq-mobile-dish-content {
     flex: 1 !important;
     min-width: 0 !important;
     display: flex !important;
     flex-direction: column !important;
-    gap: 4px !important;
+    gap: 6px !important;
   }
   .bq-mobile-dish-name {
     font-size: 16px !important;
     font-weight: 700 !important;
     color: var(--bq-text-primary) !important;
     line-height: 1.2 !important;
-    white-space: nowrap !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
     overflow: hidden !important;
-    text-overflow: ellipsis !important;
   }
   .bq-mobile-dish-meta {
     font-size: 13px !important;
@@ -1335,6 +1343,10 @@
     font-weight: 700 !important;
     color: var(--bq-text-primary) !important;
     font-family: 'Playfair Display', Georgia, serif !important;
+  }
+  .max-md-px-3 {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
   }
 }
 .bq-pagination button {

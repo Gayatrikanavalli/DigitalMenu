@@ -190,7 +190,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
 
   return (
     <div className="min-h-screen bg-white text-stone-900 flex flex-col" style={{ '--sidebar-w': '220px' } as React.CSSProperties}>
-      <main className="flex-1 min-w-0 bg-white pb-8 max-md:pb-88">
+      <main className="flex-1 min-w-0 bg-white pb-8 max-md-px-3 max-md:pb-88">
         {/* LEFT SIDEBAR - Navigation (Desktop: permanent, Mobile: hidden - use drawer button) */}
         <aside data-sidebar="main" className="w-[220px] fixed top-0 left-0 h-screen z-[60] flex-shrink-0 bg-[#FFF4E9] border-r border-[#F2C6A5] max-md:hidden lg:flex lg:flex-col lg:overflow-hidden">
           <div className="p-5 border-b border-[#F2C6A5]">
@@ -237,16 +237,18 @@ export const ShopPage: React.FC<ShopPageProps> = ({
             <p className="text-[10px] text-stone-soft mt-2">Order from your table</p>
           </div>
         </aside>
-
         {/* Header bar: starts after sidebar */}
         <div
-          className="fixed top-0 right-0 z-50 bg-[#FFF9E8] border-b border-[#F3E4BF]"
-          style={{ left: 'var(--sidebar-w)' }}
+          className="fixed top-0 right-0 z-50 bg-[#FFF9E8] border-b border-[#F3E4BF] max-md:left-0"
+          style={{ left: typeof window !== 'undefined' && window.innerWidth <= 767 ? '0' : 'var(--sidebar-w)' }}
         >
           <div className="h-14 flex items-center justify-between gap-3 px-0 sm:px-0 lg:px-0">
             <div className="flex items-center gap-2">
               <button type="button" onClick={() => setMobileDrawerOpen(true)} className="lg:hidden p-2.5 -ml-2 text-stone-soft hover:text-stone-900 rounded-lg hover:bg-stone-soft/50" aria-label="Open menu">
                 <MenuIcon className="w-5 h-5" />
+              </button>
+              <button type="button" onClick={() => onNavigate('/')} className="text-[16px] font-bold text-stone-900 hover:text-[#E8732A] transition-colors flex items-center gap-1">
+                ← Back
               </button>
             </div>
             <div className="flex items-center gap-2">
@@ -265,7 +267,10 @@ export const ShopPage: React.FC<ShopPageProps> = ({
         <div className="h-[14px]"></div>
 
         {/* Categories + Dishes wrapper: grid on desktop, mobile uses column layout */}
-        <div className="pt-14 min-h-0 h-full max-md:pt-0 max-md:block max-md:ml-0 max-md:gap-0 max-md:grid-cols-none max-md:grid-rows-1 ml-[var(--sidebar-w)] grid grid-cols-[250px_minmax(0,1fr)] gap-24">
+        <div
+          className="pt-14 min-h-0 h-full max-md:pt-0 max-md:block max-md:ml-0 max-md:gap-0 max-md:grid-cols-none max-md:grid-rows-1 max-md:ml-0"
+          style={{ marginLeft: typeof window !== 'undefined' && window.innerWidth <= 767 ? '0' : 'var(--sidebar-w)', display: 'grid', gridTemplateColumns: '250px minmax(0,1fr)', columnGap: '24px' }}
+        >
           {/* CATEGORIES COLUMN */}
           <aside className="hidden lg:flex bg-[#FFFDF8] border-l border-[#EFE7DC] sticky top-14 h-[calc(100vh-56px)] overflow-hidden lg:flex lg:flex-col">
             <div className="px-4 pt-2 pb-3 border-b border-[#EFE7DC] shrink-0 sticky top-0 z-10 bg-[#FFFDF8]">

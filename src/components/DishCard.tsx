@@ -61,7 +61,7 @@ export const DishCard: React.FC<DishCardProps> = ({
       <div className="bg-white rounded-[22px] p-[10px] border border-[#f0e6de] shadow-[0_6px_20px_rgba(60,30,10,0.07)] transition-all duration-300 hover:shadow-[0_10px_28px_rgba(60,30,10,0.12)] overflow-hidden h-full flex flex-col">
 
         {/* Image */}
-        <div className="relative w-full bq-dish-img-wrap overflow-hidden bg-[#f7f3ef]">
+        <div className="relative w-full bq-dish-img-wrap overflow-hidden bg-[#f7f3ef] bq-mobile-dish-img-wrap">
           {item.image ? (
             <img
               src={item.image}

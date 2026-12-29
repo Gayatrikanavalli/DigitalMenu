@@ -237,7 +237,7 @@ export const OffersPage: React.FC<OffersPageProps> = ({
           </div>
         </div>
 
-        <main className="flex-1 min-w-0 bg-white pb-24 lg:min-h-0 lg:overflow-y-auto max-md:pb-88">
+        <main className="flex-1 min-w-0 bg-white pb-24 lg:min-h-0 lg:overflow-y-auto max-md-px-3 max-md:pb-88">
           <div className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
             <div className="w-full">
               <div className="flex items-center gap-3 mb-6 lg:hidden">
