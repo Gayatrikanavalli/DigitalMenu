@@ -9,14 +9,6 @@ const navItems = [
   { label: 'My Order', icon: ShoppingBag, path: '/my-orders' },
 ];
 
-const iconMap: Record<string, React.ElementType> = {
-  Home,
-  Search,
-  Tag,
-  UtensilsCrossed,
-  ShoppingBag,
-};
-
 export const BottomNav: React.FC<{ currentPath: string; onNavigate: (view: string) => void; cartCount: number }> = ({ currentPath, onNavigate, cartCount }) => {
   const isActive = (label: string, path: string) => {
     if (label === 'Home') return currentPath === '/' || currentPath === '/customer';
@@ -28,7 +20,7 @@ export const BottomNav: React.FC<{ currentPath: string; onNavigate: (view: strin
     <nav className="bq-bottom-bar max-md:block">
       {navItems.map((item) => {
         const active = isActive(item.label, item.path);
-        const Icon = iconMap[item.label];
+        const Icon: React.ElementType = item.icon;
         return (
           <button
             key={item.label}
