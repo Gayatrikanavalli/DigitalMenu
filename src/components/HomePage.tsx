@@ -564,8 +564,8 @@ export const HomePage: React.FC<HomePageProps & { loading?: boolean; error?: str
         <div className="bq-container">
           <div className="flex items-center justify-between py-3 sm:pt-4 pb-2 bq-mobile-greeting">
             <div className="flex items-center gap-3">
-              <span className="text-[20px] font-bold text-stone-900 bq-greeting-title">{greeting.title}</span>
-              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-gradient-to-r from-[#E8732A] to-[#C85A1A] text-white text-xs sm:text-sm font-bold whitespace-nowrap bq-greeting-pill">
+              <span className="text-[20px] font-bold text-stone-900 max-md:max-w-[140px] max-md:whitespace-nowrap max-md:overflow-hidden max-md:text-ellipsis">{greeting.title}</span>
+              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-gradient-to-r from-[#E8732A] to-[#C85A1A] text-white text-xs sm:text-sm font-bold whitespace-nowrap max-md:hidden">
                 ✨ {greeting.pill}
               </span>
             </div>
@@ -728,7 +728,7 @@ export const HomePage: React.FC<HomePageProps & { loading?: boolean; error?: str
                     <Heart className="w-3.5 h-3.5" />
                     <span>Featured</span>
                   </div>
-                  <h2 className="text-3xl sm:text-4xl font-bold font-serif text-stone-900 leading-tight">Today&apos;s Chef Specials</h2>
+                  <h2 className="text-3xl sm:text-4xl max-md:text-2xl font-bold font-serif text-stone-900 leading-tight">Today&apos;s Chef Specials</h2>
                   <p className="text-sm text-stone-soft mt-2">Handpicked by our culinary team</p>
                 </div>
                 {specials.length > 1 && (

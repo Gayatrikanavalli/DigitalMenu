@@ -183,7 +183,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <>
-    <header className="sticky top-0 z-40 border-b border-stone-soft bg-white shadow-sm max-md:bg-transparent max-md:border-0 max-md:shadow-none">
+    <header className="sticky top-0 z-50 border-b border-stone-soft bg-white shadow-sm">
       <div className="bq-container max-md:py-0 max-md:px-4">
         <div className="flex items-center justify-between min-h-14 gap-2 lg:gap-3 flex-wrap lg:flex-nowrap py-2 lg:py-0 max-md:min-h-10 max-md:py-1 max-md:flex-nowrap">
 
