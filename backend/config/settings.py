@@ -143,7 +143,7 @@ REST_FRAMEWORK = {
 # https://your-app.vercel.app (comma-separated). Do not use unsafe wildcards.
 CSRF_TRUSTED_ORIGINS = _csv_env(
     'CSRF_TRUSTED_ORIGINS',
-    'http://localhost:3000,http://127.0.0.1:3000,http://192.168.1.5:3000,http://10.93.65.8:3000,https://digital-menu-la22.vercel.app,https://digital-menu-khaki-three.vercel.app,https://digital-menu-o1z8apjrl-gayatrikanavalli.vercel.app',
+    'http://localhost:3000,http://127.0.0.1:3000,http://192.168.1.5:3000,http://10.93.65.8:3000,https://digital-menu-la22.vercel.app,https://digital-menu-khaki-three.vercel.app,https://digital-menu-o1z8apjrl-gayatrikanavalli.vercel.app,https://digital-menu-3vixaepbo-gayatrikanavalli.vercel.app',
 )
 
 # CORS settings for frontend connection. Keep credentials enabled for session auth.
@@ -151,7 +151,7 @@ CORS_ALLOW_ALL_ORIGINS = False
 CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOWED_ORIGINS = _csv_env(
     'CORS_ALLOWED_ORIGINS',
-    'http://localhost:3000,http://127.0.0.1:3000,http://192.168.1.5:3000,http://10.93.65.8:3000,https://digital-menu-la22.vercel.app,https://digital-menu-khaki-three.vercel.app,https://digital-menu-o1z8apjrl-gayatrikanavalli.vercel.app',
+    'http://localhost:3000,http://127.0.0.1:3000,http://192.168.1.5:3000,http://10.93.65.8:3000,https://digital-menu-la22.vercel.app,https://digital-menu-khaki-three.vercel.app,https://digital-menu-o1z8apjrl-gayatrikanavalli.vercel.app,https://digital-menu-3vixaepbo-gayatrikanavalli.vercel.app',
 )
 CORS_ALLOW_HEADERS = [
     'accept',
