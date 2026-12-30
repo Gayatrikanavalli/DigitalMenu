@@ -23,7 +23,7 @@ def _csv_env(name: str, default: str = ''):
 
 ALLOWED_HOSTS = _csv_env(
     'ALLOWED_HOSTS',
-    'localhost,127.0.0.1,192.168.1.5,10.93.65.8,backend',
+    'localhost,127.0.0.1,192.168.1.5,10.93.65.8,backend,digital-menu-la22.onrender.com',
 )
 # Render/Vercel-hosted backends commonly expose a hostname env var.
 for _host_env in ('RENDER_EXTERNAL_HOSTNAME', 'DJANGO_ALLOWED_HOST'):
@@ -143,7 +143,7 @@ REST_FRAMEWORK = {
 # https://your-app.vercel.app (comma-separated). Do not use unsafe wildcards.
 CSRF_TRUSTED_ORIGINS = _csv_env(
     'CSRF_TRUSTED_ORIGINS',
-    'http://localhost:3000,http://127.0.0.1:3000,http://192.168.1.5:3000,http://10.93.65.8:3000',
+    'http://localhost:3000,http://127.0.0.1:3000,http://192.168.1.5:3000,http://10.93.65.8:3000,https://digital-menu-la22.vercel.app,https://digital-menu-khaki-three.vercel.app,https://digital-menu-o1z8apjrl-gayatrikanavalli.vercel.app',
 )
 
 # CORS settings for frontend connection. Keep credentials enabled for session auth.
@@ -151,7 +151,7 @@ CORS_ALLOW_ALL_ORIGINS = False
 CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOWED_ORIGINS = _csv_env(
     'CORS_ALLOWED_ORIGINS',
-    'http://localhost:3000,http://127.0.0.1:3000,http://192.168.1.5:3000,http://10.93.65.8:3000',
+    'http://localhost:3000,http://127.0.0.1:3000,http://192.168.1.5:3000,http://10.93.65.8:3000,https://digital-menu-la22.vercel.app,https://digital-menu-khaki-three.vercel.app,https://digital-menu-o1z8apjrl-gayatrikanavalli.vercel.app',
 )
 CORS_ALLOW_HEADERS = [
     'accept',
@@ -170,10 +170,17 @@ FRONTEND_PUBLIC_URL = os.getenv('FRONTEND_PUBLIC_URL', '')
 NEXT_PUBLIC_BASE_URL = os.getenv('NEXT_PUBLIC_BASE_URL', '')
 
 # Ensure configured frontend origins are always allowed for CORS and CSRF.
+# Also add the frontend origin hostname(s) to ALLOWED_HOSTS so that Django's
+# host validation (USE_X_FORWARDED_HOST) accepts requests proxied through
+# the Vercel frontend domain, preventing DisallowedHost (HTTP 400) on login.
 for _origin_env in ('FRONTEND_PUBLIC_URL', 'NEXT_PUBLIC_BASE_URL', 'FRONTEND_URL'):
     _frontend_origin = os.getenv(_origin_env, '').strip().rstrip('/')
     if not _frontend_origin.startswith(('http://', 'https://')):
         continue
+    # Parse hostname from URL for ALLOWED_HOSTS (strip scheme, path, port)
+    _frontend_host = _frontend_origin.split('://', 1)[-1].split('/', 1)[0].split(':', 1)[0]
+    if _frontend_host and _frontend_host not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(_frontend_host)
     if _frontend_origin not in CORS_ALLOWED_ORIGINS:
         CORS_ALLOWED_ORIGINS.append(_frontend_origin)
     if _frontend_origin not in CSRF_TRUSTED_ORIGINS:
