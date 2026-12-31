@@ -4,13 +4,31 @@ from django.core.management.base import BaseCommand
 
 from menu.models import Category, MenuItem
 
-EMPTY_CATEGORY_SLUGS = [
-    "thalis-combos",
-    "chaat-street-food",
-    "soups",
-    "rolls-wraps",
-    "momos",
-]
+# Category definitions mirroring src/lib/initialData.ts INITIAL_CATEGORIES
+CATEGORIES_BY_SLUG = {
+    "thalis-combos": {
+        "name": "Thalis & Combos",
+        "icon": "UtensilsCrossed",
+    },
+    "chaat-street-food": {
+        "name": "Chaat & Street Food",
+        "icon": "UtensilsCrossed",
+    },
+    "soups": {
+        "name": "Soups",
+        "icon": "Soup",
+    },
+    "rolls-wraps": {
+        "name": "Rolls & Wraps",
+        "icon": "UtensilsCrossed",
+    },
+    "momos": {
+        "name": "Momos",
+        "icon": "UtensilsCrossed",
+    },
+}
+
+EMPTY_CATEGORY_SLUGS = list(CATEGORIES_BY_SLUG.keys())
 
 DISHES_BY_CATEGORY = {
     "thalis-combos": [
@@ -367,8 +385,9 @@ class Command(BaseCommand):
             Category.objects.values_list("slug", flat=True)
         )
 
-        total_to_create = 0
-        total_to_skip = 0
+        total_categories_to_create = 0
+        total_dishes_to_create = 0
+        total_dishes_to_skip = 0
         image_issues = []
 
         self.stdout.write(self.style.HTTP_INFO("=" * 60))
@@ -376,13 +395,22 @@ class Command(BaseCommand):
         self.stdout.write(self.style.HTTP_INFO("=" * 60))
 
         for cat_slug in EMPTY_CATEGORY_SLUGS:
-            if cat_slug not in existing_category_slugs:
+            cat_info = CATEGORIES_BY_SLUG[cat_slug]
+            cat_exists = cat_slug in existing_category_slugs
+
+            if not cat_exists:
+                total_categories_to_create += 1
                 self.stdout.write(
                     self.style.WARNING(
-                        f"\nCategory '{cat_slug}' not found in database - skipping dishes for it."
+                        f"\n[CREATE CATEGORY] {cat_info['name']} (slug: {cat_slug})"
                     )
                 )
-                continue
+            else:
+                self.stdout.write(
+                    self.style.HTTP_INFO(
+                        f"\n[CATEGORY EXISTS] {cat_info['name']} (slug: {cat_slug})"
+                    )
+                )
 
             dishes = DISHES_BY_CATEGORY.get(cat_slug, [])
             cat_to_create = []
@@ -391,7 +419,7 @@ class Command(BaseCommand):
             for dish in dishes:
                 if dish["slug"] in existing_slugs:
                     cat_to_skip.append(dish["slug"])
-                    total_to_skip += 1
+                    total_dishes_to_skip += 1
                     continue
 
                 if check_images:
@@ -408,15 +436,17 @@ class Command(BaseCommand):
                     )
 
                 cat_to_create.append(dish)
-                total_to_create += 1
+                total_dishes_to_create += 1
 
             self.stdout.write(
-                f"\nCategory '{cat_slug}': {len(cat_to_create)} to add, {len(cat_to_skip)} already exist."
+                f"Category '{cat_slug}': {len(cat_to_create)} dish(es) to add, "
+                f"{len(cat_to_skip)} already exist."
             )
 
         self.stdout.write(self.style.HTTP_INFO("=" * 60))
-        self.stdout.write(f"Total dishes to create: {total_to_create}")
-        self.stdout.write(f"Total dishes to skip (already exist): {total_to_skip}")
+        self.stdout.write(f"Categories to create: {total_categories_to_create}")
+        self.stdout.write(f"Total dishes to create: {total_dishes_to_create}")
+        self.stdout.write(f"Total dishes to skip (already exist): {total_dishes_to_skip}")
 
         if image_issues:
             self.stdout.write(
@@ -435,12 +465,27 @@ class Command(BaseCommand):
             )
             return
 
-        # Apply mode: insert missing dishes
-        created = 0
+        # Apply mode: create missing categories first, then insert dishes
+        created_categories = 0
+        created_dishes = 0
+
         for cat_slug in EMPTY_CATEGORY_SLUGS:
-            category = Category.objects.filter(slug=cat_slug).first()
-            if category is None:
-                continue
+            cat_info = CATEGORIES_BY_SLUG[cat_slug]
+
+            category, cat_was_created = Category.objects.get_or_create(
+                slug=cat_slug,
+                defaults={
+                    "name": cat_info["name"],
+                    "icon": cat_info.get("icon", "UtensilsCrossed"),
+                },
+            )
+            if cat_was_created:
+                created_categories += 1
+                self.stdout.write(
+                    self.style.SUCCESS(
+                        f"Created category: {cat_info['name']} (slug: {cat_slug})"
+                    )
+                )
 
             for dish in DISHES_BY_CATEGORY.get(cat_slug, []):
                 if dish["slug"] in existing_slugs:
@@ -461,10 +506,11 @@ class Command(BaseCommand):
                     spiciness=dish["spiciness"],
                     preparation_time_mins=dish["preparation_time_mins"],
                 )
-                created += 1
+                created_dishes += 1
 
         self.stdout.write(
             self.style.SUCCESS(
-                f"\nInserted {created} new menu item(s) into empty categories."
+                f"\nCreated {created_categories} category/categories and "
+                f"inserted {created_dishes} new menu item(s)."
             )
         )
