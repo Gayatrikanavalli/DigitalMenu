@@ -3,7 +3,7 @@ import { INITIAL_CATEGORIES, INITIAL_MENU_ITEMS, INITIAL_TABLES, INITIAL_ORDERS 
 
 const KEYS = {
   CATEGORIES: 'bhojan_categories_v5',
-  MENU_ITEMS: 'bhojan_menu_items_v5',
+  MENU_ITEMS: 'bhojan_menu_items_v6',
   TABLES: 'bhojan_tables_v2',
   ORDERS: 'bhojan_orders_v2',
   ACTIVE_TABLE: 'bhojan_active_table_v2',
@@ -234,51 +234,12 @@ export function getMenuItems(): MenuItem[] {
       return INITIAL_MENU_ITEMS;
     }
     const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed) || parsed.length < 20) {
+    if (!Array.isArray(parsed) || parsed.length === 0) {
       localStorage.setItem(KEYS.MENU_ITEMS, JSON.stringify(INITIAL_MENU_ITEMS));
       return INITIAL_MENU_ITEMS;
     }
-    // Merge in any new master dishes by id (idempotent; never overwrites existing cached items).
-    const existingIds = new Set(parsed.map((item: MenuItem) => String(item.id)));
-    const missingFromMaster = INITIAL_MENU_ITEMS.filter((m) => !existingIds.has(String(m.id)));
-    const base: MenuItem[] = missingFromMaster.length > 0 ? [...parsed, ...missingFromMaster] : parsed;
-
-    const updated = base.map((item: MenuItem) => {
-      const masterImg = INITIAL_MENU_IMAGE_BY_ID.get(item.id);
-      const fix = LEGACY_MENU_IMAGE_FIXES[item.id];
-      let fixed = fix && item.image === fix.from
-        ? { ...item, image: masterImg ?? fix.to }
-        : item;
-      // Ensure every item has a valid image: fall back to initial data if empty/missing
-      if (!fixed.image) {
-        fixed = { ...fixed, image: masterImg ?? fixed.image };
-      }
-      // Sync corrected master images for known-duplicate/wrong-image dishes (idempotent, no other fields changed).
-      if (masterImg && SYNC_MASTER_IMAGE_IDS.has(String(item.id)) && fixed.image !== masterImg) {
-        fixed = { ...fixed, image: masterImg };
-      }
-      // Merge offer fields from initial data so Offers page displays dishes
-      const master = INITIAL_MENU_ITEMS.find((m) => m.id === item.id);
-      if (master && ((master.discountPercentage || 0) > 0 || (master.discountAmount || 0) > 0)) {
-        const existingHasOffer = (Number((fixed as any).discountPercentage || 0) > 0) || (Number((fixed as any).discountAmount || 0) > 0) || (fixed as any).offerActive === true || (fixed as any).isOfferActive === true;
-        if (!existingHasOffer) {
-          fixed = {
-            ...fixed,
-            discountPercentage: master.discountPercentage,
-            discountAmount: (master as any).discountAmount,
-            offerActive: master.offerActive,
-            ...(master.isOfferActive !== undefined && { isOfferActive: master.isOfferActive }),
-            ...(master.offerStartDate && { offerStartDate: master.offerStartDate }),
-            ...(master.offerEndDate && { offerEndDate: master.offerEndDate }),
-          };
-        }
-      }
-      return fixed;
-    });
-    if (missingFromMaster.length > 0 || updated.some((item: MenuItem, index: number) => item !== base[index])) {
-      localStorage.setItem(KEYS.MENU_ITEMS, JSON.stringify(updated));
-    }
-    return updated;
+    // Return server dishes as-is. Never append INITIAL_MENU_ITEMS to avoid duplicates.
+    return parsed;
   } catch {
     return INITIAL_MENU_ITEMS;
   }
