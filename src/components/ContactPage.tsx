@@ -40,7 +40,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
           </div>
           <button
             onClick={() => onOpenLocation()}
-            className="px-4 py-2 rounded-lg bg-maroon hover:bg-maroon/90 text-white font-medium text-sm transition-colors flex items-center gap-2"
+            className="px-4 py-2 rounded-lg bg-maroon hover:bg-maroon/90 text-white font-medium text-sm transition-colors flex items-center gap-2 mr-2"
           >
             Get Directions <ArrowRight className="w-4 h-4" />
           </button>
