@@ -26,9 +26,12 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
           style={{
             backgroundImage:
               "url('https://images.unsplash.com/photo-1563379928399-35962889664e?auto=format&fit=crop&w=1920&q=80')",
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            backgroundColor: '#f5f5f0',
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-stone-900/75 via-stone-900/40 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-stone-900/30 via-stone-900/10 to-transparent" />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full z-10 flex items-center">
           <div className="max-w-2xl">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-600 text-white text-xs font-bold uppercase tracking-wider mb-3 block">
