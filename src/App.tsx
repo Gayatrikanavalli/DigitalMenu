@@ -32,6 +32,7 @@ import {
   resetDemoData,
   toggleMenuItemAvailability,
   clearCachedData,
+  addMyOrderNumber,
 } from './lib/storage';
 import { api } from './lib/api';
 import { auth } from './lib/auth';
@@ -449,6 +450,7 @@ export default function App() {
       paymentDetail: orderData.paymentDetail,
       isDemoPayment: orderData.isDemoPayment,
     });
+    addMyOrderNumber(newOrder.orderNumber);
     setCart([]);
     setPendingCustomer(null);
     setConfirmedOrder(newOrder);
