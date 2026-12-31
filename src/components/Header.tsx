@@ -484,8 +484,8 @@ export const Header: React.FC<HeaderProps> = ({
       </AnimatePresence>
     </header>
 
-      {/* Mobile search bar below header */}
-      <div className={`max-md:block ${!isCustomer ? 'hidden' : ''}`}>
+      {/* Mobile search bar below header (phone-only) */}
+      <div className={`max-md:block md:hidden ${!isCustomer ? 'hidden' : ''}`}>
         <div className="bq-mobile-search-wrap max-md:px-4 max-md:py-2 max-md:bg-white">
           <div className="relative">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-stone-soft" />

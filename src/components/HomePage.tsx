@@ -38,9 +38,10 @@ const lineVariants = {
   }),
 };
 
-const HERO_SLIDES: Array<{
+const HERO_VIDEOS: Array<{
   id: string;
-  image: string;
+  video: string;
+  poster: string;
   tag: string;
   titleMain: string;
   titleOrange: string;
@@ -48,7 +49,8 @@ const HERO_SLIDES: Array<{
 }> = [
   {
     id: 'slide-1',
-    image: '/src/assets/images/bhojan_hero_spread_1792839055418.jpg',
+    video: 'https://videos.pexels.com/video-files/3571723/3571723-hd_1920_1080_30fps.mp4',
+    poster: '/src/assets/images/bhojan_hero_spread_1792839055418.jpg',
     tag: 'Signature Dum Biryani',
     titleMain: 'Royal Flavors, Served to ',
     titleOrange: 'Your Table',
@@ -56,7 +58,8 @@ const HERO_SLIDES: Array<{
   },
   {
     id: 'slide-2',
-    image: '/src/assets/images/bhojan_dum_biryani_1792839056384.jpg',
+    video: 'https://videos.pexels.com/video-files/4169/4169-hd_1920_1080_25fps.mp4',
+    poster: '/src/assets/images/bhojan_dum_biryani_1792839056384.jpg',
     tag: 'Dum Biryani',
     titleMain: 'Slow-Cooked Dum Biryani, Layered with ',
     titleOrange: 'Saffron',
@@ -64,7 +67,8 @@ const HERO_SLIDES: Array<{
   },
   {
     id: 'slide-3',
-    image: '/src/assets/images/bhojan_paneer_tikka_1792839057209.jpg',
+    video: 'https://videos.pexels.com/video-files/5734282/5734282-hd_1920_1080_30fps.mp4',
+    poster: '/src/assets/images/bhojan_paneer_tikka_1792839057209.jpg',
     tag: 'Tandoor Specials',
     titleMain: 'Sizzling Tandoori, Straight from the ',
     titleOrange: 'Fire',
@@ -72,7 +76,8 @@ const HERO_SLIDES: Array<{
   },
   {
     id: 'slide-4',
-    image: '/src/assets/images/bhojan_commons_rasmalai.jpg',
+    video: 'https://videos.pexels.com/video-files/3484568/3484568-hd_1920_1080_30fps.mp4',
+    poster: '/src/assets/images/bhojan_commons_rasmalai.jpg',
     tag: 'Sweet Endings',
     titleMain: 'Sweet Endings, Chilled ',
     titleOrange: 'Rasmalai',
@@ -168,11 +173,24 @@ const HeroCarousel: React.FC<{ activeTable: string; onOpenTableModal: () => void
   const [isPaused, setIsPaused] = useState(false);
   const [progress, setProgress] = useState(0);
   const intervalRef = useRef<number | null>(null);
+  const videoRefs = useRef<Map<number, HTMLVideoElement>>(new Map());
+
+  // Set slow-motion playback rate and sync pause state across all videos
+  useEffect(() => {
+    videoRefs.current.forEach((video) => {
+      video.playbackRate = 0.65;
+      if (isPaused) {
+        video.pause();
+      } else {
+        video.play().catch(() => {});
+      }
+    });
+  }, [isPaused]);
 
   useEffect(() => {
     if (isPaused) return;
     intervalRef.current = window.setInterval(() => {
-      setActiveIndex((p) => (p + 1) % HERO_SLIDES.length);
+      setActiveIndex((p) => (p + 1) % HERO_VIDEOS.length);
     }, 5000);
     return () => {
       if (intervalRef.current) window.clearInterval(intervalRef.current);
@@ -198,28 +216,36 @@ const HeroCarousel: React.FC<{ activeTable: string; onOpenTableModal: () => void
     setProgress(0);
     if (intervalRef.current) window.clearInterval(intervalRef.current);
     intervalRef.current = window.setInterval(() => {
-      setActiveIndex((p) => (p + 1) % HERO_SLIDES.length);
+      setActiveIndex((p) => (p + 1) % HERO_VIDEOS.length);
     }, 5000);
   };
 
   return (
     <section className="w-full pt-4 sm:pt-6">
       <div className="bq-hero-banner">
-        {HERO_SLIDES.map((slide, i) => (
+        {HERO_VIDEOS.map((slide, i) => (
           <motion.div
             key={slide.id}
             className={`bq-hero-slide ${i === activeIndex ? 'active' : ''} absolute inset-0 w-full h-full`}
             animate={{ opacity: i === activeIndex ? 1 : 0 }}
             transition={{ duration: 0.9 }}
           >
-            <motion.div
-              animate={{ scale: [1, 1.04, 1] }}
-              transition={{ duration: 14, repeat: Infinity, ease: 'linear' }}
-              className="w-full h-full"
+            <video
+              ref={(el) => {
+                if (el) videoRefs.current.set(i, el);
+                else videoRefs.current.delete(i);
+              }}
+              autoPlay
+              muted
+              loop
+              playsInline
+              poster={slide.poster}
+              className="w-full h-full object-cover object-position-center"
             >
-              <img src={slide.image} alt={slide.tag} className="w-full h-full object-cover" loading="lazy" />
-            </motion.div>
-            <div className="bq-hero-gradient" />
+              <source src={slide.video} type="video/mp4" />
+            </video>
+            {/* Dark overlay on left half so text stays readable */}
+            <div className="absolute inset-0 z-10 bg-gradient-to-r from-black/60 via-black/20 to-transparent" />
             <motion.div
               key={`${slide.id}-${activeIndex}`}
               variants={contentVariants}
@@ -275,15 +301,15 @@ const HeroCarousel: React.FC<{ activeTable: string; onOpenTableModal: () => void
           </motion.div>
         ))}
         <div className="bq-hero-nav">
-          <button type="button" onClick={() => goTo((activeIndex - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)} aria-label="Previous slide">
+          <button type="button" onClick={() => goTo((activeIndex - 1 + HERO_VIDEOS.length) % HERO_VIDEOS.length)} aria-label="Previous slide">
             <ChevronLeft className="w-5 h-5" />
           </button>
-          <button type="button" onClick={() => goTo((activeIndex + 1) % HERO_SLIDES.length)} aria-label="Next slide">
+          <button type="button" onClick={() => goTo((activeIndex + 1) % HERO_VIDEOS.length)} aria-label="Next slide">
             <ChevronRight className="w-5 h-5" />
           </button>
         </div>
         <div className="bq-hero-dots">
-          {HERO_SLIDES.map((_, i) => (
+          {HERO_VIDEOS.map((_, i) => (
             <button
               key={i}
               type="button"
