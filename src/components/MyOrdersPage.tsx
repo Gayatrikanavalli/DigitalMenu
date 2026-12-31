@@ -225,8 +225,20 @@ export const MyOrdersPage: React.FC<MyOrdersPageProps> = ({ menuItems, onNavigat
   useEffect(() => { fetchOrders(); }, [fetchOrders]);
 
   useEffect(() => {
-    const t = setInterval(() => fetchOrders(true), 10000);
+    const t = setInterval(() => fetchOrders(true), 5000);
     return () => clearInterval(t);
+  }, [fetchOrders]);
+
+  // Listen for status updates from admin dashboard (cross-tab within same browser)
+  useEffect(() => {
+    if (typeof BroadcastChannel === 'undefined') return;
+    const bc = new BroadcastChannel('bhojanqr-order-updates');
+    bc.onmessage = (event) => {
+      if (event.data && event.data.type === 'order-status-updated') {
+        fetchOrders(true);
+      }
+    };
+    return () => bc.close();
   }, [fetchOrders]);
 
   useEffect(() => {

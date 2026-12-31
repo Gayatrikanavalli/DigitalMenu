@@ -487,6 +487,12 @@ export default function App() {
         if (staffOrders.length) { setOrders(staffOrders); saveOrders(staffOrders); }
       } catch {}
     }
+    // Notify all tabs of cancellation
+    if (typeof BroadcastChannel !== 'undefined') {
+      const bc = new BroadcastChannel('bhojanqr-order-updates');
+      bc.postMessage({ type: 'order-status-updated', orderId, status: 'cancelled' });
+      bc.close();
+    }
   };
 
   const loginIntended: LoginIntended = activeView === 'kitchen' ? 'kitchen' : 'admin';
@@ -816,6 +822,12 @@ export default function App() {
                 const freshOrders = await api.orders.list();
                 setOrders(freshOrders);
                 saveOrders(freshOrders);
+                // Notify all tabs (including customer My Orders page) of status change
+                if (typeof BroadcastChannel !== 'undefined') {
+                  const bc = new BroadcastChannel('bhojanqr-order-updates');
+                  bc.postMessage({ type: 'order-status-updated', orderId, status });
+                  bc.close();
+                }
               } catch (err: any) {
                 if (err?.response?.status === 403) setStaffError('You do not have permission to update this order.');
                 else setStaffError('Failed to update order status.');
