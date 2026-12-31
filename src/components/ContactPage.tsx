@@ -139,7 +139,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
           </div>
         </div>
 
-        {/* Below: Google Map + Get Directions button */}
+          {/* Below: Google Map link */}
         <section className="mt-12 sm:mt-16 lg:mt-20 border-t border-stone-soft pt-12 sm:pt-16 lg:pt-20">
           <div className="text-center mb-8">
             <h2 className="text-2xl sm:text-3xl font-bold font-serif text-stone-900 mb-3">
@@ -149,14 +149,19 @@ export const ContactPage: React.FC<ContactPageProps> = ({
               Visit us at 42 Heritage Boulevard, Indiranagar, Bengaluru.
             </p>
           </div>
-          <div className="rounded-2xl border border-stone-soft overflow-hidden shadow-lg aspect-[16/9]">
-            <iframe
-              title="Restaurant location"
-              src={`https://www.google.com/maps/embed/v1/place?key=AIzaSyD4r9e2bl7-gH65vX5tKzL9Z9i2y5v5tRw&q=${encodeURIComponent(address)}`}
-              allowFullScreen
-              loading="lazy"
-              className="w-full h-full"
-            />
+          <div className="rounded-2xl border border-stone-soft overflow-hidden shadow-lg aspect-[16/9] bg-stone-100 flex items-center justify-center">
+            <a
+              href={mapUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex flex-col items-center justify-center h-full text-stone-soft hover:text-amber-600 transition-colors"
+            >
+              <MapPin className="w-8 h-8 text-amber-600 mb-2" />
+              <span className="text-sm font-medium">Open in Google Maps</span>
+              <span className="text-xs text-stone-400 mt-1">
+                42 Heritage Boulevard, Indiranagar, Bengaluru
+              </span>
+            </a>
           </div>
         </section>
       </div>
