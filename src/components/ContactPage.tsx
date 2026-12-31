@@ -138,35 +138,9 @@ export const ContactPage: React.FC<ContactPageProps> = ({
             </div>
           </div>
         </div>
-
-          {/* Below: Google Map link */}
-        <section className="mt-12 sm:mt-16 lg:mt-20 border-t border-stone-soft pt-12 sm:pt-16 lg:pt-20">
-          <div className="text-center mb-8">
-            <h2 className="text-2xl sm:text-3xl font-bold font-serif text-stone-900 mb-3">
-              Find Us
-            </h2>
-            <p className="text-stone-soft text-sm sm:text-base">
-              Visit us at 42 Heritage Boulevard, Indiranagar, Bengaluru.
-            </p>
-          </div>
-          <div className="rounded-2xl border border-stone-soft overflow-hidden shadow-lg aspect-[16/9] bg-stone-100 flex items-center justify-center">
-            <a
-              href={mapUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex flex-col items-center justify-center h-full text-stone-soft hover:text-amber-600 transition-colors"
-            >
-              <MapPin className="w-8 h-8 text-amber-600 mb-2" />
-              <span className="text-sm font-medium">Open in Google Maps</span>
-              <span className="text-xs text-stone-400 mt-1">
-                42 Heritage Boulevard, Indiranagar, Bengaluru
-              </span>
-            </a>
-          </div>
-        </section>
       </div>
 
-      {/* Black footer */}
+        {/* Black footer */}
       <footer className="bg-stone-900 text-stone-200 py-8 sm:py-12 border-t border-stone-800 mt-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4">
           <div className="flex items-center gap-2">
