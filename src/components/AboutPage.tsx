@@ -21,15 +21,10 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
     <div className="min-h-screen bg-amber-50 text-stone-900 flex flex-col">
       {/* Wide hero with food photo and title on it */}
       <section className="relative overflow-hidden h-[500px] sm:h-[600px] md:h-[650px]">
-        <div
-          className="absolute inset-0 w-full h-full"
-          style={{
-            backgroundImage:
-              "url('https://images.unsplash.com/photo-1563379928399-35962889664e?auto=format&fit=crop&w=1920&q=80')",
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            backgroundColor: '#f5f5f0',
-          }}
+        <img
+          src="https://images.unsplash.com/photo-1563379928399-35962889664e?auto=format&fit=crop&w=1920&q=80"
+          alt="Royal Dum Biryani"
+          className="absolute inset-0 w-full h-full object-cover object-position-center"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-stone-900/30 via-stone-900/10 to-transparent" />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full z-10 flex items-center">
