@@ -762,118 +762,123 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </div>
                   )}
 
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs">
-                      <thead>
-                        <tr className="border-b border-stone-200 text-stone-500 font-semibold uppercase tracking-wider text-[11px]">
-                          <th className="pb-3">Order # / ID</th>
-                          <th className="pb-3">Table</th>
-                          <th className="pb-3">Customer</th>
-                          <th className="pb-3">Ordered Items</th>
-                          <th className="pb-3">Notes</th>
-                          <th className="pb-3">Total</th>
-                          <th className="pb-3">Payment Method</th>
-                          <th className="pb-3">Payment Status</th>
-                          <th className="pb-3">Date / Time</th>
-                          <th className="pb-3">Final Status</th>
-                          <th className="pb-3 text-right">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-stone-100">
-                        {displayOrders.map((order) => {
-                          const delivered = isDelivered(order.status);
-                          const dt = delivered ? (order.updatedAt || order.createdAt) : (order.createdAt || order.updatedAt);
-                          return (
-                            <tr key={order.id} className="hover:bg-stone-50">
-                              <td className="py-3 font-mono font-bold text-stone-900">
-                                <div>{order.orderNumber}</div>
-                                <div className="text-[10px] font-normal text-stone-400">ID: {order.id}</div>
-                              </td>
-                              <td className="py-3 font-semibold text-amber-800">
-                                {order.tableNumber}
-                              </td>
-                              <td className="py-3 text-stone-800 font-medium">
-                                {order.customerName}
-                                {order.customerPhone && (
-                                  <div className="text-[10px] text-stone-400">{order.customerPhone}</div>
-                                )}
-                              </td>
-                              <td className="py-3 text-stone-700">
-                                {order.items.map((it) => (
-                                  <div key={it.id}>
-                                    {it.quantity}x {it.name}
-                                  </div>
-                                ))}
-                              </td>
-                              <td className="py-3 text-stone-500 max-w-xs truncate">
-                                {order.specialInstructions || 'â€”'}
-                              </td>
-                              <td className="py-3 text-stone-700 whitespace-nowrap">
-                                {paymentMethodLabel(order.paymentMethod)}
-                              </td>
-                              <td className="py-3">
-                                <span className={`text-xs font-bold uppercase tracking-wide px-2.5 py-1 rounded-md ${paymentStatusClass(order.paymentStatus)}`}>
-                                  {paymentStatusLabel(order.paymentStatus)}
-                                </span>
-                              </td>
-                              <td className="py-3 text-stone-700 whitespace-nowrap">
-                                {dt ? new Date(dt).toLocaleString() : '—'}
-                              </td>
-                              <td className="py-3 text-stone-700 whitespace-nowrap">
-                                {dt ? new Date(dt).toLocaleString() : 'â€”'}
-                              </td>
-                              <td className="py-3">
-                                {delivered ? (
-                                  <span className="text-xs font-bold uppercase tracking-wide px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700">
-                                    {order.status === 'completed' ? 'Delivered / Completed' : order.status}
-                                  </span>
-                                ) : (
-                                  <select
-                                    value={order.status}
-                                    onChange={(e) => onUpdateOrderStatus(order.id, e.target.value as OrderStatus)}
-                                    className="bg-stone-100 border border-stone-200 rounded px-2 py-1 text-xs font-semibold focus:outline-none focus:border-amber-600"
-                                  >
-                                    <option value="pending">Pending</option>
-                                    <option value="preparing">Preparing</option>
-                                    <option value="ready">Ready</option>
-                                    <option value="completed">Delivered / Completed</option>
-                                    <option value="cancelled">Cancelled</option>
-                                  </select>
-                                )}
-                              </td>
-                              <td className="py-3 text-right">
-                                <div className="flex items-center justify-end gap-2 flex-wrap">
-                                  <button
-                                    onClick={() => onOpenQRModalForTable(order.tableNumber)}
-                                    className="text-xs text-amber-700 hover:text-amber-800 font-semibold"
-                                  >
-                                    Table QR
-                                  </button>
-                                  {!delivered && order.status === 'pending' && (
-                                    <button
-                                      onClick={() => handleCancelOrder(order.id)}
-                                      className="text-xs text-red-600 hover:text-red-700 font-semibold"
-                                    >
-                                      Cancel
-                                    </button>
-                                  )}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {displayOrders.map((order) => {
+                      const delivered = isDelivered(order.status);
+                      const dt = delivered ? (order.updatedAt || order.createdAt) : (order.createdAt || order.updatedAt);
+
+                      const statusConfig: Record<string, { label: string; bg: string; text: string; border: string }> = {
+                        pending: { label: 'Pending', bg: 'bg-amber-50', text: 'text-amber-700', border: 'border-amber-200' },
+                        preparing: { label: 'Preparing', bg: 'bg-blue-50', text: 'text-blue-700', border: 'border-blue-200' },
+                        ready: { label: 'Ready', bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-200' },
+                        completed: { label: 'Delivered', bg: 'bg-purple-50', text: 'text-purple-700', border: 'border-purple-200' },
+                        served: { label: 'Delivered', bg: 'bg-purple-50', text: 'text-purple-700', border: 'border-purple-200' },
+                        cancelled: { label: 'Cancelled', bg: 'bg-red-50', text: 'text-red-700', border: 'border-red-200' },
+                      };
+                      const statusInfo = statusConfig[order.status] || statusConfig.pending;
+
+                      return (
+                        <div key={order.id} className="bg-white rounded-xl border border-stone-200 p-4 shadow-2xs flex flex-col h-full">
+                          <div className="flex items-start justify-between mb-3">
+                            <div>
+                              <span className="text-xl font-black font-mono text-stone-900">{order.tableNumber}</span>
+                              <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${statusInfo.bg} ${statusInfo.text} border ${statusInfo.border} ml-2`}>
+                                {statusInfo.label}
+                              </span>
+                            </div>
+                            <div className="text-right">
+                              <span className="text-sm font-bold text-stone-900 tabular-nums">{formatINR(order.total)}</span>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-between mb-2">
+                            <div className="text-sm font-medium text-stone-800">{order.customerName}</div>
+                            {order.customerPhone && (
+                              <div className="text-[10px] text-stone-500">{order.customerPhone}</div>
+                            )}
+                            <div className="text-[10px] font-mono text-stone-500">{order.orderNumber}</div>
+                          </div>
+
+                          <div className="mb-2">
+                            <div className="text-[10px] font-semibold text-stone-500 mb-1 uppercase tracking-wider">Items</div>
+                            <div className="space-y-1">
+                              {order.items.map((it) => (
+                                <div key={it.id} className="flex justify-between text-xs text-stone-700">
+                                  <span>{it.quantity}x {it.name}</span>
+                                  <span className="text-stone-500">{formatINR(it.price * it.quantity)}</span>
                                 </div>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                        {displayOrders.length === 0 && (
-                          <tr>
-                            <td colSpan={9} className="py-6 text-center text-stone-500 text-sm">
-                              {ordersView === 'history'
-                                ? (historyBase.length === 0 ? 'No delivered/completed orders yet.' : 'No orders match the current search/date filters.')
-                                : 'No active orders. Delivered/completed orders appear in Order History.'}
-                            </td>
-                          </tr>
-                        )}
-                      </tbody>
-                    </table>
+                              ))}
+                            </div>
+                          </div>
+
+                          {order.specialInstructions && (
+                            <div className="mb-2">
+                              <div className="text-[10px] font-semibold text-stone-500 mb-1 uppercase tracking-wider">Notes</div>
+                              <div className="text-xs text-stone-500 italic">{order.specialInstructions}</div>
+                            </div>
+                          )}
+
+                          <div className="flex items-center justify-between mb-2">
+                            <div className="text-[10px] font-semibold text-stone-500 uppercase tracking-wider">Payment</div>
+                            <div className="flex items-center gap-1 text-xs">
+                              <span className="text-stone-700">{paymentMethodLabel(order.paymentMethod)}</span>
+                              <span className={`text-xs font-bold uppercase tracking-wide px-2 py-0.5 rounded ${paymentStatusClass(order.paymentStatus)}`}>
+                                {paymentStatusLabel(order.paymentStatus)}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="mb-3">
+                            <div className="text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Date / Time</div>
+                            <div className="text-xs text-stone-700 whitespace-nowrap">{dt ? new Date(dt).toLocaleString() : '—'}</div>
+                          </div>
+
+                          <div className="mt-auto pt-3 border-t border-stone-100 flex flex-col sm:flex-row gap-2">
+                            {delivered ? (
+                              <span className="text-xs font-bold uppercase tracking-wide px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700">
+                                {order.status === 'completed' ? 'Delivered / Completed' : order.status}
+                              </span>
+                            ) : (
+                              <select
+                                value={order.status}
+                                onChange={(e) => onUpdateOrderStatus(order.id, e.target.value as OrderStatus)}
+                                className="bg-stone-100 border border-stone-200 rounded px-2 py-1 text-xs font-semibold focus:outline-none focus:border-amber-600 flex-1"
+                              >
+                                <option value="pending">Pending</option>
+                                <option value="preparing">Preparing</option>
+                                <option value="ready">Ready</option>
+                                <option value="completed">Delivered / Completed</option>
+                                <option value="cancelled">Cancelled</option>
+                              </select>
+                            )}
+                            <div className="flex gap-2">
+                              <button
+                                onClick={() => onOpenQRModalForTable(order.tableNumber)}
+                                className="text-xs text-amber-700 hover:text-amber-800 font-semibold px-3 py-1 hover:bg-amber-50 rounded"
+                              >
+                                Table QR
+                              </button>
+                              {!delivered && order.status === 'pending' && (
+                                <button
+                                  onClick={() => handleCancelOrder(order.id)}
+                                  className="text-xs text-red-600 hover:text-red-700 font-semibold px-3 py-1 hover:bg-red-50 rounded"
+                                >
+                                  Cancel
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
+                  {displayOrders.length === 0 && (
+                    <div className="py-8 text-center text-stone-500 text-sm">
+                      {ordersView === 'history'
+                        ? (historyBase.length === 0 ? 'No delivered/completed orders yet.' : 'No orders match the current search/date filters.')
+                        : 'No active orders. Delivered/completed orders appear in Order History.'}
+                    </div>
+                  )}
                 </>
               );
             })()}
@@ -1589,7 +1594,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </form>
 
             <div className="space-y-2">
-              {categories.map((cat) => (
+              {categories.filter((cat) => cat.slug !== 'all').map((cat) => (
                 <div key={cat.id} className="flex items-center justify-between border border-stone-200 rounded-lg p-3">
                   <div>
                     <span className="font-semibold text-stone-900">{cat.name}</span>

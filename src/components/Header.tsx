@@ -485,7 +485,7 @@ export const Header: React.FC<HeaderProps> = ({
     </header>
 
       {/* Mobile search bar below header */}
-      <div className="max-md:block">
+      <div className={`max-md:block ${!isCustomer ? 'hidden' : ''}`}>
         <div className="bq-mobile-search-wrap max-md:px-4 max-md:py-2 max-md:bg-white">
           <div className="relative">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-stone-soft" />
@@ -516,14 +516,16 @@ export const Header: React.FC<HeaderProps> = ({
                 ref={dropdownRef}
                 className="absolute z-50 mt-1 left-0 right-0 rounded-xl border border-stone-soft bg-white shadow-2xl ring-1 ring-stone-900/5 overflow-hidden"
               >
-                {menuLoading ? (
+                {menuLoading && (
                   <div className="px-3 py-3 flex items-center gap-2 text-xs text-stone-soft">
                     <div className="w-3 h-3 rounded-full border-2 border-stone-soft border-t-maroon animate-spin" />
                     <span>Searching dishes...</span>
                   </div>
-                ) : searchResults.length === 0 ? (
+                )}
+                {!menuLoading && searchResults.length === 0 && (
                   <div className="px-3 py-3 text-sm text-stone-soft">No dishes found</div>
-                ) : (
+                )}
+                {!menuLoading && searchResults.length > 0 && (
                   <>
                     <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-soft">
                       Matching dishes
@@ -563,10 +565,10 @@ export const Header: React.FC<HeaderProps> = ({
                   </>
                 )}
               </motion.div>
-            )}
+              )}
+            </div>
           </div>
         </div>
-      </div>
-    </>
+      </>
   );
 };
