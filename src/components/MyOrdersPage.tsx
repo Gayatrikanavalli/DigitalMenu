@@ -267,7 +267,7 @@ export const MyOrdersPage: React.FC<MyOrdersPageProps> = ({ menuItems, onNavigat
 
   return (
     <div className="min-h-screen bg-white text-stone-900 flex flex-col">
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      <main className="w-full min-w-0 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-24 sm:py-10">
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold font-serif text-stone-900">My Orders</h1>
@@ -282,36 +282,50 @@ export const MyOrdersPage: React.FC<MyOrdersPageProps> = ({ menuItems, onNavigat
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-          <div className="bg-white rounded-xl border border-stone-soft p-4 shadow-sm flex items-center gap-4">
-            <div className="w-11 h-11 rounded-lg bg-maroon/10 text-maroon flex items-center justify-center"><ShoppingBag className="w-5 h-5" /></div>
-            <div><p className="text-xs font-medium text-stone-soft uppercase tracking-wide">Total Orders</p><p className="text-2xl font-bold text-stone-900 tabular-nums">{totalOrders}</p></div>
+        <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-6">
+          <div className="bg-white rounded-xl border border-stone-soft p-2.5 sm:p-4 shadow-sm flex flex-col sm:flex-row items-center sm:items-center gap-2 sm:gap-4 text-center sm:text-left min-w-0">
+            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg bg-maroon/10 text-maroon flex items-center justify-center shrink-0"><ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5" /></div>
+            <div className="min-w-0">
+              <p className="text-[10px] font-medium text-stone-soft uppercase tracking-wide leading-tight sm:hidden">Total</p>
+              <p className="hidden sm:block text-xs font-medium text-stone-soft uppercase tracking-wide">Total Orders</p>
+              <p className="text-lg sm:text-2xl font-bold text-stone-900 tabular-nums">{totalOrders}</p>
+            </div>
           </div>
-          <div className="bg-white rounded-xl border border-stone-soft p-4 shadow-sm flex items-center gap-4">
-            <div className="w-11 h-11 rounded-lg bg-stone-soft/30 text-stone-soft flex items-center justify-center"><Clock className="w-5 h-5" /></div>
-            <div><p className="text-xs font-medium text-stone-soft uppercase tracking-wide">Active Orders</p><p className="text-2xl font-bold text-stone-900 tabular-nums">{activeOrders}</p></div>
+          <div className="bg-white rounded-xl border border-stone-soft p-2.5 sm:p-4 shadow-sm flex flex-col sm:flex-row items-center sm:items-center gap-2 sm:gap-4 text-center sm:text-left min-w-0">
+            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg bg-stone-soft/30 text-stone-soft flex items-center justify-center shrink-0"><Clock className="w-4 h-4 sm:w-5 sm:h-5" /></div>
+            <div className="min-w-0">
+              <p className="text-[10px] font-medium text-stone-soft uppercase tracking-wide leading-tight sm:hidden">Active</p>
+              <p className="hidden sm:block text-xs font-medium text-stone-soft uppercase tracking-wide">Active Orders</p>
+              <p className="text-lg sm:text-2xl font-bold text-stone-900 tabular-nums">{activeOrders}</p>
+            </div>
           </div>
-          <div className="bg-white rounded-xl border border-stone-soft p-4 shadow-sm flex items-center gap-4">
-            <div className="w-11 h-11 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><CheckCircle2 className="w-5 h-5" /></div>
-            <div><p className="text-xs font-medium text-stone-soft uppercase tracking-wide">Completed Orders</p><p className="text-2xl font-bold text-stone-900 tabular-nums">{completedOrders}</p></div>
+          <div className="bg-white rounded-xl border border-stone-soft p-2.5 sm:p-4 shadow-sm flex flex-col sm:flex-row items-center sm:items-center gap-2 sm:gap-4 text-center sm:text-left min-w-0">
+            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0"><CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5" /></div>
+            <div className="min-w-0">
+              <p className="text-[10px] font-medium text-stone-soft uppercase tracking-wide leading-tight sm:hidden">Completed</p>
+              <p className="hidden sm:block text-xs font-medium text-stone-soft uppercase tracking-wide">Completed Orders</p>
+              <p className="text-lg sm:text-2xl font-bold text-stone-900 tabular-nums">{completedOrders}</p>
+            </div>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 p-1 bg-white rounded-xl border border-stone-soft mb-6 w-fit">
-          {([
-            { key: 'all', label: `All (${totalOrders})` },
-            { key: 'active', label: `Active (${activeOrders})` },
-            { key: 'completed', label: `Completed (${completedOrders})` },
-            { key: 'cancelled', label: `Cancelled (${cancelledOrders})` },
-          ] as { key: FilterTab; label: string }[]).map((t) => (
-            <button
-              key={t.key}
-              onClick={() => setTab(t.key)}
-              className={`px-4 py-2 text-sm font-semibold rounded-lg transition-colors ${tab === t.key ? 'bg-maroon text-white shadow-sm' : 'text-stone-soft hover:bg-stone-soft/50 hover:text-stone-900'}`}
-            >
-              {t.label}
-            </button>
-          ))}
+        <div className="max-w-full overflow-x-auto mb-6">
+          <div className="flex items-center gap-1 sm:gap-2 p-1 bg-white rounded-xl border border-stone-soft w-max min-w-full sm:min-w-0 sm:w-fit">
+            {([
+              { key: 'all', label: `All (${totalOrders})` },
+              { key: 'active', label: `Active (${activeOrders})` },
+              { key: 'completed', label: `Completed (${completedOrders})` },
+              { key: 'cancelled', label: `Cancelled (${cancelledOrders})` },
+            ] as { key: FilterTab; label: string }[]).map((t) => (
+              <button
+                key={t.key}
+                onClick={() => setTab(t.key)}
+                className={`px-2 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${tab === t.key ? 'bg-maroon text-white shadow-sm' : 'text-stone-soft hover:bg-stone-soft/50 hover:text-stone-900'}`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {error && (
@@ -358,12 +372,12 @@ export const MyOrdersPage: React.FC<MyOrdersPageProps> = ({ menuItems, onNavigat
                         <StatusBadge status={order.status} />
                       </div>
                       <p className="text-xs text-stone-soft">{formatDateTime(order.createdAt)} · Table {order.tableNumber || '—'}</p>
-                      <p className="text-sm text-stone-soft mt-1 truncate">
+                      <p className="text-sm text-stone-soft mt-1 line-clamp-2 break-words">
                         {order.items.map((i) => `${i.quantity}× ${i.name}`).join(', ')}
                       </p>
                     </div>
                     <div className="flex items-center justify-between sm:justify-end gap-4 sm:flex-col sm:items-end">
-                      <div className="text-right">
+                      <div className="text-left sm:text-right">
                         <p className="text-xs text-stone-soft">Total</p>
                         <p className="text-lg font-bold text-maroon tabular-nums">{formatINR(order.total)}</p>
                       </div>
