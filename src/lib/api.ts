@@ -765,42 +765,79 @@ export const api = {
     },
 
     myOrders: async (numbers: string[], table?: string): Promise<Order[]> => {
-      const params: Record<string, string> = {};
-      const list = (numbers || []).filter(Boolean);
-      if (list.length) params.numbers = list.join(',');
-      else if (table) params.table = table;
-      if (!params.numbers && !params.table) return [];
-      const response = await apiClient.get<any[]>('/orders/my-orders', { params });
-      if (response.data && Array.isArray(response.data)) {
-        return response.data.map((o) => ({
-          id: String(o.id),
-          orderNumber: o.order_number,
-          tableNumber: o.table_number || (o.table && o.table.table_number) || '',
-          customerName: o.customer_name,
-          customerPhone: o.customer_phone,
-          specialInstructions: o.special_instructions,
-          status: o.status,
-          subtotal: Number(o.subtotal),
-          tax: Number(o.tax),
-          total: Number(o.total),
-          createdAt: o.created_at,
-          updatedAt: o.updated_at,
+      const normalizedNumbers = Array.from(
+        new Set((numbers || []).map((n) => String(n || '').trim().toUpperCase()).filter(Boolean))
+      );
+      const normalizedTable = String(table || '').trim();
+      if (!normalizedNumbers.length && !normalizedTable) return [];
+
+      const requests: Promise<any>[] = [];
+      if (normalizedNumbers.length) {
+        requests.push(
+          apiClient.get<any[]>('/orders/my-orders', {
+            params: { numbers: normalizedNumbers.join(',') },
+          })
+        );
+      }
+      if (normalizedTable) {
+        requests.push(
+          apiClient.get<any[]>('/orders/my-orders', {
+            params: { table: normalizedTable },
+          })
+        );
+      }
+
+      const settled = await Promise.allSettled(requests);
+      const merged = new Map<string, Order>();
+      let anySuccess = false;
+      let firstError: unknown = null;
+
+      for (const result of settled) {
+        if (result.status !== 'fulfilled') {
+          if (!firstError) firstError = result.reason;
+          continue;
+        }
+        anySuccess = true;
+        const rows = result.value?.data;
+        if (!Array.isArray(rows)) continue;
+        for (const o of rows) {
+          const normalizedStatus = String(o.status || 'pending').trim().toLowerCase() as OrderStatus;
+          const mapped: Order = {
+            id: String(o.id),
+            orderNumber: o.order_number,
+            tableNumber: o.table_number || (o.table && o.table.table_number) || '',
+            customerName: o.customer_name,
+            customerPhone: o.customer_phone,
+            specialInstructions: o.special_instructions,
+            status: normalizedStatus,
+            subtotal: Number(o.subtotal),
+            tax: Number(o.tax),
+            total: Number(o.total),
+            createdAt: o.created_at,
+            updatedAt: o.updated_at,
             estimatedMinutes: o.estimated_minutes || 20,
             paymentMethod: o.payment_method || 'cod',
             paymentStatus: o.payment_status || 'cod_pending',
             paymentDetail: o.payment_detail || '',
             isDemoPayment: o.is_demo_payment ?? false,
             items: (o.items || []).map((it: any) => ({
-            menuItemId: String(it.menu_item),
-            name: it.name,
-            price: Number(it.price),
-            quantity: it.quantity,
-            foodType: it.food_type,
-            specialNotes: it.special_notes,
-          })),
-        }));
+              id: String(it.id),
+              menuItemId: String(it.menu_item),
+              name: it.name,
+              price: Number(it.price),
+              quantity: it.quantity,
+              foodType: it.food_type,
+              specialNotes: it.special_notes,
+            })),
+          };
+          merged.set(mapped.id, mapped);
+        }
       }
-      return [];
+
+      if (!anySuccess && firstError) throw firstError;
+      return Array.from(merged.values()).sort(
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
     },
   },
 };

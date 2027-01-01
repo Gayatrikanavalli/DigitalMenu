@@ -39,8 +39,18 @@ function stepIndex(status: OrderStatus): number {
   return 0;
 }
 
-function isActiveStatus(s: OrderStatus) {
-  return s === 'pending' || s === 'preparing' || s === 'ready';
+function isCompletedStatus(s: string) {
+  const norm = String(s || '').trim().toLowerCase();
+  return norm === 'completed' || norm === 'served' || norm === 'delivered';
+}
+
+function isActiveStatus(s: string) {
+  const norm = String(s || '').trim().toLowerCase();
+  return norm === 'pending' || norm === 'preparing' || norm === 'ready';
+}
+
+function isCancelledStatus(s: string) {
+  return String(s || '').trim().toLowerCase() === 'cancelled';
 }
 
 function formatDateTime(iso: string) {
@@ -242,6 +252,19 @@ export const MyOrdersPage: React.FC<MyOrdersPageProps> = ({ menuItems, onNavigat
   }, [fetchOrders]);
 
   useEffect(() => {
+    const onFocus = () => { fetchOrders(true); };
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') fetchOrders(true);
+    };
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [fetchOrders]);
+
+  useEffect(() => {
     if (!selected) return;
     const fresh = orders.find((o) => o.id === selected.id);
     if (fresh) setSelected(fresh);
@@ -249,13 +272,13 @@ export const MyOrdersPage: React.FC<MyOrdersPageProps> = ({ menuItems, onNavigat
 
   const totalOrders = orders.length;
   const activeOrders = orders.filter((o) => isActiveStatus(o.status)).length;
-  const completedOrders = orders.filter((o) => o.status === 'completed' || o.status === 'served').length;
-  const cancelledOrders = orders.filter((o) => o.status === 'cancelled').length;
+  const completedOrders = orders.filter((o) => isCompletedStatus(o.status)).length;
+  const cancelledOrders = orders.filter((o) => isCancelledStatus(o.status)).length;
 
   const filtered = useMemo(() => {
     if (tab === 'active') return orders.filter((o) => isActiveStatus(o.status));
-    if (tab === 'completed') return orders.filter((o) => o.status === 'completed' || o.status === 'served');
-    if (tab === 'cancelled') return orders.filter((o) => o.status === 'cancelled');
+    if (tab === 'completed') return orders.filter((o) => isCompletedStatus(o.status));
+    if (tab === 'cancelled') return orders.filter((o) => isCancelledStatus(o.status));
     return orders;
   }, [orders, tab]);
 

@@ -1,5 +1,6 @@
 from django.db import transaction
-from django.db.models import ProtectedError
+from django.db.models import ProtectedError, Q
+from django.db.models.functions import Upper
 from rest_framework import viewsets, status, permissions
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -68,19 +69,25 @@ class OrderViewSet(viewsets.ModelViewSet):
         return Response(serializer.data)
     @action(detail=False, methods=['get'], url_path='my-orders')
     def my_orders(self, request):
-        """Public: fetch orders for the current customer session by known order numbers or table."""
+        """Public: fetch orders for the current customer session by known order numbers and/or table."""
         numbers_raw = request.query_params.get('numbers', '')
         table = (request.query_params.get('table') or '').strip()
-        numbers = [n.strip() for n in numbers_raw.split(',') if n and n.strip()]
-        if numbers:
-            qs = Order.objects.prefetch_related('items').filter(order_number__in=numbers)
-        elif table:
-            qs = Order.objects.prefetch_related('items').filter(table__table_number__iexact=table)
-        else:
+        numbers = [n.strip().upper() for n in numbers_raw.split(',') if n and n.strip()]
+        if not numbers and not table:
             qs = Order.objects.none()
-        qs = qs.order_by('-created_at')[:50]
+        else:
+            qs = Order.objects.prefetch_related('items')
+            query = Q()
+            if numbers:
+                qs = qs.annotate(order_number_upper=Upper('order_number'))
+                query |= Q(order_number_upper__in=numbers)
+            if table:
+                query |= Q(table__table_number__iexact=table)
+            qs = qs.filter(query).distinct().order_by('-created_at')[:50]
         serializer = self.get_serializer(qs, many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        response = Response(serializer.data, status=status.HTTP_200_OK)
+        response['Cache-Control'] = 'no-store, no-cache, must-revalidate'
+        return response
 
     @action(detail=False, methods=['get'], url_path='track/(?P<order_number>[^/.]+)')
     def track(self, request, order_number=None):

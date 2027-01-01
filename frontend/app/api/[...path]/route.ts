@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+export const dynamic = 'force-dynamic';
+
 const BACKEND_URL = (process.env.BACKEND_INTERNAL_URL || 'https://digital-menu-la22.onrender.com').replace(/\/+$/, '');
 const backendOrigin = new URL(BACKEND_URL);
 
@@ -56,6 +58,7 @@ async function proxy(
   for (const cookie of setCookies) {
     responseHeaders.append('set-cookie', cookie);
   }
+  responseHeaders.set('Cache-Control', 'no-store, no-cache, must-revalidate');
 
   const responseBody = await backendResponse.arrayBuffer();
   return new NextResponse(responseBody, {
